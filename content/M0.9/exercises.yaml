@@ -1,0 +1,79 @@
+- id: M0.9-01
+  type: choice
+  prompt: |
+    Recibes este correo en el banco:
+
+    > **De:** seguridad@banco-cordillera-soporte.info
+    >
+    > Su cuenta corporativa será **eliminada hoy**. Confirme su clave aquí.
+
+    ¿Qué haces?
+  options:
+    - { text: No toco el enlace y lo reporto al equipo de seguridad }
+    - { text: Entro al enlace para ver si es verdad, feedback: Abrirlo ya puede ser un riesgo. }
+    - { text: Respondo preguntando si es real, feedback: Le confirmarías al atacante que tu correo está activo. }
+  answer: 0
+  explanation: Urgencia, amenaza, dominio extraño y pedido de clave. Reportarlo protege también a tus compañeros.
+
+- id: M0.9-02
+  type: match
+  prompt: ¿A qué dominio te lleva cada dirección? Clasifica según si pertenece a `cordillera.cl`.
+  categories: [Es de cordillera.cl, No es de cordillera.cl]
+  items:
+    - { text: 'https://www.cordillera.cl/ingreso', category: Es de cordillera.cl }
+    - { text: 'https://cordillera.cl.acceso-seguro.net/', category: No es de cordillera.cl }
+    - { text: 'https://portal.cordillera.cl/', category: Es de cordillera.cl }
+    - { text: 'https://cordi11era.cl/', category: No es de cordillera.cl }
+    - { text: 'https://ejemplo.com/cordillera.cl', category: No es de cordillera.cl }
+  explanation: Mira lo que está inmediatamente antes de la primera barra después de `https://`, leyendo de derecha a izquierda.
+
+- id: M0.9-03
+  type: choice
+  prompt: ¿Cuál es la opción más segura?
+  options:
+    - Una clave larga y distinta por sitio, guardada en un gestor, más verificación en dos pasos
+    - Una clave muy complicada usada en todos los sitios
+    - Tu fecha de nacimiento más un signo al final
+  answer: 0
+  explanation: Lo que más daño evita es no repetir claves y tener un segundo factor.
+
+- id: M0.9-04
+  type: multi
+  prompt: ¿Qué señales deben ponerte en alerta?
+  options:
+    - Te apuran o te amenazan
+    - Te piden un código de verificación por teléfono
+    - Un adjunto que no esperabas
+    - El sitio tiene candado, así que es seguro
+  answers: [0, 1, 2]
+  explanation: El candado solo indica cifrado. Un sitio fraudulento también puede tenerlo.
+
+- id: M0.9-05
+  type: choice
+  prompt: Hiciste clic y escribiste tu clave en un sitio falso hace dos minutos. ¿Qué haces primero?
+  options:
+    - Cambio la clave desde el sitio oficial y aviso a seguridad de inmediato
+    - Espero a ver si pasa algo
+    - Borro el correo para que nadie lo sepa
+  answer: 0
+  explanation: El tiempo importa. Ocultarlo convierte un incidente pequeño en uno grande.
+
+- id: M0.9-06
+  type: order
+  prompt: Ordena los segundos factores desde el **más resistente** al menos resistente.
+  items:
+    - Llave de acceso o llave física
+    - Aplicación autenticadora
+    - Código por SMS
+    - Ninguno, solo contraseña
+  explanation: Las llaves no se pueden entregar por error en un sitio falso; los códigos sí.
+
+- id: M0.9-07
+  type: choice
+  prompt: ¿Cuál de estos cumple mejor la regla 3-2-1?
+  options:
+    - El original en el computador, una copia en un disco externo y otra en la nube
+    - Tres copias en carpetas distintas del mismo disco
+    - Una sola copia en un pendrive
+  answer: 0
+  explanation: Tres copias, dos medios y una fuera del lugar. Si el disco muere, tres carpetas mueren juntas.

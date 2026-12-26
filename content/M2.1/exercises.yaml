@@ -1,0 +1,79 @@
+- id: M2.1-01
+  type: order
+  prompt: Arma el algoritmo que **suma todas las ventas** de la lista.
+  items:
+    - total = 0
+    - PARA CADA venta EN ventas
+    - '    total = total + venta'
+    - MOSTRAR total
+  explanation: Se inicializa antes del ciclo, se acumula dentro y se muestra al salir.
+
+- id: M2.1-02
+  type: numeric
+  prompt: |
+    ¿Cuánto vale `x` al final?
+
+    ```
+    x = 2
+    REPETIR 3 VECES
+        x = x * 2
+    ```
+  answer: 16
+  hints: ['Haz la traza: anota x después de cada vuelta.']
+  explanation: 'x pasa por 4, 8 y 16.'
+
+- id: M2.1-03
+  type: order
+  prompt: Arma el algoritmo que encuentra **la venta más grande** (la lista tiene al menos un elemento).
+  items:
+    - mayor = la primera venta
+    - PARA CADA venta EN ventas
+    - '    SI venta > mayor ENTONCES'
+    - '        mayor = venta'
+    - MOSTRAR mayor
+  explanation: Se guarda el mejor candidato y se reemplaza cuando aparece uno mayor.
+
+- id: M2.1-04
+  type: numeric
+  prompt: |
+    ¿Cuántos montos quedan marcados?
+
+    ```
+    montos = [50, 1200, 900, 3000]
+    marcados = 0
+    PARA CADA m EN montos
+        SI m > 1000 ENTONCES
+            marcados = marcados + 1
+    ```
+  answer: 2
+  explanation: 1200 y 3000 superan 1000.
+
+- id: M2.1-05
+  type: choice
+  prompt: |
+    ¿Qué falla aquí?
+
+    ```
+    PARA CADA venta EN ventas
+        total = 0
+        total = total + venta
+    MOSTRAR total
+    ```
+  options:
+    - total se reinicia en cada vuelta, así que solo queda la última venta
+    - El ciclo no termina nunca
+    - No se puede sumar dentro de un ciclo
+  answer: 0
+  explanation: La inicialización va antes del ciclo.
+
+- id: M2.1-06
+  type: match
+  prompt: ¿Qué estructura se necesita?
+  categories: [Secuencia, Decisión, Repetición]
+  items:
+    - { text: 'Cobrar comisión solo si el saldo es menor al mínimo', category: Decisión }
+    - { text: 'Enviar la cartola a cada uno de los clientes', category: Repetición }
+    - { text: 'Abrir el archivo, leerlo y cerrarlo', category: Secuencia }
+    - { text: 'Aprobar o rechazar según el puntaje', category: Decisión }
+    - { text: 'Reintentar hasta que la conexión responda', category: Repetición }
+  explanation: 'Las palabras delatan: "si" indica decisión; "cada" o "hasta que", repetición.'

@@ -1,0 +1,220 @@
+- id: PF-1-01
+  type: python
+  prompt: |
+    **Paso 1. Reconocer y ordenar.** Escribe `archivos_de_ventas(carpeta)`: devuelve los nombres que empiezan con `ventas_` y terminan en `.csv`, ordenados **por fecha** y, con la misma fecha, por sucursal.
+  files:
+    entrada/ventas_talca_2026-03-02.csv: "id,monto\n"
+    entrada/ventas_talca_2026-03-01.csv: "id,monto\n"
+    entrada/ventas_rancagua_2026-03-02.csv: "id,monto\n"
+    entrada/notas.txt: "revisar"
+    entrada/ventas_borrador.txt: "x"
+  starter: |
+    from pathlib import Path
+
+    def archivos_de_ventas(carpeta):
+        return []
+  solution: |
+    from pathlib import Path
+
+    def archivos_de_ventas(carpeta):
+        nombres = [ruta.name for ruta in Path(carpeta).glob("ventas_*.csv")]
+
+        def clave(nombre):
+            _, sucursal, fecha = nombre.removesuffix(".csv").split("_")
+            return fecha, sucursal
+
+        return sorted(nombres, key=clave)
+  tests: |
+    esperado = [
+        "ventas_talca_2026-03-01.csv",
+        "ventas_rancagua_2026-03-02.csv",
+        "ventas_talca_2026-03-02.csv",
+    ]
+    assert archivos_de_ventas("entrada") == esperado, f"Se obtuvo {archivos_de_ventas('entrada')}"
+  hints:
+    - 'Path(carpeta).glob("ventas_*.csv") entrega solo los que calzan.'
+    - 'split("_") separa el nombre en partes; usa sorted(..., key=...) con (fecha, sucursal).'
+  explanation: La clave de orden es una tupla. Python compara primero la fecha y solo si empata, la sucursal.
+
+- id: PF-1-02
+  type: python
+  prompt: |
+    **Paso 2. Leer sin perder nada.** Escribe `leer_ventas(ruta)`: devuelve `(validas, rechazadas)`. Una fila es válida si `id` no está vacío y `monto` es un entero mayor que cero. `validas` lleva diccionarios `{"id": str, "monto": int}` y `rechazadas` los **números de línea** del archivo (el encabezado es la línea 1).
+  files:
+    ventas.csv: |
+      id,monto
+      a1,1500
+      a2,
+      ,300
+      a3,-20
+      a4,doce
+      a5,900
+  starter: |
+    import csv
+
+    def leer_ventas(ruta):
+        validas, rechazadas = [], []
+        return validas, rechazadas
+  solution: |
+    import csv
+
+    def leer_ventas(ruta):
+        validas, rechazadas = [], []
+        with open(ruta, encoding="utf-8", newline="") as archivo:
+            for numero, fila in enumerate(csv.DictReader(archivo), start=2):
+                try:
+                    monto = int(fila["monto"])
+                except ValueError:
+                    monto = 0
+                if fila["id"] and monto > 0:
+                    validas.append({"id": fila["id"], "monto": monto})
+                else:
+                    rechazadas.append(numero)
+        return validas, rechazadas
+  tests: |
+    validas, rechazadas = leer_ventas("ventas.csv")
+    assert validas == [{"id": "a1", "monto": 1500}, {"id": "a5", "monto": 900}], f"Válidas: {validas}"
+    assert rechazadas == [3, 4, 5, 6], f"Rechazadas: {rechazadas}"
+  hints:
+    - 'enumerate(lector, start=2) numera las filas desde la línea 2.'
+    - 'int("") e int("doce") lanzan ValueError.'
+  explanation: Guardar el número de línea permite reclamar la fila exacta a quien envió el archivo.
+
+- id: PF-1-03
+  type: python
+  prompt: |
+    **Paso 3. Resumir.** Escribe `resumir(ventas)`: recibe tuplas `(sucursal, monto)` y devuelve una lista de tuplas `(sucursal, cantidad, total)` ordenada **por total de mayor a menor** y, si empatan, por nombre.
+  starter: |
+    def resumir(ventas):
+        return []
+  solution: |
+    def resumir(ventas):
+        acumulado = {}
+        for sucursal, monto in ventas:
+            cantidad, total = acumulado.get(sucursal, (0, 0))
+            acumulado[sucursal] = (cantidad + 1, total + monto)
+        filas = [(s, c, t) for s, (c, t) in acumulado.items()]
+        return sorted(filas, key=lambda f: (-f[2], f[0]))
+  tests: |
+    datos = [("talca", 100), ("rancagua", 500), ("talca", 250), ("chillan", 350)]
+    assert resumir(datos) == [("rancagua", 1, 500), ("chillan", 1, 350), ("talca", 2, 350)], f"Se obtuvo {resumir(datos)}"
+    assert resumir([]) == []
+  hints:
+    - 'Acumula en un diccionario: sucursal → (cantidad, total).'
+    - 'Para ordenar de mayor a menor por total y por nombre a la vez: key=lambda f: (-f[2], f[0])'
+  explanation: Es un GROUP BY con dos agregaciones y un ORDER BY, escrito a mano.
+
+- id: PF-1-04
+  type: python
+  prompt: |
+    **Paso 4. Entregar.** Escribe `escribir_resumen(filas, ruta)` que cree un CSV con el encabezado `sucursal,cantidad,total` y una línea por fila.
+  starter: |
+    import csv
+
+    def escribir_resumen(filas, ruta):
+        pass
+  solution: |
+    import csv
+
+    def escribir_resumen(filas, ruta):
+        with open(ruta, "w", encoding="utf-8", newline="") as archivo:
+            escritor = csv.writer(archivo)
+            escritor.writerow(["sucursal", "cantidad", "total"])
+            escritor.writerows(filas)
+  tests: |
+    from pathlib import Path
+    escribir_resumen([("ñuñoa", 2, 700), ("talca", 1, 100)], "resumen.csv")
+    lineas = Path("resumen.csv").read_text(encoding="utf-8").splitlines() if Path("resumen.csv").exists() else []
+    assert lineas == ["sucursal,cantidad,total", "ñuñoa,2,700", "talca,1,100"], f"Se obtuvo {lineas}"
+  hints: ['csv.writer tiene writerow y writerows.']
+  explanation: Indicar encoding="utf-8" evita que la ñ cambie según el equipo donde corra.
+
+- id: PF-1-05
+  type: python
+  prompt: |
+    **Paso 5. El programa completo.** Usando `herramientas.py`, escribe `main(entrada, salida)`:
+
+    - Si no hay archivos de ventas, muestra `sin archivos` y devuelve `2`.
+    - Si los hay, escribe `salida/resumen.csv` y `salida/rechazadas.csv` (columnas `archivo,linea`), y devuelve `0`.
+
+    La sucursal se obtiene del nombre del archivo.
+  files:
+    herramientas.py: |
+      import csv
+      from pathlib import Path
+
+      def archivos_de_ventas(carpeta):
+          def clave(nombre):
+              _, sucursal, fecha = nombre.removesuffix(".csv").split("_")
+              return fecha, sucursal
+          return sorted((r.name for r in Path(carpeta).glob("ventas_*.csv")), key=clave)
+
+      def leer_ventas(ruta):
+          validas, rechazadas = [], []
+          with open(ruta, encoding="utf-8", newline="") as archivo:
+              for numero, fila in enumerate(csv.DictReader(archivo), start=2):
+                  try:
+                      monto = int(fila["monto"])
+                  except ValueError:
+                      monto = 0
+                  if fila["id"] and monto > 0:
+                      validas.append({"id": fila["id"], "monto": monto})
+                  else:
+                      rechazadas.append(numero)
+          return validas, rechazadas
+
+      def resumir(ventas):
+          acumulado = {}
+          for sucursal, monto in ventas:
+              cantidad, total = acumulado.get(sucursal, (0, 0))
+              acumulado[sucursal] = (cantidad + 1, total + monto)
+          filas = [(s, c, t) for s, (c, t) in acumulado.items()]
+          return sorted(filas, key=lambda f: (-f[2], f[0]))
+
+      def escribir_csv(encabezado, filas, ruta):
+          with open(ruta, "w", encoding="utf-8", newline="") as archivo:
+              escritor = csv.writer(archivo)
+              escritor.writerow(encabezado)
+              escritor.writerows(filas)
+    entrada/ventas_talca_2026-03-01.csv: "id,monto\na1,100\na2,mal\n"
+    entrada/ventas_rancagua_2026-03-01.csv: "id,monto\nb1,500\nb2,200\n"
+    entrada/notas.txt: "no es de ventas"
+  starter: |
+    from pathlib import Path
+    from herramientas import archivos_de_ventas, leer_ventas, resumir, escribir_csv
+
+    def main(entrada, salida):
+        pass
+  solution: |
+    from pathlib import Path
+    from herramientas import archivos_de_ventas, leer_ventas, resumir, escribir_csv
+
+    def main(entrada, salida):
+        nombres = archivos_de_ventas(entrada)
+        if not nombres:
+            print("sin archivos")
+            return 2
+        ventas, rechazos = [], []
+        for nombre in nombres:
+            sucursal = nombre.split("_")[1]
+            validas, rechazadas = leer_ventas(Path(entrada) / nombre)
+            ventas += [(sucursal, v["monto"]) for v in validas]
+            rechazos += [(nombre, linea) for linea in rechazadas]
+        destino = Path(salida)
+        destino.mkdir(parents=True, exist_ok=True)
+        escribir_csv(["sucursal", "cantidad", "total"], resumir(ventas), destino / "resumen.csv")
+        escribir_csv(["archivo", "linea"], rechazos, destino / "rechazadas.csv")
+        return 0
+  tests: |
+    from pathlib import Path
+    assert main("entrada", "salida") == 0, "Con archivos debe devolver 0"
+    leer = lambda nombre: Path("salida", nombre).read_text(encoding="utf-8").splitlines()
+    assert leer("resumen.csv") == ["sucursal,cantidad,total", "rancagua,2,700", "talca,1,100"], f"Resumen: {leer('resumen.csv')}"
+    assert leer("rechazadas.csv") == ["archivo,linea", "ventas_talca_2026-03-01.csv,3"], f"Rechazadas: {leer('rechazadas.csv')}"
+    Path("vacia").mkdir()
+    assert main("vacia", "salida2") == 2, "Sin archivos debe devolver 2"
+  hints:
+    - 'La sucursal es nombre.split("_")[1].'
+    - 'Antes de escribir, crea la carpeta: Path(salida).mkdir(parents=True, exist_ok=True).'
+  explanation: |
+    Acabas de construir un pipeline: descubre archivos, valida, transforma, carga y avisa cómo terminó. En las etapas siguientes harás lo mismo con bases de datos, orquestadores y la nube.

@@ -1,0 +1,62 @@
+- id: M1.7-01
+  type: regex
+  prompt: Encuentra las líneas del registro que mencionan `ERROR`.
+  match: ['08:05 ERROR sin respuesta', 'ERROR grave']
+  reject: ['08:01 INFO inicio', '08:11 WARN lento']
+  solution: ERROR
+  explanation: Los caracteres normales se buscan tal cual, en cualquier posición.
+
+- id: M1.7-02
+  type: regex
+  prompt: 'Valida un **año**: el texto completo debe ser exactamente cuatro dígitos.'
+  match: ['2026', '1999']
+  reject: ['26', '20266', 'año 2026', '20a6']
+  solution: '^\d{4}$'
+  hints: ['\d{4} son cuatro dígitos.', 'Faltan las anclas de inicio y final.']
+  explanation: Sin `^` y `$` también habría aceptado `20266`.
+
+- id: M1.7-03
+  type: regex
+  prompt: 'Valida una fecha con la forma `AAAA-MM-DD`.'
+  match: ['2026-03-05', '2025-12-31']
+  reject: ['05-03-2026', '2026/03/05', '2026-3-5', 'fecha: 2026-03-05']
+  solution: '^\d{4}-\d{2}-\d{2}$'
+  hints: ['El guion se escribe tal cual.']
+  explanation: Esto revisa la forma. Que la fecha exista se valida después, con una función de fechas.
+
+- id: M1.7-04
+  type: regex
+  prompt: 'Los códigos de sucursal son **tres letras mayúsculas**, un guion y **uno o más** dígitos, como `RAN-7`.'
+  match: ['RAN-7', 'SCL-120', 'TAL-03']
+  reject: ['ran-7', 'RANC-7', 'RAN7', 'RAN-', 'RAN-7a']
+  solution: '^[A-Z]{3}-\d+$'
+  hints: ['[A-Z]{3} son tres mayúsculas; \d+ es uno o más dígitos.']
+  explanation: Cada parte del formato se traduce en un bloque de la expresión.
+
+- id: M1.7-05
+  type: regex
+  prompt: Selecciona las líneas de nivel `ERROR` **o** `WARN` (el nivel va al principio).
+  match: ['ERROR disco lleno', 'WARN memoria alta']
+  reject: ['INFO todo bien', 'sin ERROR previo']
+  solution: '^(ERROR|WARN)'
+  hints: ['Usa paréntesis con | para las alternativas, y ^ para el principio.']
+  explanation: Sin `^`, la línea "sin ERROR previo" también calzaría.
+
+- id: M1.7-06
+  type: regex
+  prompt: 'Acepta nombres de archivo que **terminen** en `.csv`.'
+  match: ['ventas.csv', 'mov_2026.csv']
+  reject: ['ventas.csv.bak', 'ventascsv', 'csv.txt']
+  solution: '\.csv$'
+  hints: ['El punto tiene un significado especial: antepón \.']
+  explanation: '`\.` es un punto literal y `$` obliga a que sea el final.'
+
+- id: M1.7-07
+  type: choice
+  prompt: ¿Con cuál de estos textos calza `^a.c$`?
+  options:
+    - abc
+    - ac
+    - abbc
+  answer: 0
+  explanation: El punto es exactamente un carácter, ni cero ni dos.

@@ -1,0 +1,111 @@
+- id: M1.2-01
+  type: terminal
+  prompt: |
+    El sistema de pagos está fallando. En `logs/pagos.log`, **cuenta cuántas líneas tienen `ERROR`** y guarda solo el número en `errores.txt`.
+  setup:
+    files:
+      logs/pagos.log: |
+        08:01 INFO inicio del servicio
+        08:02 INFO pago 1001 aprobado
+        08:05 ERROR pago 1002 rechazado: tiempo de espera
+        08:09 INFO pago 1003 aprobado
+        08:11 WARN respuesta lenta del proveedor
+        08:12 ERROR pago 1004 rechazado: tiempo de espera
+        08:20 ERROR pago 1005 rechazado: fondos
+        08:31 INFO pago 1006 aprobado
+  checks:
+    - { kind: file, path: errores.txt, equals: '3' }
+  solution:
+    - grep -c ERROR logs/pagos.log > errores.txt
+  hints: ['grep puede contar por sí solo con -c.', 'Si usas wc -l, pásale el resultado de grep con una tubería para que no incluya el nombre del archivo.']
+  explanation: '`grep -c ERROR archivo` y `grep ERROR archivo | wc -l` llegan al mismo número.'
+
+- id: M1.2-02
+  type: terminal
+  prompt: |
+    Guarda en `ultimos.txt` las **3 últimas** líneas de `logs/sistema.log`.
+  setup:
+    files:
+      logs/sistema.log: "a arranque\nb carga\nc lista\nd aviso\ne fallo\nf reinicio"
+  checks:
+    - { kind: file, path: ultimos.txt, equals: "d aviso\ne fallo\nf reinicio" }
+  solution:
+    - tail -n 3 logs/sistema.log > ultimos.txt
+  explanation: En registros, lo más reciente está al final; por eso `tail` es tan usado.
+
+- id: M1.2-03
+  type: terminal
+  prompt: |
+    `movimientos.csv` tiene las columnas `id,sucursal,monto`. Crea `ranking.txt` con **cuántos movimientos tiene cada sucursal, de mayor a menor**, en el formato que entrega `uniq -c`. El encabezado no debe contarse.
+  setup:
+    files:
+      movimientos.csv: |
+        id,sucursal,monto
+        1,rancagua,1500
+        2,santiago,300
+        3,rancagua,200
+        4,talca,900
+        5,rancagua,120
+        6,santiago,80
+  checks:
+    - { kind: file, path: ranking.txt, equals: "      3 rancagua\n      2 santiago\n      1 talca" }
+  solution:
+    - grep -v sucursal movimientos.csv | cut -d , -f 2 | sort | uniq -c | sort -nr > ranking.txt
+  hints: ['Quita primero el encabezado con grep -v.', 'Luego: cut, sort, uniq -c y sort -nr.']
+  explanation: Acabas de hacer un GROUP BY con ORDER BY usando solo la terminal.
+
+- id: M1.2-04
+  type: terminal
+  prompt: |
+    Hay CSV repartidos en varias carpetas. Guarda en `lista.txt` la ruta de todos los que hay dentro de `datos`.
+  setup:
+    files:
+      datos/2025/dic.csv: x
+      datos/2026/ene.csv: x
+      datos/2026/feb.csv: x
+      datos/2026/notas.txt: x
+  checks:
+    - { kind: file, path: lista.txt, equals: "datos/2025/dic.csv\ndatos/2026/ene.csv\ndatos/2026/feb.csv" }
+  solution:
+    - find datos -name "*.csv" > lista.txt
+  hints: ['find carpeta -name "patrón". Las comillas evitan que la shell expanda el comodín antes.']
+  explanation: '`find` recorre todas las subcarpetas.'
+
+- id: M1.2-05
+  type: terminal
+  prompt: |
+    Alguien dejó una contraseña escrita en un archivo de `config/`. Encuentra **qué archivo** es y escribe su nombre en `hallazgo.txt` (por ejemplo `config/x.ini`).
+  setup:
+    files:
+      config/app.ini: "nombre=portal\nidioma=es"
+      config/base.ini: "host=db\nusuario=carga\nPassword=verano2026"
+      config/red.ini: "puerto=8080"
+  checks:
+    - { kind: file, path: hallazgo.txt, contains: config/base.ini }
+    - { kind: used, command: grep }
+  solution:
+    - grep -ri password config
+    - echo config/base.ini > hallazgo.txt
+  hints: ['grep -r busca en toda la carpeta; -i ignora mayúsculas.']
+  explanation: Una clave en texto plano es un incidente de seguridad. Además de encontrarla, habría que cambiarla y moverla a un lugar seguro.
+
+- id: M1.2-06
+  type: choice
+  prompt: ¿Qué hace `>>`?
+  options:
+    - Agrega la salida al final de un archivo
+    - Reemplaza el archivo con la salida
+    - Compara dos archivos
+  answer: 0
+  explanation: '`>` reemplaza y `>>` agrega. Confundirlos puede borrar un registro completo.'
+
+- id: M1.2-07
+  type: order
+  prompt: Ordena la tubería para obtener los valores más repetidos de una columna.
+  items:
+    - cut -d , -f 2 datos.csv
+    - sort
+    - uniq -c
+    - sort -nr
+    - head -n 3
+  explanation: Extraer, agrupar, contar, ordenar y quedarse con los primeros.

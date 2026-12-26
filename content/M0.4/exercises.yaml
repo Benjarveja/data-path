@@ -1,0 +1,60 @@
+- id: M0.4-01
+  type: processes
+  prompt: |
+    El equipo de una ejecutiva está pegado. Libera recursos terminando **solo lo que corresponda**: ella está usando el sistema de atención y tiene un informe sin guardar en la planilla.
+  ramMb: 8192
+  processes:
+    - { pid: 4, name: nucleo_del_sistema, cpu: 3, ramMb: 1400, keep: es parte del sistema operativo y el equipo se cayó. }
+    - { pid: 812, name: antivirus, cpu: 4, ramMb: 600, keep: el equipo quedó sin protección, algo prohibido en el banco. }
+    - { pid: 1530, name: atencion_clientes, cpu: 8, ramMb: 1100, keep: la ejecutiva estaba atendiendo a un cliente. }
+    - { pid: 2201, name: planilla, cpu: 5, ramMb: 900, keep: se perdió el informe sin guardar. }
+    - { pid: 3344, name: actualizador_colgado, cpu: 71, ramMb: 1900 }
+    - { pid: 4120, name: video_en_segundo_plano, cpu: 6, ramMb: 1500 }
+  goal: { ramPct: 55, cpuPct: 40 }
+  solution: [3344, 4120]
+  hints: ['¿Qué proceso consume muchísimo y no lo pidió nadie?', 'Con uno no alcanza para bajar la memoria a la meta.']
+  explanation: Se terminan el proceso colgado y el que no se necesita. Antes de terminar algo se pregunta qué es y quién lo usa.
+
+- id: M0.4-02
+  type: match
+  prompt: ¿Programa, proceso o hilo?
+  categories: [Programa, Proceso, Hilo]
+  items:
+    - { text: El archivo instalador guardado en Descargas, category: Programa }
+    - { text: El navegador abierto, con su PID y su memoria, category: Proceso }
+    - { text: Una tarea dentro del navegador que comparte memoria con otras de la misma aplicación, category: Hilo }
+    - { text: Un archivo de código que aún no has ejecutado, category: Programa }
+    - { text: Tu script ejecutándose en este momento, category: Proceso }
+  explanation: El programa son las instrucciones; el proceso es su ejecución; los hilos son caminos de ejecución dentro del proceso.
+
+- id: M0.4-03
+  type: choice
+  prompt: Vas a automatizar un reporte que solo lee una carpeta y escribe en otra. ¿Con qué permisos debería correr?
+  options:
+    - Con un usuario que solo pueda leer la primera y escribir en la segunda
+    - Como administrador, para evitar errores de permisos
+    - Con tu usuario personal y tu contraseña escrita en el script
+  answer: 0
+  explanation: Mínimo privilegio. Si el script falla o alguien lo altera, el daño queda limitado.
+
+- id: M0.4-04
+  type: multi
+  prompt: ¿Qué hace el sistema operativo?
+  options:
+    - Reparte el procesador entre los procesos
+    - Asigna y protege la memoria
+    - Controla permisos sobre archivos
+    - Fabrica el hardware
+    - Decide qué significan tus datos de negocio
+  answers: [0, 1, 2]
+  explanation: El SO administra recursos. El significado de los datos lo ponen las personas y los programas.
+
+- id: M0.4-05
+  type: choice
+  prompt: ¿Qué sistema operativo encontrarás con más frecuencia en servidores y contenedores?
+  options:
+    - Linux
+    - macOS
+    - Android
+  answer: 0
+  explanation: La mayor parte de la infraestructura de datos corre sobre Linux.

@@ -1,0 +1,119 @@
+- id: M1.1-01
+  type: terminal
+  prompt: |
+    Es tu primer día. Los datos del banco están en tu carpeta personal. **Entra a la carpeta de la sucursal Rancagua** (está dentro de `servidor/sucursales`).
+  setup:
+    files:
+      servidor/sucursales/rancagua/ventas.csv: "fecha,monto"
+      servidor/sucursales/santiago/ventas.csv: "fecha,monto"
+  checks:
+    - { kind: cwd, path: servidor/sucursales/rancagua, label: Estás en la carpeta de Rancagua }
+  solution:
+    - cd servidor/sucursales/rancagua
+  hints: ['Usa ls para mirar y cd para entrar.', 'Puedes entrar de una vez: cd carpeta/subcarpeta/...']
+  explanation: Con Tab habrías escrito la ruta completa en pocas teclas.
+
+- id: M1.1-02
+  type: terminal
+  prompt: |
+    Prepara la estructura de un proyecto nuevo:
+
+    - carpeta `proyecto/datos`
+    - carpeta `proyecto/scripts`
+    - archivo vacío `proyecto/leeme.txt`
+  setup: {}
+  checks:
+    - { kind: dir, path: proyecto/datos }
+    - { kind: dir, path: proyecto/scripts }
+    - { kind: file, path: proyecto/leeme.txt, label: Existe el archivo proyecto/leeme.txt }
+  solution:
+    - mkdir -p proyecto/datos proyecto/scripts
+    - touch proyecto/leeme.txt
+  hints: ['mkdir -p crea la carpeta proyecto y la de adentro de una sola vez.']
+  explanation: Una estructura ordenada desde el primer día evita archivos sueltos.
+
+- id: M1.1-03
+  type: terminal
+  prompt: |
+    Antes de modificar la configuración se hace una copia.
+
+    1. Copia `config.ini` como `config.bak`.
+    2. Mueve `informe.txt` a la carpeta `reportes` con el nombre `informe_2026.txt`.
+  setup:
+    dirs: [reportes]
+    files:
+      config.ini: "servidor=banco"
+      informe.txt: "resumen anual"
+  checks:
+    - { kind: file, path: config.bak, contains: servidor=banco }
+    - { kind: file, path: config.ini, label: El original config.ini sigue ahí }
+    - { kind: file, path: reportes/informe_2026.txt, contains: resumen anual }
+    - { kind: missing, path: informe.txt }
+  solution:
+    - cp config.ini config.bak
+    - mv informe.txt reportes/informe_2026.txt
+  explanation: '`mv` mueve y renombra en un solo paso.'
+
+- id: M1.1-04
+  type: terminal
+  prompt: |
+    El disco se llenó. En `app/`, borra la carpeta `temporal` y **todos** los archivos que terminan en `.log`. No toques nada más.
+  setup:
+    cwd: app
+    files:
+      temporal/cache1.tmp: x
+      temporal/cache2.tmp: x
+      errores.log: x
+      acceso.log: x
+      clientes.csv: "id,nombre"
+      config.ini: "modo=produccion"
+  checks:
+    - { kind: missing, path: temporal }
+    - { kind: missing, path: errores.log }
+    - { kind: missing, path: acceso.log }
+    - { kind: file, path: clientes.csv, contains: 'id,nombre' }
+    - { kind: file, path: config.ini }
+  solution:
+    - ls *.log
+    - rm *.log
+    - rm -r temporal
+  hints: ['El comodín *.log representa todos los que terminan en .log.', 'Para borrar una carpeta con contenido hace falta -r.']
+  explanation: Mirar primero con `ls *.log` es un hábito que salva datos.
+
+- id: M1.1-05
+  type: terminal
+  prompt: |
+    Un colega dejó un archivo **oculto** en la carpeta `traspaso` con el nombre del servidor. Encuéntralo y guarda su contenido en `respuesta.txt`, en tu carpeta personal.
+  setup:
+    files:
+      traspaso/leeme.txt: "Mira mejor: hay algo que no ves."
+      traspaso/.servidor: srv-datos-01
+  checks:
+    - { kind: file, path: respuesta.txt, equals: srv-datos-01 }
+  solution:
+    - ls -a traspaso
+    - cat traspaso/.servidor > respuesta.txt
+  hints: ['ls -a muestra los ocultos.', 'El símbolo > envía la salida de un comando a un archivo: cat origen > respuesta.txt']
+  explanation: Los archivos que empiezan con punto suelen guardar configuración. En el módulo siguiente usarás `>` a fondo.
+
+- id: M1.1-06
+  type: choice
+  prompt: Estás en `/home/alumno/app/temporal`. ¿Dónde quedas después de `cd ../..`?
+  options:
+    - /home/alumno
+    - /home/alumno/app
+    - /home
+  answer: 0
+  explanation: Cada `..` sube un nivel.
+
+- id: M1.1-07
+  type: match
+  prompt: ¿Qué comando usarías?
+  categories: [pwd, ls -a, mv, cp -r, rm -r]
+  items:
+    - { text: Saber en qué carpeta estoy, category: pwd }
+    - { text: Ver también los archivos ocultos, category: ls -a }
+    - { text: Cambiar el nombre de un archivo, category: mv }
+    - { text: Duplicar una carpeta completa, category: cp -r }
+    - { text: Eliminar una carpeta con todo su contenido, category: rm -r }
+  explanation: Son los comandos que usarás a diario.

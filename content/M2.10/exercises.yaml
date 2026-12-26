@@ -1,0 +1,87 @@
+- id: M2.10-01
+  type: python
+  prompt: |
+    **Caza el error.** Escribe `probar(es_mayor)` con `assert` que verifiquen la regla: `es_mayor(monto)` es `True` solo si el monto es **mayor a 1000**.
+
+    Tus pruebas deben pasar con una función correcta y fallar con las defectuosas.
+  starter: |
+    def probar(es_mayor):
+        assert es_mayor(5000) is True
+  solution: |
+    def probar(es_mayor):
+        assert es_mayor(5000) is True
+        assert es_mayor(1001) is True
+        assert es_mayor(1000) is False
+        assert es_mayor(0) is False
+  tests: |
+    def detecta(funcion):
+        try:
+            probar(funcion)
+        except AssertionError:
+            return True
+        return False
+    assert not detecta(lambda m: m > 1000), "Tus pruebas rechazan la versión correcta"
+    assert detecta(lambda m: m >= 1000), "No detectas que usa >= en vez de >"
+    assert detecta(lambda m: m > 1001), "No detectas que el límite está corrido"
+    assert detecta(lambda m: True), "No detectas que siempre responde True"
+  hints: ['Prueba justo en el borde: 1000 y 1001.']
+  explanation: La mayoría de los errores de reglas vive en el borde exacto.
+
+- id: M2.10-02
+  type: python
+  prompt: |
+    Escribe `probar(limpiar)` para una función que recibe una lista de textos, **quita espacios** de cada uno, **descarta los vacíos** y conserva el orden.
+  starter: |
+    def probar(limpiar):
+        assert limpiar(["a"]) == ["a"]
+  solution: |
+    def probar(limpiar):
+        assert limpiar([]) == []
+        assert limpiar([" b ", "a"]) == ["b", "a"]
+        assert limpiar(["", "   ", "x"]) == ["x"]
+  tests: |
+    def detecta(funcion):
+        try:
+            probar(funcion)
+        except AssertionError:
+            return True
+        except Exception:
+            return True
+        return False
+    assert not detecta(lambda l: [t.strip() for t in l if t.strip()]), "Tus pruebas rechazan la versión correcta"
+    assert detecta(lambda l: [t for t in l if t.strip()]), "No detectas que no quita espacios"
+    assert detecta(lambda l: [t.strip() for t in l if t]), "No detectas los textos de solo espacios"
+    assert detecta(lambda l: sorted(t.strip() for t in l if t.strip())), "No detectas que cambia el orden"
+  hints: ['Incluye un texto de solo espacios y una lista cuyo orden no sea alfabético.']
+  explanation: Cada defecto necesita un caso que lo haga visible.
+
+- id: M2.10-03
+  type: multi
+  prompt: ¿Cuáles son casos límite útiles para una función que suma los montos de una lista?
+  options:
+    - La lista vacía
+    - Un solo elemento
+    - Montos negativos (reversas)
+    - La misma lista de tres números, probada diez veces
+  answers: [0, 1, 2]
+  explanation: Repetir el mismo caso no agrega información.
+
+- id: M2.10-04
+  type: match
+  prompt: ¿Qué tipo de recurso es?
+  categories: [Prueba unitaria, Prueba de integración, Mock]
+  items:
+    - { text: Verificar una función que calcula comisiones, category: Prueba unitaria }
+    - { text: Cargar un archivo en una base de datos de pruebas y consultar el resultado, category: Prueba de integración }
+    - { text: Una API falsa que devuelve siempre la misma respuesta, category: Mock }
+  explanation: El mock permite probar sin depender de un servicio que puede estar caído o cobrar por uso.
+
+- id: M2.10-05
+  type: choice
+  prompt: Encontraste un error en producción. ¿Qué haces primero en el código?
+  options:
+    - Escribir una prueba que lo reproduzca, verla fallar y después corregir
+    - Corregir y confiar en que no vuelve
+    - Desactivar las pruebas que molestan
+  answer: 0
+  explanation: La prueba demuestra que entendiste el error y evita que reaparezca.

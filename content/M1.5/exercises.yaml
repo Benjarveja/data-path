@@ -1,0 +1,70 @@
+- id: M1.5-01
+  type: http
+  prompt: Obtén la **lista de clientes** del banco. Envía la petición y luego pulsa Comprobar.
+  goal: { method: GET, path: /clientes, status: 200 }
+  solution: GET /clientes
+  hints: ['El método para leer es GET y la ruta está en la documentación.']
+  explanation: 200 significa que todo salió bien. La respuesta es una lista en formato JSON.
+
+- id: M1.5-02
+  type: http
+  prompt: Pide solamente los clientes de **Rancagua**, usando el filtro de la documentación.
+  goal: { method: GET, path: '/clientes?ciudad=rancagua', status: 200 }
+  solution: GET /clientes?ciudad=Rancagua
+  hints: ['Los parámetros van después de ? en la ruta.']
+  explanation: Filtrar en el servidor trae menos datos que pedir todo y filtrar después.
+
+- id: M1.5-03
+  type: http
+  prompt: |
+    Los movimientos del cliente **1** vienen paginados. Pide la **última página**.
+  goal: { method: GET, path: '/clientes/1/movimientos?pagina=3', status: 200 }
+  solution: GET /clientes/1/movimientos?pagina=3
+  hints: ['Pide primero sin página y mira el campo total_paginas.']
+  explanation: 'Un proceso de extracción debe recorrer desde la página 1 hasta `total_paginas`.'
+
+- id: M1.5-04
+  type: http
+  prompt: |
+    **Crea un cliente** con tu nombre y tu ciudad. Debe responder **201**.
+  goal: { method: POST, path: /clientes, status: 201 }
+  solution: |
+    POST /clientes
+    Authorization: Bearer banco-123
+    Content-Type: application/json
+
+    {"nombre": "Eva Rojas", "ciudad": "Talca"}
+  hints:
+    - Necesitas el token en el encabezado Authorization.
+    - Anuncia que el cuerpo es JSON con Content-Type.
+    - 'El cuerpo lleva "nombre" y "ciudad" entre comillas dobles.'
+  explanation: 201 significa "creado". Ojo - repetir este POST crearía otro cliente.
+
+- id: M1.5-05
+  type: http
+  prompt: Provoca a propósito un **401**, intentando borrar al cliente 2 sin identificarte.
+  goal: { method: DELETE, path: /clientes/2, status: 401 }
+  solution: DELETE /clientes/2
+  explanation: 401 es "no sé quién eres". 403 sería "sé quién eres, pero no puedes".
+
+- id: M1.5-06
+  type: match
+  prompt: ¿Qué harías ante cada respuesta?
+  categories: [Esperar y reintentar, Corregir la petición, Revisar la identificación, Continuar]
+  items:
+    - { text: '429 Too Many Requests', category: Esperar y reintentar }
+    - { text: '503 Service Unavailable', category: Esperar y reintentar }
+    - { text: '400 Bad Request', category: Corregir la petición }
+    - { text: '401 Unauthorized', category: Revisar la identificación }
+    - { text: '200 OK', category: Continuar }
+  explanation: Reintentar solo tiene sentido cuando el problema puede desaparecer solo.
+
+- id: M1.5-07
+  type: choice
+  prompt: La conexión se cortó justo después de enviar un `POST` de una transferencia y no sabes si llegó. ¿Qué es lo prudente?
+  options:
+    - Consultar si la operación existe (o usar una clave de idempotencia) antes de reenviar
+    - Reenviar de inmediato las veces que haga falta
+    - Asumir que no llegó nunca
+  answer: 0
+  explanation: POST no es idempotente. Reenviar a ciegas puede duplicar dinero.

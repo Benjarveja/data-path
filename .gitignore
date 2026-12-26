@@ -1,0 +1,11 @@
+node_modules/
+dist/
+public/pyodide/
+.env
+*.log
+e2e-shots/
+
+# El repositorio es público. De los documentos de seguimiento solo se sube el
+# currículo, porque la app lo lee; el resto vive en el Proyecto de Claude.
+docs/*
+!docs/03_CURRICULO.md

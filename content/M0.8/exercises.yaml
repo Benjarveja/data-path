@@ -1,0 +1,60 @@
+- id: M0.8-01
+  type: multi
+  prompt: ¿Cuáles de estos archivos deben editarse como **texto plano**?
+  options:
+    - Un script de Python
+    - Un archivo CSV
+    - Un archivo de configuración JSON
+    - Una carta con logo y membrete
+  answers: [0, 1, 2]
+  explanation: Lo que leerá un programa no puede llevar formato oculto. La carta sí es un documento.
+
+- id: M0.8-02
+  type: regex
+  prompt: |
+    Todavía no estudias expresiones regulares, pero sí Markdown. Los **títulos de nivel 2** empiezan con `##` y un espacio.
+
+    Escribe el texto con el que comienzan. (El símbolo `^` significa "al inicio de la línea".) Tu respuesta debe empezar con `^`.
+  match: ['## Instalación', '## Uso']
+  reject: ['# Proyecto', '### Detalle', 'Ver ## sección', '##sin espacio']
+  solution: '^## '
+  hints: ['Escribe ^ y luego los caracteres exactos, incluido el espacio.']
+  explanation: Un `#` es el título principal, `##` una sección y `###` una subsección.
+
+- id: M0.8-03
+  type: choice
+  prompt: Un script falla con un error en la línea `nombre = “Ana”`. ¿Qué pasó?
+  options:
+    - Las comillas son tipográficas, probablemente copiadas desde un procesador de texto
+    - Python no permite nombres de persona
+    - Falta un punto al final
+  answer: 0
+  explanation: Los lenguajes de programación usan comillas rectas `"` y `'`.
+
+- id: M0.8-04
+  type: match
+  prompt: Relaciona cada acción con su atajo.
+  categories: [Ctrl + Z, Ctrl + S, Ctrl + F, Ctrl + Shift + P, Ctrl + C]
+  items:
+    - { text: Deshacer el último cambio, category: Ctrl + Z }
+    - { text: Guardar, category: Ctrl + S }
+    - { text: Buscar en el archivo, category: Ctrl + F }
+    - { text: Abrir la paleta de comandos de VS Code, category: Ctrl + Shift + P }
+    - { text: Interrumpir un programa en la terminal, category: Ctrl + C }
+  explanation: En la terminal, Ctrl + C interrumpe en vez de copiar.
+
+- id: M0.8-05
+  type: choice
+  prompt: Necesitas una herramienta en el computador de la empresa. ¿Qué haces?
+  options:
+    - Pides autorización y la descargas desde el sitio oficial
+    - La buscas en cualquier sitio de descargas, es más rápido
+    - Pides prestado un instalador en un pendrive
+  answer: 0
+  explanation: Los instaladores de origen dudoso son una vía común de entrada de programas maliciosos.
+
+- id: M0.8-06
+  type: text
+  prompt: Escribe en Markdown la palabra **urgente** para que se vea en negrita.
+  accept: ['**urgente**', '__urgente__']
+  explanation: Dos asteriscos antes y después.

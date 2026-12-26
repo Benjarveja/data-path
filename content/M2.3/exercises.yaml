@@ -1,0 +1,109 @@
+- id: M2.3-01
+  type: python
+  prompt: |
+    Con la lista `montos`, calcula `total`, `mayor` y `cantidad`.
+  starter: |
+    montos = [1500, 300, 4200, 900]
+    total = mayor = cantidad = 0
+  solution: |
+    montos = [1500, 300, 4200, 900]
+    total = sum(montos)
+    mayor = max(montos)
+    cantidad = len(montos)
+  tests: |
+    assert total == 6900, "total debe ser 6900"
+    assert mayor == 4200, "mayor debe ser 4200"
+    assert cantidad == 4, "cantidad debe ser 4"
+  explanation: '`sum`, `max` y `len` ya vienen con Python.'
+
+- id: M2.3-02
+  type: python
+  prompt: |
+    Crea `grandes` con los montos **mayores a 1000**, en el mismo orden.
+  starter: |
+    montos = [1500, 300, 4200, 900, 1001]
+    grandes = []
+  solution: |
+    montos = [1500, 300, 4200, 900, 1001]
+    grandes = [m for m in montos if m > 1000]
+  tests: |
+    assert grandes == [1500, 4200, 1001], f"Se obtuvo {grandes}"
+    assert montos == [1500, 300, 4200, 900, 1001], "No modifiques la lista original"
+  explanation: Filtrar creando una lista nueva es más seguro que borrar de la original.
+
+- id: M2.3-03
+  type: python
+  prompt: |
+    **Total por sucursal.** A partir de `ventas`, crea el diccionario `por_sucursal`.
+  starter: |
+    ventas = [("talca", 100), ("rancagua", 500), ("talca", 250), ("rancagua", 50)]
+    por_sucursal = {}
+  solution: |
+    ventas = [("talca", 100), ("rancagua", 500), ("talca", 250), ("rancagua", 50)]
+    por_sucursal = {}
+    for sucursal, monto in ventas:
+        por_sucursal[sucursal] = por_sucursal.get(sucursal, 0) + monto
+  tests: |
+    assert por_sucursal == {"talca": 350, "rancagua": 550}, f"Se obtuvo {por_sucursal}"
+  hints: ['Recorre con: for sucursal, monto in ventas', 'get(clave, 0) devuelve 0 la primera vez.']
+  explanation: Este patrón de acumular por clave aparece en todas partes.
+
+- id: M2.3-04
+  type: python
+  prompt: |
+    Un proceso cargó transacciones dos veces. Crea `unicos` con la cantidad de IDs distintos y `repetidos` con el **conjunto** de los IDs que aparecen más de una vez.
+  starter: |
+    ids = [10, 11, 12, 11, 13, 10, 10]
+    unicos = 0
+    repetidos = set()
+  solution: |
+    ids = [10, 11, 12, 11, 13, 10, 10]
+    vistos = set()
+    repetidos = set()
+    for i in ids:
+        if i in vistos:
+            repetidos.add(i)
+        vistos.add(i)
+    unicos = len(vistos)
+  tests: |
+    assert unicos == 4, "Hay 4 IDs distintos"
+    assert repetidos == {10, 11}, f"Se obtuvo {repetidos}"
+  hints: ['Guarda en un conjunto los que ya viste.']
+  explanation: Detectar duplicados es la primera regla de calidad de datos.
+
+- id: M2.3-05
+  type: python
+  prompt: |
+    Con los conjuntos de clientes, obtén `ambos` (tienen cuenta y tarjeta) y `solo_cuenta`.
+  starter: |
+    con_cuenta = {"ana", "luis", "marta"}
+    con_tarjeta = {"marta", "sofia"}
+    ambos = set()
+    solo_cuenta = set()
+  solution: |
+    con_cuenta = {"ana", "luis", "marta"}
+    con_tarjeta = {"marta", "sofia"}
+    ambos = con_cuenta & con_tarjeta
+    solo_cuenta = con_cuenta - con_tarjeta
+  tests: |
+    assert ambos == {"marta"}
+    assert solo_cuenta == {"ana", "luis"}
+  explanation: Intersección y diferencia, las mismas operaciones que verás como JOIN en SQL.
+
+- id: M2.3-06
+  type: choice
+  prompt: |
+    ¿Qué muestra?
+
+    ```python
+    a = [1, 2]
+    b = a
+    b.append(3)
+    print(a)
+    ```
+  options:
+    - '[1, 2, 3]'
+    - '[1, 2]'
+    - Un error
+  answer: 0
+  explanation: '`a` y `b` son dos nombres para la misma lista. Para copiar, `b = a.copy()`.'

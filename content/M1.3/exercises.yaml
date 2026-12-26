@@ -1,0 +1,71 @@
+- id: M1.3-01
+  type: order
+  prompt: Ordena las líneas de un script que respalda una carpeta recibida como argumento.
+  items:
+    - '`#!/usr/bin/env bash`'
+    - '`set -euo pipefail`'
+    - '`destino="respaldos/hoy"`'
+    - '`mkdir -p "$destino"`'
+    - '`cp -r "$1" "$destino"`'
+  explanation: Primero quién lo interpreta, luego las reglas de seguridad, las variables y al final las acciones en orden.
+
+- id: M1.3-02
+  type: match
+  prompt: ¿Cuándo se ejecuta cada tarea de cron?
+  categories: ['Cada día a las 02:30', 'Cada 15 minutos', 'Cada lunes a las 08:00', 'El día 1 de cada mes a medianoche']
+  items:
+    - { text: '`30 2 * * *`', category: 'Cada día a las 02:30' }
+    - { text: '`*/15 * * * *`', category: 'Cada 15 minutos' }
+    - { text: '`0 8 * * 1`', category: 'Cada lunes a las 08:00' }
+    - { text: '`0 0 1 * *`', category: 'El día 1 de cada mes a medianoche' }
+  explanation: El orden es minuto, hora, día del mes, mes y día de la semana.
+
+- id: M1.3-03
+  type: choice
+  prompt: Un proceso nocturno termina con código de salida **1**. ¿Qué significa?
+  options:
+    - Terminó con un error
+    - Terminó bien
+    - Se ejecutó una sola vez
+  answer: 0
+  explanation: 0 es éxito. Cualquier otro número indica falla.
+
+- id: M1.3-04
+  type: regex
+  prompt: |
+    En Bash no puede haber espacios alrededor del `=` al asignar. Escribe una expresión que acepte asignaciones correctas como `nombre=Ana`: **letras minúsculas**, `=`, y algo **sin espacios** hasta el final.
+  match: ['nombre=Ana', 'ruta=/datos/hoy']
+  reject: ['nombre = Ana', 'nombre= Ana', '=Ana', 'nombre=']
+  solution: '^[a-z]+=\S+$'
+  hints: ['\S es cualquier carácter que no sea espacio.']
+  explanation: Con espacios, Bash interpretaría `nombre` como un comando y `=` como su argumento.
+
+- id: M1.3-05
+  type: choice
+  prompt: Tu script funciona cuando lo ejecutas a mano, pero en cron dice "no such file". ¿Causa más probable?
+  options:
+    - Usa rutas relativas y cron lo ejecuta desde otra carpeta
+    - cron no puede leer archivos
+    - Los scripts solo funcionan de día
+  answer: 0
+  explanation: En tareas programadas usa rutas absolutas o cambia de carpeta al comienzo del script.
+
+- id: M1.3-06
+  type: choice
+  prompt: El script necesita la contraseña de la base de datos. ¿Qué es lo correcto?
+  options:
+    - Leerla de una variable de entorno o de un gestor de secretos
+    - Escribirla al comienzo del script
+    - Ponerla en el nombre del archivo
+  answer: 0
+  explanation: El código se copia, se comparte y queda en el historial de Git. Los secretos van aparte.
+
+- id: M1.3-07
+  type: choice
+  prompt: ¿Para qué sirve `chmod +x carga.sh`?
+  options:
+    - Para permitir que el archivo se ejecute
+    - Para comprimirlo
+    - Para ejecutarlo inmediatamente
+  answer: 0
+  explanation: Solo cambia el permiso. Después se ejecuta con `./carga.sh`.

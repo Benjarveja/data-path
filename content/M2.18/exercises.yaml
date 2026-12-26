@@ -1,0 +1,138 @@
+- id: M2.18-01
+  type: python
+  prompt: |
+    La tabla `ventas` ya existe en `conexion`. Guarda en `total` la suma de los montos, usando una consulta SQL.
+  starter: |
+    import sqlite3
+
+    conexion = sqlite3.connect(":memory:")
+    conexion.execute("CREATE TABLE ventas (sucursal TEXT, monto INTEGER)")
+    conexion.executemany("INSERT INTO ventas VALUES (?, ?)",
+                         [("talca", 100), ("rancagua", 500), ("talca", 250)])
+
+    total = 0
+  solution: |
+    import sqlite3
+
+    conexion = sqlite3.connect(":memory:")
+    conexion.execute("CREATE TABLE ventas (sucursal TEXT, monto INTEGER)")
+    conexion.executemany("INSERT INTO ventas VALUES (?, ?)",
+                         [("talca", 100), ("rancagua", 500), ("talca", 250)])
+
+    total = conexion.execute("SELECT SUM(monto) FROM ventas").fetchone()[0]
+  tests: |
+    assert total == 850, f"Se obtuvo {total}"
+  hints: ['SELECT SUM(monto) FROM ventas', 'fetchone() entrega una tupla; toma la posición 0.']
+  explanation: La base de datos suma; Python solo recibe el resultado.
+
+- id: M2.18-02
+  type: python
+  prompt: |
+    `buscar(conexion, nombre)` es vulnerable a inyección de SQL. Arréglala usando un parámetro.
+  starter: |
+    import sqlite3
+
+    def buscar(conexion, nombre):
+        sql = f"SELECT nombre FROM clientes WHERE nombre = '{nombre}'"
+        return [f[0] for f in conexion.execute(sql)]
+  solution: |
+    import sqlite3
+
+    def buscar(conexion, nombre):
+        sql = "SELECT nombre FROM clientes WHERE nombre = ?"
+        return [f[0] for f in conexion.execute(sql, (nombre,))]
+  tests: |
+    c = sqlite3.connect(":memory:")
+    c.execute("CREATE TABLE clientes (nombre TEXT)")
+    c.executemany("INSERT INTO clientes VALUES (?)", [("Ana",), ("Luis",), ("O'Higgins",)])
+    assert buscar(c, "Ana") == ["Ana"]
+    assert buscar(c, "' OR '1'='1") == [], "Todavía es vulnerable"
+    assert buscar(c, "O'Higgins") == ["O'Higgins"], "Un apóstrofo no debe romper la consulta"
+  hints: ['Reemplaza el texto insertado por ? y pasa (nombre,) como segundo argumento.']
+  explanation: Con parámetros, el valor nunca se interpreta como código.
+
+- id: M2.18-03
+  type: python
+  prompt: |
+    Completa `transferir`: descuenta de `origen` y abona a `destino` **en una sola transacción**. Si no alcanza el saldo, lanza `ValueError` y no debe cambiar nada.
+  starter: |
+    import sqlite3
+
+    def transferir(conexion, origen, destino, monto):
+        conexion.execute("UPDATE cuentas SET saldo = saldo + ? WHERE id = ?", (monto, destino))
+        conexion.commit()
+        saldo = conexion.execute("SELECT saldo FROM cuentas WHERE id = ?", (origen,)).fetchone()[0]
+        if saldo < monto:
+            raise ValueError("Saldo insuficiente")
+        conexion.execute("UPDATE cuentas SET saldo = saldo - ? WHERE id = ?", (monto, origen))
+        conexion.commit()
+  solution: |
+    import sqlite3
+
+    def transferir(conexion, origen, destino, monto):
+        with conexion:
+            conexion.execute("UPDATE cuentas SET saldo = saldo + ? WHERE id = ?", (monto, destino))
+            saldo = conexion.execute("SELECT saldo FROM cuentas WHERE id = ?", (origen,)).fetchone()[0]
+            if saldo < monto:
+                raise ValueError("Saldo insuficiente")
+            conexion.execute("UPDATE cuentas SET saldo = saldo - ? WHERE id = ?", (monto, origen))
+  tests: |
+    c = sqlite3.connect(":memory:")
+    c.execute("CREATE TABLE cuentas (id INTEGER PRIMARY KEY, saldo INTEGER)")
+    c.executemany("INSERT INTO cuentas VALUES (?, ?)", [(1, 500), (2, 0)])
+    c.commit()
+    saldos = lambda: [f[0] for f in c.execute("SELECT saldo FROM cuentas ORDER BY id")]
+    transferir(c, 1, 2, 200)
+    assert saldos() == [300, 200]
+    try:
+        transferir(c, 1, 2, 10_000)
+        rechazo = False
+    except ValueError:
+        rechazo = True
+    assert rechazo, "Debe lanzar ValueError"
+    assert saldos() == [300, 200], "La transferencia rechazada dejó dinero creado de la nada"
+  hints: ['Quita los commit() intermedios y envuelve todo en: with conexion:']
+  explanation: Con la transacción, el error deshace el abono que ya se había hecho.
+
+- id: M2.18-04
+  type: choice
+  prompt: Vas a insertar 500.000 filas. ¿Qué es más razonable?
+  options:
+    - Insertarlas por lotes dentro de transacciones, o usar la carga nativa de la base
+    - Un INSERT y un commit por cada fila
+    - Abrir una conexión nueva por fila
+  answer: 0
+  explanation: Cada confirmación y cada conexión tienen un costo fijo que se multiplica por las filas.
+
+- id: M2.18-05
+  type: python
+  prompt: |
+    Escribe `cargar(conexion, filas)` que inserte todas las filas en `ventas(id, monto)` con `executemany`, **todo o nada**. Devuelve `True` si cargó y `False` si algo falló.
+  starter: |
+    import sqlite3
+
+    def cargar(conexion, filas):
+        for fila in filas:
+            conexion.execute("INSERT INTO ventas VALUES (?, ?)", fila)
+            conexion.commit()
+        return True
+  solution: |
+    import sqlite3
+
+    def cargar(conexion, filas):
+        try:
+            with conexion:
+                conexion.executemany("INSERT INTO ventas VALUES (?, ?)", filas)
+        except sqlite3.IntegrityError:
+            return False
+        return True
+  tests: |
+    c = sqlite3.connect(":memory:")
+    c.execute("CREATE TABLE ventas (id INTEGER PRIMARY KEY, monto INTEGER)")
+    contar = lambda: c.execute("SELECT COUNT(*) FROM ventas").fetchone()[0]
+    assert cargar(c, [(1, 10), (2, 20)]) is True
+    assert contar() == 2
+    assert cargar(c, [(3, 30), (1, 99)]) is False, "El id 1 está repetido"
+    assert contar() == 2, "Quedó una carga a medias"
+  hints: ['El error por id repetido es sqlite3.IntegrityError.']
+  explanation: Una carga a medias es peor que ninguna, porque al repetirla habrá duplicados o faltantes.

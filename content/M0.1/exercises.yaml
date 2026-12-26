@@ -1,0 +1,79 @@
+- id: M0.1-01
+  type: match
+  prompt: Estás revisando la caja de una sucursal. Clasifica cada acción según la tarea del computador.
+  categories: [Entrada, Proceso, Almacenamiento, Salida]
+  items:
+    - { text: El cajero escanea un producto, category: Entrada }
+    - { text: El sistema suma el total, category: Proceso }
+    - { text: La venta queda registrada para el informe de mañana, category: Almacenamiento }
+    - { text: Se imprime la boleta, category: Salida }
+    - { text: El cliente escribe su clave en el teclado, category: Entrada }
+    - { text: Se aplica un descuento del 10%, category: Proceso }
+  explanation: |
+    Lo que **llega** es entrada, lo que **se calcula** es proceso, lo que **queda guardado** es almacenamiento y lo que **se entrega** es salida.
+
+- id: M0.1-02
+  type: match
+  prompt: ¿Es hardware o software?
+  categories: [Hardware, Software]
+  items:
+    - { text: El disco SSD, category: Hardware }
+    - { text: El sistema operativo, category: Software }
+    - { text: La memoria RAM, category: Hardware }
+    - { text: El navegador web, category: Software }
+    - { text: El lector de código de barras, category: Hardware }
+    - { text: El programa que calcula los intereses, category: Software }
+  explanation: Si se puede tocar, es hardware. Si son instrucciones, es software.
+
+- id: M0.1-03
+  type: choice
+  prompt: Armaste un computador para un analista. Se apaga de golpe mientras escribía un informe sin guardar. ¿Por qué se perdió el texto?
+  options:
+    - { text: Porque estaba solo en la memoria RAM, que se borra sin energía }
+    - { text: Porque el disco se borra al apagar, feedback: Es al revés. El disco conserva su contenido sin energía. }
+    - { text: Porque el procesador guarda los archivos y se reinició, feedback: El procesador ejecuta instrucciones; no guarda archivos. }
+  answer: 0
+  explanation: La RAM es la mesa de trabajo. Guardar significa copiar de la RAM al disco, que sí conserva los datos.
+
+- id: M0.1-04
+  type: multi
+  prompt: Te piden describir qué caracteriza a un **servidor**. Marca todo lo correcto.
+  options:
+    - Atiende pedidos de otros computadores
+    - Suele estar encendido de forma continua
+    - Se puede administrar a distancia
+    - Usa piezas completamente distintas y no tiene procesador ni memoria
+    - Es un programa, nunca un computador físico
+  answers: [0, 1, 2]
+  explanation: |
+    Un servidor es un computador que atiende a otros. Tiene procesador, memoria y disco como cualquiera. (En el lenguaje diario también se llama "servidor" al programa que atiende, pero siempre corre sobre un computador real.)
+
+- id: M0.1-05
+  type: order
+  prompt: Ordena lo que ocurre cuando abres un archivo de ventas, lo corriges y lo guardas.
+  items:
+    - El archivo se lee desde el disco
+    - Su contenido se copia a la memoria RAM
+    - El procesador aplica tus cambios sobre la copia en memoria
+    - Al guardar, la versión nueva se escribe en el disco
+  explanation: Siempre se trabaja sobre una copia en memoria. Hasta que guardas, el disco conserva la versión anterior.
+
+- id: M0.1-06
+  type: choice
+  prompt: Un jefe dice "nuestros datos están en la nube". ¿Qué significa en concreto?
+  options:
+    - Están en servidores de un proveedor, en centros de datos físicos, a los que se accede por la red
+    - Están repartidos en el aire por las antenas
+    - Están solo en el computador del jefe, sincronizados
+  answer: 0
+  explanation: La nube son computadores de otro, en un lugar físico concreto. Saber dónde están importa por costos, velocidad y leyes de datos personales.
+
+- id: M0.1-07
+  type: choice
+  prompt: ¿Cuál describe mejor un *pipeline* de datos, con lo que aprendiste hoy?
+  options:
+    - Un recorrido automático que toma datos, los transforma, los guarda y los entrega
+    - Un cable especial que une dos computadores
+    - Un tipo de disco más rápido
+  answer: 0
+  explanation: Es el mismo ciclo entrada, proceso, almacenamiento y salida, pero automatizado y a gran escala.

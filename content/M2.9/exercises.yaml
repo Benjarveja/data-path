@@ -1,0 +1,52 @@
+- id: M2.9-01
+  type: order
+  prompt: Ordena los pasos para empezar un proyecto con `venv` y `pip`.
+  items:
+    - Crear la carpeta del proyecto y entrar en ella
+    - '`python -m venv .venv`'
+    - Activar el entorno virtual
+    - '`pip install` de las librerías'
+    - Guardar las versiones en `requirements.txt`
+  explanation: Si instalas antes de activar, las librerías quedan fuera del entorno.
+
+- id: M2.9-02
+  type: match
+  prompt: ¿Se sube a Git?
+  categories: [Se sube, No se sube]
+  items:
+    - { text: pyproject.toml, category: Se sube }
+    - { text: uv.lock, category: Se sube }
+    - { text: '.venv/', category: No se sube }
+    - { text: '.env con claves', category: No se sube }
+    - { text: carga.py, category: Se sube }
+  explanation: Se versiona lo que describe el proyecto; no lo que se puede reconstruir ni los secretos.
+
+- id: M2.9-03
+  type: choice
+  prompt: El programa funciona en tu equipo y falla en el servidor con un método que "no existe". ¿Causa más probable?
+  options:
+    - El servidor tiene instalada otra versión de la librería
+    - El servidor lee Python más lento
+    - Falta memoria
+  answer: 0
+  explanation: Un archivo de bloqueo garantiza las mismas versiones en ambos.
+
+- id: M2.9-04
+  type: regex
+  prompt: |
+    Escribe una expresión que acepte una versión **exacta** con la forma `mayor.menor.parche`, solo números.
+  match: ['2.32.3', '1.0.0', '10.4.12']
+  reject: ['2.32', 'v2.32.3', '2.32.3-rc1', 'a.b.c']
+  solution: '^\d+\.\d+\.\d+$'
+  hints: ['\d+ es uno o más dígitos y \. es un punto.']
+  explanation: Las anclas impiden aceptar prefijos o sufijos.
+
+- id: M2.9-05
+  type: choice
+  prompt: Actualizas una librería de la versión 2.9.0 a la 3.0.0. ¿Qué esperas?
+  options:
+    - Posibles cambios incompatibles; hay que leer las notas y probar
+    - Solo correcciones menores
+    - Ningún cambio de comportamiento
+  answer: 0
+  explanation: Cambió el número mayor.

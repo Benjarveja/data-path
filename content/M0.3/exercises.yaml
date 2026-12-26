@@ -1,0 +1,62 @@
+- id: M0.3-01
+  type: order
+  prompt: Ordena desde la **más rápida** hasta la más lenta.
+  items:
+    - Caché del procesador
+    - Memoria RAM
+    - Disco SSD
+    - Disco HDD
+    - Un servidor en otro continente
+  explanation: Mientras más cerca del procesador, más rápido (y más pequeño y caro por byte).
+
+- id: M0.3-02
+  type: choice
+  prompt: |
+    El proceso nocturno de una sucursal tarda horas. El monitor muestra **CPU 12%**, **memoria 98%** y **disco 100%**. ¿Qué harías primero?
+  options:
+    - Reducir lo que se carga en memoria (procesar por partes) o sumar RAM
+    - Comprar un procesador con más núcleos
+    - Cambiar el monitor
+  answer: 0
+  hints: ['Una CPU casi ociosa está esperando algo. ¿Qué?']
+  explanation: La memoria llena obliga a usar el disco como RAM. Por eso el disco está al máximo y la CPU espera.
+
+- id: M0.3-03
+  type: choice
+  prompt: 'Un script hace cálculos pesados y usa 1 de los 8 núcleos al 100%. ¿Qué explica que no use los otros 7?'
+  options:
+    - El programa no divide su trabajo en partes que corran a la vez
+    - Los otros núcleos solo sirven para videojuegos
+    - Falta espacio en disco
+  answer: 0
+  explanation: Repartir el trabajo no es automático. Más adelante verás procesamiento paralelo y motores que lo hacen por ti.
+
+- id: M0.3-04
+  type: match
+  prompt: ¿Qué guarda cada uno?
+  categories: [RAM, Disco]
+  items:
+    - { text: Las variables de un programa mientras corre, category: RAM }
+    - { text: El archivo de ventas del año pasado, category: Disco }
+    - { text: El sistema operativo instalado, category: Disco }
+    - { text: La pestaña que estás mirando en este momento, category: RAM }
+    - { text: Las fotos que no quieres perder, category: Disco }
+  explanation: La RAM es para lo que está en uso; el disco, para lo que debe permanecer.
+
+- id: M0.3-05
+  type: numeric
+  prompt: Si un acceso a RAM toma 100 nanosegundos y uno a SSD toma 100 microsegundos, ¿cuántas veces más lento es el SSD?
+  answer: 1000
+  unit: veces
+  hints: ['1 microsegundo = 1.000 nanosegundos.']
+  explanation: '100 µs = 100.000 ns, y 100.000 / 100 = 1.000.'
+
+- id: M0.3-06
+  type: choice
+  prompt: Debes sumar los montos de un archivo de 40 GB en un equipo con 8 GB de RAM. ¿Cuál es el mejor enfoque?
+  options:
+    - Leerlo por bloques, acumular la suma y descartar cada bloque
+    - Cargar el archivo completo en memoria y luego sumar
+    - No se puede hacer en ese equipo
+  answer: 0
+  explanation: Para sumar solo necesitas recordar el total acumulado, no todas las filas.

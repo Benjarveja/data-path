@@ -1,0 +1,107 @@
+- id: M2.2-01
+  type: python
+  prompt: Muestra en pantalla exactamente `Hola, banco`.
+  starter: |
+    # Escribe tu código aquí
+  solution: |
+    print("Hola, banco")
+  tests: |
+    assert __salida__.strip() == "Hola, banco", "La salida debe ser exactamente: Hola, banco"
+  hints: ['Usa print() con el texto entre comillas.']
+  explanation: '`print` envía texto a la pantalla.'
+
+- id: M2.2-02
+  type: python
+  prompt: |
+    El IVA es 19%. Con `neto = 10000`, calcula `iva` y `total` como **enteros**.
+  starter: |
+    neto = 10000
+    iva = 0
+    total = 0
+  solution: |
+    neto = 10000
+    iva = neto * 19 // 100
+    total = neto + iva
+  tests: |
+    assert iva == 1900, "iva debe ser 1900"
+    assert total == 11900, "total debe ser 11900"
+    assert type(total) is int, "total debe ser entero: usa // en vez de /"
+  hints: ['neto * 19 // 100 da un entero.']
+  explanation: En pesos chilenos trabajar con enteros evita los errores de redondeo de los decimales.
+
+- id: M2.2-03
+  type: python
+  prompt: |
+    Según `saldo`, guarda en `estado` el texto `"sobregiro"` (negativo), `"vacía"` (cero) o `"ok"` (positivo). El código debe funcionar para cualquier saldo.
+  starter: |
+    saldo = -500
+    estado = ""
+  solution: |
+    saldo = -500
+    if saldo < 0:
+        estado = "sobregiro"
+    elif saldo == 0:
+        estado = "vacía"
+    else:
+        estado = "ok"
+  tests: |
+    assert estado == "sobregiro", "Con saldo -500 el estado es sobregiro"
+  hints: ['Usa if, elif y else, cada uno terminado en dos puntos.']
+  explanation: Solo se ejecuta la primera rama cuya condición se cumple.
+
+- id: M2.2-04
+  type: python
+  prompt: Suma los números del 1 al 100 con un ciclo y guarda el resultado en `total`.
+  starter: |
+    total = 0
+    # recorre los números del 1 al 100
+  solution: |
+    total = 0
+    for i in range(1, 101):
+        total += i
+  tests: |
+    assert total == 5050, "La suma del 1 al 100 es 5050"
+  hints: ['range(1, 101) llega hasta 100.']
+  explanation: El límite superior de range no se incluye.
+
+- id: M2.2-05
+  type: python
+  prompt: |
+    Limpia el nombre de la sucursal: quita los espacios sobrantes y déjalo en minúsculas, en la variable `limpio`.
+  starter: |
+    crudo = "   RanCagua  "
+    limpio = crudo
+  solution: |
+    crudo = "   RanCagua  "
+    limpio = crudo.strip().lower()
+  tests: |
+    assert limpio == "rancagua", f"Se obtuvo {limpio!r}"
+  explanation: Los métodos se pueden encadenar. Limpiar texto es la tarea más frecuente al preparar datos.
+
+- id: M2.2-06
+  type: python
+  prompt: |
+    Un ahorro parte en 100.000 y cada mes crece 10% (usa división entera). Cuenta cuántos **meses** pasan hasta superar 200.000 y guárdalo en `meses`.
+  starter: |
+    ahorro = 100000
+    meses = 0
+  solution: |
+    ahorro = 100000
+    meses = 0
+    while ahorro <= 200000:
+        ahorro += ahorro // 10
+        meses += 1
+  tests: |
+    assert meses == 8, f"Deben ser 8 meses y obtuviste {meses}"
+  hints: ['No sabes cuántas vueltas serán: usa while.']
+  explanation: '`while` repite mientras la condición sea verdadera.'
+
+- id: M2.2-07
+  type: choice
+  prompt: '¿Qué muestra `print("5" + "3")`?'
+  options:
+    - '53'
+    - '8'
+    - Un error
+  answer: 0
+  explanation: Sumar dos textos los une. Para sumar números hay que convertirlos con int().

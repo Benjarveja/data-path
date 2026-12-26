@@ -1,0 +1,87 @@
+- id: M0.5-01
+  type: explorer
+  prompt: |
+    Heredaste una carpeta desordenada. Déjala así:
+
+    1. Crea la carpeta `reportes`.
+    2. Mueve `ventas.csv` dentro de `reportes`.
+    3. Borra `copia_vieja.txt`.
+  setup:
+    files:
+      ventas.csv: "sucursal,monto\nRancagua,1200"
+      copia_vieja.txt: borrador sin uso
+      leeme.txt: No borrar este archivo
+  checks:
+    - { kind: file, path: reportes/ventas.csv, contains: Rancagua }
+    - { kind: missing, path: ventas.csv }
+    - { kind: missing, path: copia_vieja.txt }
+    - { kind: file, path: leeme.txt }
+  solution:
+    - mkdir reportes
+    - mv ventas.csv reportes/
+    - rm copia_vieja.txt
+  hints: ['Para mover: selecciona el archivo, elige la carpeta de destino y pulsa Mover.']
+  explanation: |
+    La ruta del archivo pasó de `/home/alumno/ventas.csv` a `/home/alumno/reportes/ventas.csv`.
+
+- id: M0.5-02
+  type: explorer
+  prompt: |
+    Ordena los archivos por año: deja cada uno en `archivo/2025` o `archivo/2026` según su nombre.
+  setup:
+    dirs: [archivo]
+    files:
+      mov_2025_12.csv: diciembre
+      mov_2026_01.csv: enero
+      mov_2026_02.csv: febrero
+  checks:
+    - { kind: file, path: archivo/2025/mov_2025_12.csv, label: Diciembre de 2025 quedó en archivo/2025 }
+    - { kind: file, path: archivo/2026/mov_2026_01.csv, label: Enero de 2026 quedó en archivo/2026 }
+    - { kind: file, path: archivo/2026/mov_2026_02.csv, label: Febrero de 2026 quedó en archivo/2026 }
+  solution:
+    - mkdir archivo/2025 archivo/2026
+    - mv mov_2025_12.csv archivo/2025/
+    - mv mov_2026_01.csv mov_2026_02.csv archivo/2026/
+  hints: ['Primero selecciona la carpeta archivo y crea dentro las dos subcarpetas.']
+  explanation: Nombrar con año y mes (`2026_01`) hace que el orden alfabético coincida con el orden en el tiempo.
+
+- id: M0.5-03
+  type: text
+  prompt: |
+    Estás en `/home/ana/reportes/2026`. Escribe la **ruta absoluta** a la que llegas con `../../fotos`.
+  accept: [/home/ana/fotos, /home/ana/fotos/]
+  hints: ['Cada ".." sube un nivel.']
+  explanation: Dos niveles arriba de `2026` es `/home/ana`; desde ahí se entra a `fotos`.
+
+- id: M0.5-04
+  type: match
+  prompt: ¿Texto o binario?
+  categories: [Texto, Binario]
+  items:
+    - { text: clientes.csv, category: Texto }
+    - { text: foto.jpg, category: Binario }
+    - { text: consulta.sql, category: Texto }
+    - { text: respaldo.zip, category: Binario }
+    - { text: config.json, category: Texto }
+    - { text: ventas.xlsx, category: Binario }
+  explanation: CSV, SQL y JSON se leen con cualquier editor. Un xlsx es en realidad un paquete comprimido.
+
+- id: M0.5-05
+  type: choice
+  prompt: Un archivo de clientes muestra `MuÃ±oz` en lugar de `Muñoz`. ¿Cuál es la causa más probable?
+  options:
+    - Se guardó en UTF-8 y se está leyendo con otra codificación
+    - El disco está dañado
+    - El nombre fue escrito así por el cliente
+  answer: 0
+  explanation: La ñ ocupa 2 bytes en UTF-8. Leídos con Latin-1 parecen dos letras. Se arregla leyendo con la codificación correcta, no reemplazando letras a mano.
+
+- id: M0.5-06
+  type: choice
+  prompt: ¿Cuál es el mejor nombre para un archivo que genera un proceso cada día?
+  options:
+    - movimientos_2026-03-05.csv
+    - Movimientos de hoy (nuevo).csv
+    - 5-3-26.csv
+  answer: 0
+  explanation: Sin espacios, dice qué contiene y la fecha año-mes-día ordena bien.

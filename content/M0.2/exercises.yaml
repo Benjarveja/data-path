@@ -1,0 +1,69 @@
+- id: M0.2-01
+  type: drill
+  prompt: Convierte de **binario a decimal**. Suma las posiciones que tienen un 1.
+  drill: bin-dec
+  rounds: 8
+  hints: ['De derecha a izquierda las posiciones valen 1, 2, 4, 8, 16, 32…']
+  explanation: Cada 1 aporta el valor de su posición.
+
+- id: M0.2-02
+  type: drill
+  prompt: Ahora al revés, de **decimal a binario**.
+  drill: dec-bin
+  rounds: 6
+  hints: ['Busca la potencia de 2 más grande que quepa, réstala y repite.']
+  explanation: Descompones el número en potencias de 2 y marcas con 1 las que usaste.
+
+- id: M0.2-03
+  type: drill
+  prompt: De **hexadecimal a decimal**.
+  drill: hex-dec
+  rounds: 6
+  hints: ['A=10, B=11, C=12, D=13, E=14, F=15. Con dos símbolos: primero × 16 + segundo.']
+  explanation: El símbolo de la izquierda cuenta grupos de 16.
+
+- id: M0.2-04
+  type: numeric
+  prompt: ¿Cuántos valores distintos se pueden representar con **4 bits**?
+  answer: 16
+  hints: ['Cada bit duplica las combinaciones.']
+  explanation: '2 × 2 × 2 × 2 = 16. Por eso un símbolo hexadecimal (16 valores) equivale a 4 bits.'
+
+- id: M0.2-05
+  type: drill
+  prompt: Cambia de una unidad a otra.
+  drill: units
+  rounds: 6
+  explanation: En unidades decimales cada paso es 1.000.
+
+- id: M0.2-06
+  type: numeric
+  prompt: |
+    Operaciones te avisa que un sistema genera **5 millones** de registros al día, de unos **100 bytes** cada uno.
+
+    ¿Cuántos MB son al día?
+  answer: 500
+  unit: MB
+  hints: ['Multiplica registros por bytes y divide por 1.000.000.']
+  explanation: '5.000.000 × 100 = 500.000.000 bytes = 500 MB.'
+
+- id: M0.2-07
+  type: choice
+  prompt: Contratas internet de 200 **Mb/s**. ¿Cuántos **MB** por segundo puedes descargar como máximo?
+  options:
+    - '25'
+    - '200'
+    - '1.600'
+  answer: 0
+  hints: ['La b minúscula es bit; la B mayúscula es byte.']
+  explanation: 'Un byte son 8 bits: 200 / 8 = 25 MB/s.'
+
+- id: M0.2-08
+  type: choice
+  prompt: Un disco dice 1 TB en la caja y el sistema muestra cerca de 931 "GB". ¿Qué pasó?
+  options:
+    - El fabricante cuenta en potencias de 10 y el sistema en potencias de 2
+    - El disco viene defectuoso
+    - El sistema operativo ocupa siempre 69 GB de cualquier disco
+  answer: 0
+  explanation: '1.000.000.000.000 bytes divididos por 1.073.741.824 (1 GiB) dan unos 931 GiB.'

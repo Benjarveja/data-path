@@ -1,0 +1,76 @@
+- id: M2.20-01
+  type: numeric
+  prompt: |
+    En un notebook ejecutas: la celda A una vez, la celda B **dos veces** y la celda C una vez. ¿Qué muestra C?
+
+    ```
+    A:  x = 10
+    B:  x = x + 5
+    C:  print(x)
+    ```
+  answer: 20
+  explanation: La memoria se comparte y B se aplicó dos veces. Leyendo el notebook pensarías que es 15.
+
+- id: M2.20-02
+  type: python
+  prompt: |
+    Haz un **perfil** rápido de `datos`: guarda en `filas` la cantidad de filas, en `faltantes` cuántas no tienen ciudad y en `ciudades` el conjunto de ciudades escritas en minúsculas y sin espacios sobrantes.
+  starter: |
+    datos = [
+        {"id": 1, "ciudad": "Talca"},
+        {"id": 2, "ciudad": "talca "},
+        {"id": 3, "ciudad": ""},
+        {"id": 4, "ciudad": "Rancagua"},
+        {"id": 5, "ciudad": None},
+    ]
+    filas = faltantes = 0
+    ciudades = set()
+  solution: |
+    datos = [
+        {"id": 1, "ciudad": "Talca"},
+        {"id": 2, "ciudad": "talca "},
+        {"id": 3, "ciudad": ""},
+        {"id": 4, "ciudad": "Rancagua"},
+        {"id": 5, "ciudad": None},
+    ]
+    filas = len(datos)
+    faltantes = sum(1 for d in datos if not d["ciudad"])
+    ciudades = {d["ciudad"].strip().lower() for d in datos if d["ciudad"]}
+  tests: |
+    assert filas == 5
+    assert faltantes == 2, "El texto vacío y None son faltantes"
+    assert ciudades == {"talca", "rancagua"}, f"Se obtuvo {ciudades}"
+  hints: ['"not valor" es verdadero para "" y para None.']
+  explanation: Las variantes de escritura y los faltantes son lo primero que aparece al explorar datos reales.
+
+- id: M2.20-03
+  type: choice
+  prompt: ¿Qué haces antes de compartir un notebook?
+  options:
+    - Reiniciar el entorno, ejecutar todo en orden y revisar que las salidas no expongan datos sensibles
+    - Enviarlo tal cual, con las celdas en el orden en que las probaste
+    - Borrar el código y dejar solo los gráficos
+  answer: 0
+  explanation: Así compruebas que se puede reproducir.
+
+- id: M2.20-04
+  type: match
+  prompt: ¿Notebook o programa?
+  categories: [Notebook, Programa]
+  items:
+    - { text: Mirar por primera vez un archivo nuevo, category: Notebook }
+    - { text: Carga que corre cada noche, category: Programa }
+    - { text: Probar tres formas de calcular una métrica, category: Notebook }
+    - { text: Librería de validaciones que usan varios equipos, category: Programa }
+  explanation: Explorar es interactivo; repetir de forma confiable pide código probado.
+
+- id: M2.20-05
+  type: choice
+  prompt: |
+    Exploras un archivo con las columnas `cliente_id, fecha, monto` y el mismo `cliente_id` aparece muchas veces. ¿Qué representa probablemente **una fila**?
+  options:
+    - Un movimiento de un cliente
+    - Un cliente
+    - Un día
+  answer: 0
+  explanation: Saber qué es una fila (el "grano") es la primera pregunta. Si la confundes, sumarás o contarás mal.

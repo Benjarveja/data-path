@@ -1,0 +1,104 @@
+- id: M2.4-01
+  type: python
+  prompt: |
+    Escribe `total_con_iva(neto, tasa=19)` que **devuelva** el total como entero (división entera).
+  starter: |
+    def total_con_iva(neto, tasa=19):
+        pass
+  solution: |
+    def total_con_iva(neto, tasa=19):
+        return neto + neto * tasa // 100
+  tests: |
+    assert total_con_iva(1000) == 1190
+    assert total_con_iva(1000, 0) == 1000
+    assert total_con_iva(999) == 1188, "Usa división entera: 999*19//100 es 189"
+  hints: ['Devuelve con return; no uses print.']
+  explanation: El valor por defecto permite llamar la función sin indicar la tasa.
+
+- id: M2.4-02
+  type: python
+  prompt: |
+    Escribe `es_rut_valido(cuerpo, dv)` que valide el **dígito verificador** de un RUT.
+
+    Regla (módulo 11): recorre los dígitos de `cuerpo` de derecha a izquierda, multiplícalos por 2, 3, 4, 5, 6, 7 (y vuelve a 2), suma, calcula `11 - (suma % 11)`. Si da 11 el dígito es `"0"`, si da 10 es `"K"`, si no, el número.
+  starter: |
+    def es_rut_valido(cuerpo: str, dv: str) -> bool:
+        pass
+  solution: |
+    def es_rut_valido(cuerpo: str, dv: str) -> bool:
+        suma = 0
+        factor = 2
+        for digito in reversed(cuerpo):
+            suma += int(digito) * factor
+            factor = 2 if factor == 7 else factor + 1
+        resto = 11 - suma % 11
+        esperado = "0" if resto == 11 else "K" if resto == 10 else str(resto)
+        return dv.upper() == esperado
+  tests: |
+    assert es_rut_valido("12345678", "5") is True
+    assert es_rut_valido("12345678", "4") is False
+    assert es_rut_valido("11111111", "1") is True
+    assert es_rut_valido("6", "k") is True, "Acepta la k minúscula"
+    assert es_rut_valido("31", "0") is True
+  hints: ['reversed(cuerpo) recorre de derecha a izquierda.', 'El factor avanza de 2 a 7 y vuelve a 2.']
+  explanation: |
+    Validar identificadores es una regla de calidad habitual. Los RUT usados aquí son de prueba.
+
+- id: M2.4-03
+  type: python
+  prompt: |
+    Arregla `agregar_movimiento`: cada llamada sin lista debe partir con una **lista nueva**.
+  starter: |
+    def agregar_movimiento(monto, movimientos=[]):
+        movimientos.append(monto)
+        return movimientos
+  solution: |
+    def agregar_movimiento(monto, movimientos=None):
+        movimientos = [] if movimientos is None else movimientos
+        movimientos.append(monto)
+        return movimientos
+  tests: |
+    assert agregar_movimiento(1) == [1]
+    assert agregar_movimiento(2) == [2], "La segunda llamada arrastró datos de la primera"
+    assert agregar_movimiento(3, [1]) == [1, 3]
+  hints: ['Usa None como valor por defecto y crea la lista dentro.']
+  explanation: El valor por defecto se crea una sola vez, al definir la función.
+
+- id: M2.4-04
+  type: python
+  prompt: |
+    Usando el módulo `statistics`, escribe `resumen(montos)` que devuelva un diccionario con las claves `media` y `mediana`. Si la lista está vacía, devuelve `None`.
+  starter: |
+    def resumen(montos):
+        pass
+  solution: |
+    import statistics
+
+    def resumen(montos):
+        if not montos:
+            return None
+        return {"media": statistics.mean(montos), "mediana": statistics.median(montos)}
+  tests: |
+    assert resumen([10, 12, 11, 13, 954]) == {"media": 200, "mediana": 12}
+    assert resumen([]) is None, "La lista vacía es un caso que hay que manejar"
+  hints: ['import statistics y usa mean y median.']
+  explanation: Pensar en la entrada vacía evita que un proceso se caiga el día que no llegan datos.
+
+- id: M2.4-05
+  type: choice
+  prompt: |
+    ¿Qué muestra?
+
+    ```python
+    def doble(x):
+        print(x * 2)
+
+    y = doble(5)
+    print(y)
+    ```
+  options:
+    - 10 y luego None
+    - 10 y luego 10
+    - Solo 10
+  answer: 0
+  explanation: La función imprime pero no devuelve nada, así que `y` queda en None.

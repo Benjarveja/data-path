@@ -1,0 +1,105 @@
+- id: M2.21-01
+  type: python
+  prompt: |
+    Completa `crear_parser()`: argumento obligatorio `archivo`, opción `--limite` entera (por defecto 100) y bandera `--simular`.
+  starter: |
+    import argparse
+
+    def crear_parser():
+        parser = argparse.ArgumentParser()
+        return parser
+  solution: |
+    import argparse
+
+    def crear_parser():
+        parser = argparse.ArgumentParser()
+        parser.add_argument("archivo")
+        parser.add_argument("--limite", type=int, default=100)
+        parser.add_argument("--simular", action="store_true")
+        return parser
+  tests: |
+    a = crear_parser().parse_args(["v.csv"])
+    assert (a.archivo, a.limite, a.simular) == ("v.csv", 100, False)
+    b = crear_parser().parse_args(["x.csv", "--limite", "5", "--simular"])
+    assert (b.limite, b.simular) == (5, True), "--limite debe ser entero"
+  hints: ['add_argument con type=int; para la bandera, action="store_true".']
+  explanation: argparse convierte los tipos y escribe la ayuda por ti.
+
+- id: M2.21-02
+  type: python
+  prompt: |
+    Escribe `validar(fila)`: recibe un diccionario de textos y devuelve `{"id": int, "monto": int}`. Si falta un campo, no es un número o el monto no es mayor que cero, lanza `ValueError`.
+  starter: |
+    def validar(fila: dict) -> dict:
+        return fila
+  solution: |
+    def validar(fila: dict) -> dict:
+        try:
+            limpio = {"id": int(fila["id"]), "monto": int(fila["monto"])}
+        except KeyError as e:
+            raise ValueError(f"Falta el campo {e}") from e
+        if limpio["monto"] <= 0:
+            raise ValueError("El monto debe ser mayor que cero")
+        return limpio
+  tests: |
+    assert validar({"id": "7", "monto": "100", "extra": "x"}) == {"id": 7, "monto": 100}
+    def rechaza(fila):
+        try:
+            validar(fila)
+        except ValueError:
+            return True
+        return False
+    assert rechaza({"id": "1"}), "Falta monto: debe ser ValueError"
+    assert rechaza({"id": "a", "monto": "1"})
+    assert rechaza({"id": "1", "monto": "0"})
+    assert rechaza({"id": "1", "monto": "-5"})
+  hints: ['int() ya lanza ValueError; falta convertir el KeyError.']
+  explanation: Quien llama solo necesita atrapar un tipo de error.
+
+- id: M2.21-03
+  type: python
+  prompt: |
+    Escribe `main(argv)` que sume los números recibidos como argumentos, imprima el total y devuelva `0`. Si alguno no es número, escribe `error` y devuelve `2`.
+  starter: |
+    def main(argv):
+        pass
+  solution: |
+    def main(argv):
+        try:
+            print(sum(int(a) for a in argv))
+        except ValueError:
+            print("error")
+            return 2
+        return 0
+  tests: |
+    import io, contextlib
+    def correr(argv):
+        salida = io.StringIO()
+        with contextlib.redirect_stdout(salida):
+            codigo = main(argv)
+        return codigo, salida.getvalue().strip()
+    assert correr(["1", "2", "3"]) == (0, "6")
+    assert correr([]) == (0, "0")
+    assert correr(["1", "x"]) == (2, "error")
+  explanation: El código de salida permite que otro programa sepa si todo salió bien.
+
+- id: M2.21-04
+  type: choice
+  prompt: ¿Para qué sirve una opción como `--simular` en un proceso que borra datos antiguos?
+  options:
+    - Para ver qué haría antes de hacerlo
+    - Para borrar más rápido
+    - Para saltarse los permisos
+  answer: 0
+  explanation: Es una red de seguridad barata antes de una operación irreversible.
+
+- id: M2.21-05
+  type: order
+  prompt: Ordena lo que debe hacer un programa de carga bien hecho.
+  items:
+    - Leer y validar los argumentos
+    - Leer y validar los datos de entrada
+    - Procesar
+    - Guardar el resultado en una transacción
+    - Informar y terminar con el código de salida
+  explanation: Fallar temprano evita dejar cambios a medias.

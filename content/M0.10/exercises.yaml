@@ -1,0 +1,60 @@
+- id: M0.10-01
+  type: match
+  prompt: Vocabulario de datos.
+  categories: [fila, columna, consulta, clave, ruta, ciclo]
+  items:
+    - { text: row, category: fila }
+    - { text: column, category: columna }
+    - { text: query, category: consulta }
+    - { text: key, category: clave }
+    - { text: path, category: ruta }
+    - { text: loop, category: ciclo }
+  explanation: Estas seis aparecen en casi cualquier documentación de datos.
+
+- id: M0.10-02
+  type: match
+  prompt: ¿Qué está diciendo cada mensaje?
+  categories: [Sin permiso, No existe, Mal escrito, Se acabó la espera, Ya existe]
+  items:
+    - { text: '`permission denied`', category: Sin permiso }
+    - { text: '`no such file or directory`', category: No existe }
+    - { text: '`syntax error`', category: Mal escrito }
+    - { text: '`request timeout`', category: Se acabó la espera }
+    - { text: '`table already exists`', category: Ya existe }
+  explanation: Reconocer estos patrones te ahorra búsquedas.
+
+- id: M0.10-03
+  type: choice
+  prompt: 'Ves `DeprecationWarning: this method is deprecated`. ¿Qué significa?'
+  options:
+    - Funciona todavía, pero conviene cambiarlo porque se eliminará
+    - El programa se detuvo por un error grave
+    - El método es el más recomendado
+  answer: 0
+  explanation: Es un aviso, no un error. Planifica el cambio antes de actualizar versiones.
+
+- id: M0.10-04
+  type: text
+  prompt: ¿Cómo se llama en inglés una **cadena de texto** en programación?
+  accept: [string, a string, str]
+  explanation: En Python el tipo se llama `str`, abreviatura de string.
+
+- id: M0.10-05
+  type: choice
+  prompt: ¿Qué nombre sigue mejor la convención `snake_case` en inglés para "fecha de creación"?
+  options:
+    - created_at
+    - CreatedAt
+    - fecha-creacion
+  answer: 0
+  explanation: Minúsculas separadas por guion bajo. El guion normal se confunde con la resta.
+
+- id: M0.10-06
+  type: choice
+  prompt: 'La documentación dice: `tail [-n NUMBER] FILE`. ¿Qué es obligatorio?'
+  options:
+    - El archivo; la opción -n es opcional
+    - La opción -n; el archivo es opcional
+    - Ambos
+  answer: 0
+  explanation: Los corchetes marcan lo opcional.

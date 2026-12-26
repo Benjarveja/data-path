@@ -1,0 +1,114 @@
+- id: M2.19-01
+  type: python
+  prompt: |
+    `api.pedir(pagina)` devuelve un diccionario con `datos` y `total_paginas`. Junta **todas** las filas en `filas`.
+  files:
+    api.py: |
+      _DATOS = list(range(1, 24))
+
+      def pedir(pagina):
+          tam = 5
+          total = -(-len(_DATOS) // tam)
+          return {"datos": _DATOS[(pagina - 1) * tam : pagina * tam], "total_paginas": total}
+  starter: |
+    from api import pedir
+
+    filas = pedir(1)["datos"]
+  solution: |
+    from api import pedir
+
+    filas = []
+    pagina = 1
+    while True:
+        respuesta = pedir(pagina)
+        filas += respuesta["datos"]
+        if pagina >= respuesta["total_paginas"]:
+            break
+        pagina += 1
+  tests: |
+    assert len(filas) == 23, f"Obtuviste {len(filas)} de 23 filas"
+    assert filas == list(range(1, 24))
+  hints: ['Repite mientras pagina sea menor que total_paginas.']
+  explanation: Traer solo la primera página es uno de los errores más difíciles de notar, porque no lanza ningún aviso.
+
+- id: M2.19-02
+  type: python
+  prompt: |
+    Escribe `con_reintentos(pedir, intentos, esperar)`. `pedir()` devuelve `(estado, datos)`. Si es `200`, devuelve los datos. Si es `429` o `500` o más, espera `1, 2, 4…` segundos llamando a `esperar(s)` y reintenta. Otros estados lanzan `ValueError` de inmediato. Si se agotan los intentos, lanza `RuntimeError`.
+  starter: |
+    def con_reintentos(pedir, intentos, esperar):
+        estado, datos = pedir()
+        return datos
+  solution: |
+    def con_reintentos(pedir, intentos, esperar):
+        for intento in range(intentos):
+            estado, datos = pedir()
+            if estado == 200:
+                return datos
+            if estado != 429 and estado < 500:
+                raise ValueError(f"Error no recuperable: {estado}")
+            if intento < intentos - 1:
+                esperar(2 ** intento)
+        raise RuntimeError("Se agotaron los intentos")
+  tests: |
+    def falsa(*estados):
+        cola = list(estados)
+        return lambda: (cola.pop(0), "ok")
+    esperas = []
+    assert con_reintentos(falsa(503, 429, 200), 5, esperas.append) == "ok"
+    assert esperas == [1, 2], f"Esperas: {esperas}"
+    def lanza(tipo, pedir, n):
+        try:
+            con_reintentos(pedir, n, lambda s: None)
+        except tipo:
+            return True
+        return False
+    assert lanza(ValueError, falsa(401, 200), 5), "Un 401 no se reintenta"
+    assert lanza(RuntimeError, falsa(500, 500, 500, 200), 3), "Con 3 intentos se debe rendir"
+  hints: ['Recibir esperar como parámetro permite probar sin esperar de verdad.']
+  explanation: En el programa real pasarías time.sleep como `esperar`.
+
+- id: M2.19-03
+  type: choice
+  prompt: ¿Para qué sirve `timeout=10`?
+  options:
+    - Para abandonar si el servidor no responde en 10 segundos
+    - Para limitar la descarga a 10 MB
+    - Para reintentar 10 veces
+  answer: 0
+  explanation: Sin límite de espera, un proceso puede quedar colgado toda la noche.
+
+- id: M2.19-04
+  type: multi
+  prompt: Antes de extraer datos de un sitio con un programa, ¿qué revisas?
+  options:
+    - Si ofrecen una API o descarga oficial
+    - Los términos de uso
+    - Si hay datos personales involucrados
+    - Si el sitio se ve bonito
+  answers: [0, 1, 2]
+  explanation: La legalidad no depende de que técnicamente se pueda.
+
+- id: M2.19-05
+  type: python
+  prompt: |
+    Escribe `encabezados(entorno)` que devuelva el diccionario con `Authorization: Bearer <token>`, tomando el token de `entorno["API_TOKEN"]`. Si falta o está vacío, lanza `ValueError`.
+  starter: |
+    def encabezados(entorno):
+        return {"Authorization": "Bearer secreto123"}
+  solution: |
+    def encabezados(entorno):
+        token = entorno.get("API_TOKEN", "")
+        if not token:
+            raise ValueError("Falta la variable API_TOKEN")
+        return {"Authorization": f"Bearer {token}"}
+  tests: |
+    assert encabezados({"API_TOKEN": "abc"}) == {"Authorization": "Bearer abc"}
+    for malo in ({}, {"API_TOKEN": ""}):
+        try:
+            encabezados(malo)
+            fallo = False
+        except ValueError:
+            fallo = True
+        assert fallo, f"Con {malo} debe lanzar ValueError"
+  explanation: El secreto llega desde fuera del código, y si no está, el programa lo dice claramente.

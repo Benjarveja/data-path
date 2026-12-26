@@ -1,0 +1,77 @@
+- id: M0.7-01
+  type: drill
+  prompt: Evalúa cada expresión lógica. **V** es verdadero y **F** es falso.
+  drill: logic
+  rounds: 8
+  hints: ['Resuelve primero los paréntesis, después "no", luego "y" y al final "o".']
+  explanation: "\"y\" exige ambas; \"o\" se conforma con una."
+
+- id: M0.7-02
+  type: choice
+  prompt: Riesgo quiere revisar las transferencias **mayores a un millón** hechas **de noche o a un destinatario nuevo**. ¿Qué expresión lo dice bien?
+  options:
+    - monto > 1.000.000 y (es_de_noche o destinatario_nuevo)
+    - monto > 1.000.000 y es_de_noche o destinatario_nuevo
+    - monto > 1.000.000 o es_de_noche o destinatario_nuevo
+  answer: 0
+  hints: ['¿Qué se evalúa primero cuando no hay paréntesis?']
+  explanation: |
+    Sin paréntesis, "y" se evalúa antes que "o", así que la segunda opción marcaría **cualquier** destinatario nuevo, sin importar el monto.
+
+- id: M0.7-03
+  type: choice
+  prompt: ¿Cuál es la negación de "está activo **y** tiene correo"?
+  options:
+    - No está activo o no tiene correo
+    - No está activo y no tiene correo
+    - Está activo o tiene correo
+  answer: 0
+  explanation: 'Ley de De Morgan: al negar, "y" se convierte en "o" y cada parte se niega.'
+
+- id: M0.7-04
+  type: match
+  prompt: |
+    A = clientes con cuenta corriente: {Ana, Luis, Marta, Pedro}
+
+    B = clientes con tarjeta de crédito: {Marta, Pedro, Sofía}
+
+    ¿A qué grupo pertenece cada persona?
+  categories: [Solo cuenta (A − B), Ambos (intersección), Solo tarjeta (B − A)]
+  items:
+    - { text: Ana, category: Solo cuenta (A − B) }
+    - { text: Marta, category: Ambos (intersección) }
+    - { text: Sofía, category: Solo tarjeta (B − A) }
+    - { text: Pedro, category: Ambos (intersección) }
+    - { text: Luis, category: Solo cuenta (A − B) }
+  explanation: Los de ambos forman la intersección. La unión tendría cinco personas, sin repetir a nadie.
+
+- id: M0.7-05
+  type: drill
+  prompt: Calcula porcentajes.
+  drill: percent
+  rounds: 6
+  explanation: Multiplica por el porcentaje y divide por 100.
+
+- id: M0.7-06
+  type: numeric
+  prompt: Los reclamos pasaron de 80 a 100 en un mes. ¿Cuál fue la variación porcentual?
+  answer: 25
+  unit: '%'
+  hints: ['(nuevo − antiguo) / antiguo × 100']
+  explanation: '(100 − 80) / 80 × 100 = 25%. Se divide por el valor antiguo.'
+
+- id: M0.7-07
+  type: choice
+  prompt: 'Los sueldos de un equipo (en miles) son 600, 650, 700, 720 y 4.000. ¿Qué cifra representa mejor a la persona típica?'
+  options:
+    - La mediana, 700
+    - El promedio, 1.334
+    - El máximo, 4.000
+  answer: 0
+  explanation: El valor extremo sube el promedio por encima de lo que gana casi todo el equipo. La mediana no se deja arrastrar.
+
+- id: M0.7-08
+  type: numeric
+  prompt: Partiendo desde 1, ¿cuántas veces hay que duplicar para llegar a 64?
+  answer: 6
+  explanation: '1, 2, 4, 8, 16, 32, 64: seis duplicaciones. Eso es log₂(64) = 6.'

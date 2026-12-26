@@ -1,0 +1,70 @@
+- id: M0.6-01
+  type: order
+  prompt: Te piden "encontrar los clientes con pagos atrasados". Ordena tu forma de trabajar.
+  items:
+    - Aclarar qué se considera atrasado y qué datos hay
+    - Resolver a mano un ejemplo pequeño
+    - Escribir los pasos del algoritmo
+    - Programarlo
+    - Probar con casos normales y casos raros
+  explanation: Programar sin haber entendido la pregunta produce una respuesta rápida a la pregunta equivocada.
+
+- id: M0.6-02
+  type: choice
+  prompt: |
+    ¿Qué dice este error?
+
+    ```
+    File "carga.py", line 12, in <module>
+      with open("venta.csv") as f:
+    FileNotFoundError: [Errno 2] No such file or directory: 'venta.csv'
+    ```
+  options:
+    - En la línea 12 se intentó abrir un archivo que no existe en esa ruta
+    - El archivo está vacío
+    - Python no sabe leer archivos CSV
+  answer: 0
+  hints: ['Lee la última línea y compara el nombre con el que esperarías.']
+  explanation: Quizás el archivo se llama `ventas.csv` o el programa se ejecutó desde otra carpeta.
+
+- id: M0.6-03
+  type: multi
+  prompt: ¿Qué debe llevar una buena pregunta de ayuda?
+  options:
+    - Qué querías lograr
+    - El mensaje de error exacto
+    - Lo que ya intentaste
+    - Tu contraseña para que puedan probar
+    - La frase "no funciona" y nada más
+  answers: [0, 1, 2]
+  explanation: Con contexto y el error exacto, quien ayuda no tiene que adivinar. Las claves no se comparten nunca.
+
+- id: M0.6-04
+  type: choice
+  prompt: Un asistente de IA te propone una opción `--auto-fix` para un comando que no conoces. ¿Qué haces?
+  options:
+    - Reviso la ayuda o documentación del comando para confirmar que existe y qué hace
+    - La ejecuto directo en el servidor, la IA sabe
+    - La descarto porque la IA siempre se equivoca
+  answer: 0
+  explanation: Ni confiar a ciegas ni descartar. Verificar es parte del trabajo.
+
+- id: M0.6-05
+  type: choice
+  prompt: Tienes una planilla real de clientes y un error al procesarla. ¿Cómo pides ayuda a un servicio externo no autorizado?
+  options:
+    - Creo un ejemplo pequeño con datos inventados que reproduzca el error
+    - Pego las primeras 100 filas reales
+    - Envío la planilla completa para que entiendan mejor
+  answer: 0
+  explanation: Los datos personales no salen de los sistemas autorizados. Un ejemplo inventado sirve igual.
+
+- id: M0.6-06
+  type: choice
+  prompt: ¿Qué plan de estudio deja más aprendizaje?
+  options:
+    - 30 minutos diarios resolviendo ejercicios y repasando lo fallado
+    - 4 horas un domingo al mes mirando videos
+    - Releer los apuntes hasta que suenen conocidos
+  answer: 0
+  explanation: Que algo suene conocido no es saberlo. La práctica y el repaso espaciado sí lo fijan.

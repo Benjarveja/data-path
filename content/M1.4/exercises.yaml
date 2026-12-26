@@ -1,0 +1,75 @@
+- id: M1.4-01
+  type: order
+  prompt: Sigue el viaje de una petición desde que escribes una dirección `https://`.
+  items:
+    - El DNS traduce el nombre a una dirección IP
+    - Se abre una conexión TCP al puerto 443
+    - Se acuerda el cifrado TLS
+    - El navegador envía la petición HTTP
+    - El servidor procesa y responde
+    - El navegador muestra la página
+  explanation: Cada paso depende del anterior. Saber el orden te dice dónde buscar cuando algo falla.
+
+- id: M1.4-02
+  type: match
+  prompt: ¿Qué servicio suele escuchar en cada puerto?
+  categories: [PostgreSQL, HTTPS, SSH, SQL Server, Oracle]
+  items:
+    - { text: '22', category: SSH }
+    - { text: '443', category: HTTPS }
+    - { text: '5432', category: PostgreSQL }
+    - { text: '1433', category: SQL Server }
+    - { text: '1521', category: Oracle }
+  explanation: Son los puertos por defecto; se pueden cambiar.
+
+- id: M1.4-03
+  type: choice
+  prompt: Tu carga falla con `connection refused` al conectarse a la base de datos. ¿Qué es lo más probable?
+  options:
+    - Se llegó al equipo, pero no hay un programa escuchando en ese puerto
+    - El nombre del servidor no existe
+    - La consulta SQL está mal escrita
+  answer: 0
+  explanation: Revisa que el servicio esté levantado y que el puerto sea el correcto.
+
+- id: M1.4-04
+  type: choice
+  prompt: '¿Qué dirección apunta a **tu propio** equipo?'
+  options:
+    - '127.0.0.1'
+    - '192.168.1.1'
+    - '8.8.8.8'
+  answer: 0
+  explanation: '`127.0.0.1` o `localhost` es siempre la máquina donde estás.'
+
+- id: M1.4-05
+  type: match
+  prompt: ¿Dirección privada o pública?
+  categories: [Privada, Pública]
+  items:
+    - { text: '10.4.0.15', category: Privada }
+    - { text: '192.168.0.10', category: Privada }
+    - { text: '8.8.8.8', category: Pública }
+    - { text: '172.20.1.1', category: Privada }
+    - { text: '172.40.1.1', category: Pública }
+  explanation: El rango privado 172 va solo de 172.16 a 172.31.
+
+- id: M1.4-06
+  type: choice
+  prompt: ¿Por qué una base de datos usa TCP y no UDP?
+  options:
+    - Porque necesita que los datos lleguen completos y en orden
+    - Porque TCP no necesita direcciones IP
+    - Porque UDP no existe en servidores
+  answer: 0
+  explanation: Perder parte de una consulta o de un resultado sería inaceptable.
+
+- id: M1.4-07
+  type: choice
+  prompt: Los usuarios dicen "no abre el portal". Tú puedes entrar escribiendo la IP, pero no con el nombre. ¿Dónde está el problema?
+  options:
+    - En el DNS
+    - En el disco del servidor
+    - En el navegador de todos
+  answer: 0
+  explanation: Si por IP funciona, el servidor y la red están bien; falla la traducción del nombre.
