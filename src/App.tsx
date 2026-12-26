@@ -9,6 +9,7 @@ import { readPref, writePref } from './lib/prefs'
 import { isDue } from './lib/progress'
 import { href, useRoute } from './lib/router'
 import { useStore } from './lib/store'
+import { SaveNotice } from './ui/SaveNotice'
 
 export function App() {
   const route = useRoute()
@@ -75,6 +76,7 @@ export function App() {
           <MapPage />
         )}
       </main>
+      <SaveNotice />
     </>
   )
 }

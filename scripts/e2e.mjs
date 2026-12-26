@@ -71,6 +71,26 @@ try {
   const click = (name, exact = true) => page.getByRole('button', { name, exact }).click()
   const correct = (timeout = 10_000) => page.getByText('¡Correcto!').waitFor({ timeout })
 
+  // Aviso al abrir: sin marcar la casilla vuelve a salir; marcándola, no
+  const notice = page.getByRole('dialog', { name: 'Tu progreso se guarda en este navegador' })
+  await go('')
+  await notice.waitFor()
+  await shot(page, '00-aviso')
+  for (const theme of ['dark', 'light']) {
+    await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme)
+    await audit(page, `${theme} aviso`)
+  }
+  await click('Entendido')
+  await notice.waitFor({ state: 'hidden' })
+  await page.reload()
+  await notice.waitFor()
+  await page.getByLabel('No volver a mostrar este aviso').check()
+  await page.keyboard.press('Escape')
+  await notice.waitFor({ state: 'hidden' })
+  await page.reload()
+  await page.waitForSelector('main h1')
+  assert.equal(await notice.count(), 0, 'el aviso volvió a salir')
+
   // Ruta y filtro por nivel
   await go('')
   await shot(page, '01-ruta')
@@ -315,6 +335,13 @@ try {
 
   // Celular: sin desplazamiento horizontal
   const phone = await open({ width: 375, height: 740 })
+  // Un equipo nuevo ve el aviso: debe caber y poder cerrarse.
+  await phone.goto(base)
+  await phone.getByRole('dialog').waitFor()
+  await shot(phone, 'movil-aviso')
+  await noOverflow(phone, 'móvil aviso')
+  await phone.getByLabel('No volver a mostrar este aviso').check()
+  await phone.getByRole('button', { name: 'Entendido' }).click()
   for (const [hash, name] of [
     ['', 'ruta'],
     ['#/m/M2.6', 'leccion'],
@@ -350,7 +377,7 @@ try {
   await page.context().setOffline(false)
 
   assert.deepEqual(errors, [])
-  assert.ok(audited >= 36 && passed > 0, 'la revisión de accesibilidad no corrió')
+  assert.ok(audited >= 38 && passed > 0, 'la revisión de accesibilidad no corrió')
   console.log(`Accesibilidad: ${audited} revisiones, ${passed} reglas superadas, 0 faltas`)
   console.log('Prueba de humo: OK')
 } catch (error) {
