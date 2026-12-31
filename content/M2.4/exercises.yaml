@@ -1,7 +1,101 @@
+# El orden es el de la lección: cada uno aparece justo después de lo que practica.
+# Los IDs no se renumeran, porque el progreso guardado depende de ellos.
+
+# ── 1. Tu primera función ──
+- id: M2.4-06
+  type: python
+  prompt: |
+    Define `mostrar_sucursal(codigo, ciudad)`, que muestre una línea como `013: Talca`. Después llámala dos veces: para la sucursal `"013"` de Talca y para la `"021"` de Rancagua.
+  starter: |
+    # define la función y luego llámala
+  solution: |
+    def mostrar_sucursal(codigo, ciudad):
+        print(f"{codigo}: {ciudad}")
+
+    mostrar_sucursal("013", "Talca")
+    mostrar_sucursal("021", "Rancagua")
+  tests: |
+    assert __salida__.strip().split("\n") == ["013: Talca", "021: Rancagua"], "Deben salir las dos líneas, en ese orden"
+    import io, contextlib
+    captura = io.StringIO()
+    with contextlib.redirect_stdout(captura):
+        mostrar_sucursal("099", "Machalí")
+    assert captura.getvalue().strip() == "099: Machalí", "La función debe usar sus dos parámetros"
+  hints: ['La primera línea es `def mostrar_sucursal(codigo, ciudad):`.', 'Las llamadas van sin sangría, después de la función.']
+  explanation: Una sola definición sirve para cualquier sucursal, porque los datos llegan como argumentos.
+
+# ── 2. Devolver un resultado ──
+- id: M2.4-05
+  type: choice
+  prompt: |
+    ¿Qué muestra?
+
+    ```python
+    def doble(x):
+        print(x * 2)
+
+    y = doble(5)
+    print(y)
+    ```
+  options:
+    - 10 y luego None
+    - 10 y luego 10
+    - Solo 10
+  answer: 0
+  explanation: La función imprime pero no devuelve nada, así que `y` queda en None.
+
+- id: M2.4-07
+  type: python
+  prompt: |
+    Escribe `nivel(monto)`, que **devuelva** `"alto"` desde 1.000.000, `"medio"` desde 500.000 y `"bajo"` en los demás casos.
+  starter: |
+    def nivel(monto):
+        pass
+  solution: |
+    def nivel(monto):
+        if monto >= 1_000_000:
+            return "alto"
+        if monto >= 500_000:
+            return "medio"
+        return "bajo"
+  tests: |
+    assert nivel(2_000_000) == "alto"
+    assert nivel(1_000_000) == "alto", "Desde 1.000.000 es alto"
+    assert nivel(999_999) == "medio"
+    assert nivel(500_000) == "medio", "Desde 500.000 es medio"
+    assert nivel(100) == "bajo"
+  hints: ['Devuelve con `return`, no uses `print`.', 'Pregunta primero por el límite más alto.']
+  explanation: Cada `return` sale de la función, así que no hacen falta `elif` ni `else`.
+
+- id: M2.4-08
+  type: python
+  prompt: |
+    Escribe `resumir(montos)`, que devuelva **dos valores**: la suma de los montos mayores que 0 y cuántos montos se descartaron (los de 0 o menos).
+  starter: |
+    def resumir(montos):
+        pass
+  solution: |
+    def resumir(montos):
+        total = 0
+        descartados = 0
+        for monto in montos:
+            if monto > 0:
+                total += monto
+            else:
+                descartados += 1
+        return total, descartados
+  tests: |
+    assert resumir([100, -5, 0, 50]) == (150, 2), f"Se obtuvo {resumir([100, -5, 0, 50])!r}"
+    assert resumir([]) == (0, 0), "Una lista vacía da (0, 0)"
+    assert resumir([10]) == (10, 0), "Cada llamada parte desde cero"
+  hints: ['Se devuelven dos valores separados por coma: `return total, descartados`.']
+  explanation: Informar lo descartado junto al total evita que se pierdan datos sin dejar rastro.
+
+# ── 3. Argumentos ──
 - id: M2.4-01
   type: python
   prompt: |
-    Escribe `total_con_iva(neto, tasa=19)` que **devuelva** el total como entero (división entera).
+    Escribe `total_con_iva(neto, tasa=19)`, que **devuelva** el neto más el IVA. `tasa` es el porcentaje, y el IVA se calcula con división entera.
   starter: |
     def total_con_iva(neto, tasa=19):
         pass
@@ -15,6 +109,304 @@
   hints: ['Devuelve con return; no uses print.']
   explanation: El valor por defecto permite llamar la función sin indicar la tasa.
 
+- id: M2.4-09
+  type: python
+  prompt: |
+    Escribe `describir` para que estas llamadas funcionen:
+
+    - `describir("Ana")` devuelve `Ana: 0 CLP`
+    - `describir("Luis", 500)` devuelve `Luis: 500 CLP`
+    - `describir("Eva", moneda="USD")` devuelve `Eva: 0 USD`
+  starter: |
+    def describir(cliente):
+        return cliente
+  solution: |
+    def describir(cliente, saldo=0, moneda="CLP"):
+        return f"{cliente}: {saldo} {moneda}"
+  tests: |
+    assert describir("Ana") == "Ana: 0 CLP", f"Se obtuvo {describir('Ana')!r}"
+    assert describir("Luis", 500) == "Luis: 500 CLP"
+    assert describir("Eva", moneda="USD") == "Eva: 0 USD"
+  hints: ['Hacen falta dos parámetros más, ambos con valor por defecto.']
+  explanation: Los valores por defecto permiten que la llamada más común sea la más corta.
+
+- id: M2.4-10
+  type: choice
+  prompt: 'Con `def mover(monto, canal="app"):`, ¿cuál de estas llamadas produce un error?'
+  options:
+    - '`mover(monto=100, "web")`'
+    - '`mover(canal="web", monto=100)`'
+    - '`mover(100, canal="web")`'
+    - '`mover(monto=100)`'
+  answer: 0
+  explanation: Después de un argumento con nombre no puede venir uno por posición.
+
+# ── 4. Alcance ──
+- id: M2.4-11
+  type: choice
+  prompt: |
+    ¿Qué muestra?
+
+    ```python
+    limite = 100
+
+    def cambiar():
+        limite = 500
+        return limite
+
+    print(cambiar(), limite)
+    ```
+  options:
+    - '500 100'
+    - '500 500'
+    - '100 100'
+  answer: 0
+  explanation: La asignación dentro de la función crea un `limite` local; el de afuera no cambia.
+
+- id: M2.4-12
+  type: python
+  prompt: |
+    `total_del_dia` arrastra los montos de llamadas anteriores. Arréglala para que cada llamada devuelva **solo** el total de la lista que recibe.
+  starter: |
+    acumulado = 0
+
+    def total_del_dia(montos):
+        global acumulado
+        for monto in montos:
+            acumulado += monto
+        return acumulado
+  solution: |
+    def total_del_dia(montos):
+        total = 0
+        for monto in montos:
+            total += monto
+        return total
+  tests: |
+    assert total_del_dia([1, 2]) == 3
+    assert total_del_dia([10]) == 10, "La segunda llamada arrastró la primera"
+    assert total_del_dia([]) == 0
+  hints: ['El total debe nacer dentro de la función.']
+  explanation: Una función que depende de una variable global da resultados distintos según lo que haya pasado antes.
+
+# ── 5. Biblioteca estándar ──
+- id: M2.4-04
+  type: python
+  prompt: |
+    Usando el módulo `statistics`, escribe `resumen(montos)` que devuelva un diccionario con las claves `media` y `mediana`. Si la lista está vacía, devuelve `None`.
+  starter: |
+    def resumen(montos):
+        pass
+  solution: |
+    import statistics
+
+    def resumen(montos):
+        if not montos:
+            return None
+        return {"media": statistics.mean(montos), "mediana": statistics.median(montos)}
+  tests: |
+    assert resumen([10, 12, 11, 13, 954]) == {"media": 200, "mediana": 12}
+    assert resumen([]) is None, "La lista vacía es un caso que hay que manejar"
+  hints: ['import statistics y usa mean y median.']
+  explanation: Pensar en la entrada vacía evita que un proceso se caiga el día que no llegan datos.
+
+- id: M2.4-13
+  type: python
+  prompt: |
+    Escribe `dias_de_atraso(vence, hoy)`. Recibe dos fechas como texto `AAAA-MM-DD` y devuelve cuántos días pasaron desde el vencimiento. Si todavía no vence, devuelve 0.
+  starter: |
+    def dias_de_atraso(vence, hoy):
+        pass
+  solution: |
+    from datetime import date
+
+    def dias_de_atraso(vence, hoy):
+        dias = (date.fromisoformat(hoy) - date.fromisoformat(vence)).days
+        return max(dias, 0)
+  tests: |
+    assert dias_de_atraso("2026-12-10", "2026-12-31") == 21
+    assert dias_de_atraso("2026-02-28", "2026-03-01") == 1, "Febrero de 2026 tiene 28 días"
+    assert dias_de_atraso("2027-01-15", "2026-12-31") == 0, "Si no ha vencido son 0 días, no un negativo"
+    assert dias_de_atraso("2026-12-31", "2026-12-31") == 0
+  hints: ['Convierte cada texto con `date.fromisoformat` y réstalas.', 'El resultado de la resta tiene `.days`.']
+  explanation: Restar fechas con `datetime` evita contar a mano los días de cada mes.
+
+# ── 6. Lo que una función recibe ──
+- id: M2.4-03
+  type: python
+  prompt: |
+    Arregla `agregar_movimiento`: cada llamada sin lista debe partir con una **lista nueva**.
+  starter: |
+    def agregar_movimiento(monto, movimientos=[]):
+        movimientos.append(monto)
+        return movimientos
+  solution: |
+    def agregar_movimiento(monto, movimientos=None):
+        movimientos = [] if movimientos is None else movimientos
+        movimientos.append(monto)
+        return movimientos
+  tests: |
+    assert agregar_movimiento(1) == [1]
+    assert agregar_movimiento(2) == [2], "La segunda llamada arrastró datos de la primera"
+    assert agregar_movimiento(3, [1]) == [1, 3]
+  hints: ['Usa None como valor por defecto y crea la lista dentro.']
+  explanation: El valor por defecto se crea una sola vez, al definir la función.
+
+- id: M2.4-14
+  type: python
+  prompt: |
+    `sin_anuladas` tiene dos problemas: modifica la lista que recibe y además se salta elementos. Reescríbela para que devuelva una **lista nueva** con las operaciones cuyo `estado` no sea `"anulada"`.
+  starter: |
+    def sin_anuladas(operaciones):
+        for operacion in operaciones:
+            if operacion["estado"] == "anulada":
+                operaciones.remove(operacion)
+        return operaciones
+  solution: |
+    def sin_anuladas(operaciones):
+        validas = []
+        for operacion in operaciones:
+            if operacion["estado"] != "anulada":
+                validas.append(operacion)
+        return validas
+  tests: |
+    datos = [{"id": 1, "estado": "ok"}, {"id": 2, "estado": "anulada"}, {"id": 3, "estado": "anulada"}, {"id": 4, "estado": "ok"}]
+    validas = sin_anuladas(datos)
+    assert [o["id"] for o in validas] == [1, 4], f"Quedaron {[o['id'] for o in validas]}"
+    assert len(datos) == 4, "La lista original cambió"
+  hints: ['Parte de una lista vacía y agrega solo las que sirven.']
+  explanation: Borrar elementos de una lista mientras la recorres desplaza los que faltan y algunos se saltan.
+
+- id: M2.4-15
+  type: python
+  prompt: |
+    `con_reajuste` debe devolver las cuentas con el saldo aumentado en `porcentaje` (división entera) **sin alterar las originales**. Ahora las altera. Corrígela.
+  starter: |
+    def con_reajuste(cuentas, porcentaje):
+        nuevas = cuentas.copy()
+        for cuenta in nuevas:
+            cuenta["saldo"] += cuenta["saldo"] * porcentaje // 100
+        return nuevas
+  solution: |
+    import copy
+
+    def con_reajuste(cuentas, porcentaje):
+        nuevas = copy.deepcopy(cuentas)
+        for cuenta in nuevas:
+            cuenta["saldo"] += cuenta["saldo"] * porcentaje // 100
+        return nuevas
+  tests: |
+    originales = [{"id": "CTA-1", "saldo": 1000}, {"id": "CTA-2", "saldo": 555}]
+    nuevas = con_reajuste(originales, 10)
+    assert [c["saldo"] for c in nuevas] == [1100, 610], f"Saldos nuevos: {[c['saldo'] for c in nuevas]}"
+    assert [c["saldo"] for c in originales] == [1000, 555], "Las cuentas originales cambiaron"
+  hints: ['`copy()` duplica la lista, pero no los diccionarios de adentro.']
+  explanation: Cuando los elementos son listas o diccionarios y vas a modificarlos, hace falta `copy.deepcopy` o crear diccionarios nuevos.
+
+# ── 7. Módulos y paquetes propios ──
+- id: M2.4-16
+  type: python
+  prompt: |
+    El archivo `tarifas.py` ya está escrito (ábrelo en **Archivos disponibles**). Importa su función `comision` y guarda en `total_comisiones` la suma de las comisiones de todas las operaciones. No copies la regla: úsala.
+  files:
+    tarifas.py: |
+      def comision(canal, monto):
+          if canal == "app" or monto >= 500000:
+              return 0
+          if canal == "web":
+              return 300
+          return 990
+  starter: |
+    operaciones = [("app", 20000), ("web", 15000), ("sucursal", 90000), ("sucursal", 600000)]
+    total_comisiones = 0
+  solution: |
+    from tarifas import comision
+
+    operaciones = [("app", 20000), ("web", 15000), ("sucursal", 90000), ("sucursal", 600000)]
+    total_comisiones = 0
+    for canal, monto in operaciones:
+        total_comisiones += comision(canal, monto)
+  tests: |
+    assert total_comisiones == 1290, f"Se obtuvo {total_comisiones}"
+    import sys
+    assert "tarifas" in sys.modules, "Importa la función desde tarifas"
+  hints: ['`from tarifas import comision`', 'Cada operación es una tupla `(canal, monto)`: `for canal, monto in operaciones:`.']
+  explanation: Si mañana cambian las tarifas, se edita `tarifas.py` y este programa queda correcto sin tocarlo.
+
+- id: M2.4-17
+  type: python
+  prompt: |
+    El paquete `banco` trae dos módulos (míralos en **Archivos disponibles**). Úsalos para guardar en `etiqueta` el RUT limpio y el monto formateado, así: `123456785 | $1.500.000`.
+  files:
+    banco/__init__.py: |
+      # Marca la carpeta como paquete.
+    banco/rut.py: |
+      def limpiar(rut):
+          return rut.replace(".", "").replace("-", "").upper()
+    banco/montos.py: |
+      def formato(monto):
+          return "$" + f"{monto:,}".replace(",", ".")
+  starter: |
+    rut = "12.345.678-5"
+    monto = 1500000
+    etiqueta = ""
+  solution: |
+    from banco.montos import formato
+    from banco.rut import limpiar
+
+    rut = "12.345.678-5"
+    monto = 1500000
+    etiqueta = f"{limpiar(rut)} | {formato(monto)}"
+  tests: |
+    assert etiqueta == "123456785 | $1.500.000", f"Se obtuvo {etiqueta!r}"
+    import sys
+    assert "banco.rut" in sys.modules and "banco.montos" in sys.modules, "Usa las funciones del paquete banco"
+  hints: ['`from banco.rut import limpiar`', 'Combina las dos funciones dentro de una f-string.']
+  explanation: Un paquete agrupa módulos relacionados, y el punto indica el camino desde la carpeta hasta el módulo.
+
+# ── 8. Ejecutar o importar ──
+- id: M2.4-18
+  type: python
+  prompt: |
+    Este módulo muestra un resultado de prueba cada vez que alguien lo importa. Haz que lo muestre **solo cuando se ejecuta directamente**.
+  starter: |
+    def comision(monto):
+        if monto >= 500000:
+            return 0
+        return 990
+
+    print(comision(300000))
+  solution: |
+    def comision(monto):
+        if monto >= 500000:
+            return 0
+        return 990
+
+    if __name__ == "__main__":
+        print(comision(300000))
+  tests: |
+    assert __salida__.strip() == "990", "Al ejecutarlo directamente debe seguir mostrando 990"
+    import io, contextlib
+    captura = io.StringIO()
+    with contextlib.redirect_stdout(captura):
+        exec(__codigo__, {"__name__": "comisiones"})
+    assert captura.getvalue() == "", "Al importarlo no debe mostrar nada"
+  hints: ['La condición es `if __name__ == "__main__":`.', 'El `print` queda con sangría, dentro del `if`.']
+  explanation: Al importar el módulo, `__name__` vale su nombre y el bloque se salta.
+
+# ── 9. Funciones que otros puedan usar ──
+- id: M2.4-19
+  type: match
+  prompt: ¿Qué problema tiene cada función?
+  categories: [Depende de algo de afuera, Modifica lo que recibe, No devuelve el resultado]
+  items:
+    - { text: 'Suma sobre un total declarado fuera de la función', category: Depende de algo de afuera }
+    - { text: 'Ordena con sort la lista que le pasaron', category: Modifica lo que recibe }
+    - { text: 'Calcula el IVA y solo lo muestra en pantalla', category: No devuelve el resultado }
+    - { text: 'Usa una tasa que otra parte del programa va cambiando', category: Depende de algo de afuera }
+    - { text: 'Borra claves del diccionario que le entregaron', category: Modifica lo que recibe }
+  explanation: Las tres cosas hacen que una función sea difícil de probar o de reutilizar.
+
+# ── 10. Caso guiado y mini proyecto ──
 - id: M2.4-02
   type: python
   prompt: |
@@ -44,61 +436,47 @@
   explanation: |
     Validar identificadores es una regla de calidad habitual. Los RUT usados aquí son de prueba.
 
-- id: M2.4-03
+- id: M2.4-20
   type: python
   prompt: |
-    Arregla `agregar_movimiento`: cada llamada sin lista debe partir con una **lista nueva**.
-  starter: |
-    def agregar_movimiento(monto, movimientos=[]):
-        movimientos.append(monto)
-        return movimientos
-  solution: |
-    def agregar_movimiento(monto, movimientos=None):
-        movimientos = [] if movimientos is None else movimientos
-        movimientos.append(monto)
-        return movimientos
-  tests: |
-    assert agregar_movimiento(1) == [1]
-    assert agregar_movimiento(2) == [2], "La segunda llamada arrastró datos de la primera"
-    assert agregar_movimiento(3, [1]) == [1, 3]
-  hints: ['Usa None como valor por defecto y crea la lista dentro.']
-  explanation: El valor por defecto se crea una sola vez, al definir la función.
+    **Mini proyecto: resumen por canal.** Cada línea tiene la forma `canal;monto`. Escribe dos funciones:
 
-- id: M2.4-04
-  type: python
-  prompt: |
-    Usando el módulo `statistics`, escribe `resumen(montos)` que devuelva un diccionario con las claves `media` y `mediana`. Si la lista está vacía, devuelve `None`.
+    - `limpiar_monto(texto)`: devuelve el monto como entero, aunque venga con espacios o puntos de miles. Devuelve `None` si no es un número o si es 0.
+    - `resumir(lineas)`: devuelve un diccionario con `total`, `rechazados` (cuántos) y `por_canal`, que suma los montos de cada canal. Los canales van en minúsculas y sin espacios.
   starter: |
-    def resumen(montos):
+    def limpiar_monto(texto):
+        pass
+
+    def resumir(lineas):
         pass
   solution: |
-    import statistics
-
-    def resumen(montos):
-        if not montos:
+    def limpiar_monto(texto):
+        limpio = texto.strip().replace(".", "")
+        if not limpio.isdigit() or int(limpio) == 0:
             return None
-        return {"media": statistics.mean(montos), "mediana": statistics.median(montos)}
+        return int(limpio)
+
+    def resumir(lineas):
+        resumen = {"total": 0, "rechazados": 0, "por_canal": {}}
+        for linea in lineas:
+            canal, texto = linea.split(";")
+            canal = canal.strip().lower()
+            monto = limpiar_monto(texto)
+            if monto is None:
+                resumen["rechazados"] += 1
+                continue
+            resumen["total"] += monto
+            por_canal = resumen["por_canal"]
+            por_canal[canal] = por_canal.get(canal, 0) + monto
+        return resumen
   tests: |
-    assert resumen([10, 12, 11, 13, 954]) == {"media": 200, "mediana": 12}
-    assert resumen([]) is None, "La lista vacía es un caso que hay que manejar"
-  hints: ['import statistics y usa mean y median.']
-  explanation: Pensar en la entrada vacía evita que un proceso se caiga el día que no llegan datos.
-
-- id: M2.4-05
-  type: choice
-  prompt: |
-    ¿Qué muestra?
-
-    ```python
-    def doble(x):
-        print(x * 2)
-
-    y = doble(5)
-    print(y)
-    ```
-  options:
-    - 10 y luego None
-    - 10 y luego 10
-    - Solo 10
-  answer: 0
-  explanation: La función imprime pero no devuelve nada, así que `y` queda en None.
+    assert limpiar_monto("  1.250 ") == 1250, f"Se obtuvo {limpiar_monto('  1.250 ')!r}"
+    assert limpiar_monto("abc") is None and limpiar_monto("0") is None, "Texto y 0 se rechazan con None"
+    lineas = ["app;15.000", " APP ; 5.000", "web;abc", "sucursal;0", "web;30.000"]
+    r = resumir(lineas)
+    assert r["total"] == 50000, f"total: {r['total']}"
+    assert r["rechazados"] == 2, f"rechazados: {r['rechazados']}"
+    assert r["por_canal"] == {"app": 20000, "web": 30000}, f"por_canal: {r['por_canal']}"
+    assert resumir([]) == {"total": 0, "rechazados": 0, "por_canal": {}}, "Sin líneas, todo queda en cero"
+  hints: ['Escribe y prueba primero `limpiar_monto`.', 'Cada línea se corta con `canal, texto = linea.split(";")`.', 'Acumula por canal con `get`, como en M2.3.']
+  explanation: Dos funciones pequeñas resuelven limpieza, validación y agrupación, el corazón de muchos procesos de datos.

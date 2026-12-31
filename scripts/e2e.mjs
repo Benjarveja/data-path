@@ -225,6 +225,17 @@ try {
   await page.getByText('Contenido del módulo: estás en 1.').click()
   await page.locator('.parts li', { hasText: '1. Listas' }).getByText('1/6 ejercicios').waitFor()
 
+  // Un ejemplo que importa un archivo de la lección, y un ejercicio con un paquete
+  await go('#/m/M2.4/leccion/7')
+  const imported = page.locator('.example').first()
+  await imported.getByRole('button', { name: 'Ejecutar y modificar' }).click()
+  await imported.locator('.output pre', { hasText: '990' }).waitFor({ timeout: 90_000 })
+  const paquete = page.locator('.practice-now').nth(1)
+  await paquete.locator('.cm-content').fill(exercise('M2.4-17').solution)
+  await paquete.getByRole('button', { name: 'Comprobar' }).click()
+  await paquete.getByText('¡Correcto!').waitFor({ timeout: 90_000 })
+  await shot(page, '10-paquete')
+
   // Pistas, solución y reporte
   await start('M2.3-03')
   await click('Ver pista (1 de 2)')
