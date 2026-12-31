@@ -95,6 +95,9 @@ pre code {
   padding: 0;
   background: none;
 }
+pre.diagram {
+  white-space: pre;
+}
 .muted {
   color: var(--muted);
 }

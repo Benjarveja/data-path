@@ -472,11 +472,13 @@ Línea 2
 Cada letra, número, espacio o símbolo de un texto es un **carácter**. Cada carácter tiene una posición, que empieza en 0.
 
 ```text
-posición    0   1   2   3   4   5
-          ┌───┬───┬───┬───┬───┬───┐
-codigo    │ T │ X │ - │ 0 │ 4 │ 2 │
-          └───┴───┴───┴───┴───┴───┘
-al revés   -6  -5  -4  -3  -2  -1
+posición, desde el inicio
+  0   1   2   3   4   5
+┌───┬───┬───┬───┬───┬───┐
+│ T │ X │ - │ 0 │ 4 │ 2 │
+└───┴───┴───┴───┴───┴───┘
+ -6  -5  -4  -3  -2  -1
+posición, desde el final
 ```
 
 `len` entrega el largo, y con corchetes pides un carácter:
@@ -1065,10 +1067,10 @@ Salida:
 La condición se revisa antes de cada vuelta:
 
 ```text
-   ┌──► ¿deuda > 0? ──no──► seguir con el programa
-   │          │ sí
-   │          ▼
-   └──── restar la cuota y contarla
+┌──► ¿deuda > 0? ──no──► seguir
+│         │ sí
+│         ▼
+└─── restar y contar la cuota
 ```
 
 La última cuota se pasó y la deuda quedó negativa: un caso de borde que habría que tratar.

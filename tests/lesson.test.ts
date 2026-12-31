@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { CLOSING_TITLE, exercisesIn, segmentPart, splitLesson } from '../src/lib/lesson'
+import { markdown } from '../src/lib/markdown'
 
 const lesson = [
   '## Qué vas a lograr',
@@ -45,4 +46,11 @@ describe('lecciones por partes', () => {
     const body = '<details>\n\n```python\nx = 1\n```\n\n</details>\n\n```bash\nls\n```'
     expect(segmentPart(body)).toEqual([{ kind: 'text', text: body }])
   })
+})
+
+it('los diagramas no se parten en varias líneas en el celular', () => {
+  const html = markdown.parse('```text\n┌──┐\n│<a>│\n└──┘\n```', { async: false })
+  expect(html).toContain('<pre class="diagram" tabindex="0">')
+  expect(html).toContain('&lt;a&gt;')
+  expect(markdown.parse('```\nx = 1\n```', { async: false })).not.toContain('diagram')
 })
