@@ -87,6 +87,8 @@ try {
   await page.getByLabel('No volver a mostrar este aviso').check()
   await page.keyboard.press('Escape')
   await notice.waitFor({ state: 'hidden' })
+  // La preferencia se escribe en el evento `close`, que llega después de ocultarse.
+  await page.waitForFunction(() => localStorage.getItem('data-path:aviso-guardado') === 'oculto')
   await page.reload()
   await page.waitForSelector('main h1')
   assert.equal(await notice.count(), 0, 'el aviso volvió a salir')
@@ -392,21 +394,25 @@ try {
     await noOverflow(phone, `lección ${id}`)
   }
 
-  // Cada parte de M2.3, con sus diagramas y ejercicios, cabe en el celular
-  for (let part = 1; part <= 8; part++) {
-    await phone.goto(`${base}#/m/M2.3/leccion/${part}`)
-    await phone.locator('.parts summary', { hasText: 'estás en' }).waitFor()
-    await phone.waitForTimeout(400)
-    await noOverflow(phone, `M2.3 parte ${part}`)
-    assert.equal(await phone.getByRole('dialog').count(), 0, 'el aviso tapa la lección')
-    if (part === 1 || part === 5) {
-      await shot(phone, `movil-m23-parte-${part}`)
-      await phone.locator('.practice-now').first().scrollIntoViewIfNeeded()
-      await shot(phone, `movil-m23-practica-${part}`)
-    }
-    if (part === 1) {
-      await phone.locator('.lesson pre', { hasText: 'al revés' }).scrollIntoViewIfNeeded()
-      await shot(phone, 'movil-m23-diagrama')
+  // Cada parte de cada lección, con sus diagramas y ejercicios, cabe en el celular
+  for (const id of readdirSync('content')) {
+    const lesson = readFileSync(`content/${id}/lesson.md`, 'utf8')
+    const parts = lesson.match(/^## \d+\. /gm)?.length ?? 0
+    // Tras las partes numeradas viene una más: el cierre y repaso.
+    for (let part = 1; part <= (parts && parts + 1); part++) {
+      await phone.goto(`${base}#/m/${id}/leccion/${part}`)
+      await phone.locator('.parts summary', { hasText: 'estás en' }).waitFor()
+      await phone.waitForTimeout(400)
+      await noOverflow(phone, `${id} parte ${part}`)
+      assert.equal(await phone.getByRole('dialog').count(), 0, 'el aviso tapa la lección')
+      // Capturas de la primera parte y de la central, para mirarlas
+      if (part === 1 || part === Math.ceil(parts / 2)) {
+        await shot(phone, `movil-${id}-parte-${part}`)
+        if (await phone.locator('.practice-now').count()) {
+          await phone.locator('.practice-now').first().scrollIntoViewIfNeeded()
+          await shot(phone, `movil-${id}-practica-${part}`)
+        }
+      }
     }
   }
 

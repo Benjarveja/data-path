@@ -1,3 +1,7 @@
+# El orden es el de la lección: cada uno aparece justo después de lo que practica.
+# Los IDs no se renumeran, porque el progreso guardado depende de ellos.
+
+# ── 1. Tu primer programa ──
 - id: M2.2-01
   type: python
   prompt: Muestra en pantalla exactamente `Hola, banco`.
@@ -8,12 +12,44 @@
   tests: |
     assert __salida__.strip() == "Hola, banco", "La salida debe ser exactamente: Hola, banco"
   hints: ['Usa print() con el texto entre comillas.']
-  explanation: '`print` envía texto a la pantalla.'
+  explanation: '`print` envía a la pantalla lo que recibe entre paréntesis.'
 
+# ── 2. Variables y tipos ──
+- id: M2.2-07
+  type: choice
+  prompt: '¿Qué muestra `print("5" + "3")`?'
+  options:
+    - '53'
+    - '8'
+    - Un error
+  answer: 0
+  explanation: 'Con dos textos, `+` los pega. Ocurre lo mismo con lo que entrega `input`, que siempre es texto: para sumar hay que convertir con `int`.'
+
+- id: M2.2-08
+  type: python
+  prompt: |
+    Dos montos llegan como texto. Guarda en `total` su suma **como número** y en `mensaje` el texto `Total: ` seguido de ese número, así: `Total: 23990`.
+  starter: |
+    monto_a = "15000"
+    monto_b = "8990"
+    total = 0
+    mensaje = ""
+  solution: |
+    monto_a = "15000"
+    monto_b = "8990"
+    total = int(monto_a) + int(monto_b)
+    mensaje = "Total: " + str(total)
+  tests: |
+    assert total == 23990, f"total: se obtuvo {total!r}. Convierte cada texto con int antes de sumar"
+    assert mensaje == "Total: 23990", f"mensaje: se obtuvo {mensaje!r}"
+  hints: ['Primero `int` para sumar.', 'Para pegar un número a un texto, conviértelo con `str`.']
+  explanation: Se convierte a número para calcular y de vuelta a texto para mostrar.
+
+# ── 3. Operadores ──
 - id: M2.2-02
   type: python
   prompt: |
-    El IVA es 19%. Con `neto = 10000`, calcula `iva` y `total` como **enteros**.
+    El IVA es 19 %. Con `neto = 10000`, calcula `iva` y `total` como **enteros**.
   starter: |
     neto = 10000
     iva = 0
@@ -26,13 +62,144 @@
     assert iva == 1900, "iva debe ser 1900"
     assert total == 11900, "total debe ser 11900"
     assert type(total) is int, "total debe ser entero: usa // en vez de /"
-  hints: ['neto * 19 // 100 da un entero.']
-  explanation: En pesos chilenos trabajar con enteros evita los errores de redondeo de los decimales.
+  hints: ['Multiplica primero y divide después, con `//`.']
+  explanation: En pesos chilenos, trabajar con enteros evita los errores de redondeo de los decimales.
 
+- id: M2.2-09
+  type: python
+  prompt: |
+    Una compra de 100.000 se paga en 7 cuotas enteras. Calcula:
+
+    - `cuota`: cuánto vale cada cuota, sin decimales.
+    - `sobrante`: los pesos que quedan sin repartir.
+    - `ultima`: la última cuota, que se lleva además el sobrante.
+  starter: |
+    compra = 100000
+    cuotas = 7
+    cuota = 0
+    sobrante = 0
+    ultima = 0
+  solution: |
+    compra = 100000
+    cuotas = 7
+    cuota = compra // cuotas
+    sobrante = compra % cuotas
+    ultima = cuota + sobrante
+  tests: |
+    assert cuota == 14285, f"cuota: se obtuvo {cuota}"
+    assert sobrante == 5, f"sobrante: se obtuvo {sobrante}"
+    assert ultima == 14290, f"ultima: se obtuvo {ultima}"
+    assert cuota * (cuotas - 1) + ultima == compra, "Las cuotas no suman la compra"
+  hints: ['`//` entrega la parte entera y `%` el resto.']
+  explanation: Repartir sin perder pesos es un problema real de los sistemas de crédito. La suma de las cuotas debe dar exactamente la compra.
+
+- id: M2.2-10
+  type: python
+  prompt: |
+    Crea tres valores `True` o `False`:
+
+    - `grande`: el monto supera 1.000.000.
+    - `extranjero`: el país no es `"CL"`.
+    - `revisar`: es grande **y además** es extranjero o de un cliente nuevo.
+  starter: |
+    monto = 1500000
+    pais = "AR"
+    es_nuevo = False
+    grande = None
+    extranjero = None
+    revisar = None
+  solution: |
+    monto = 1500000
+    pais = "AR"
+    es_nuevo = False
+    grande = monto > 1_000_000
+    extranjero = pais != "CL"
+    revisar = grande and (extranjero or es_nuevo)
+  tests: |
+    assert grande is True, f"grande: se obtuvo {grande!r}"
+    assert extranjero is True, f"extranjero: se obtuvo {extranjero!r}"
+    assert revisar is True, f"revisar: se obtuvo {revisar!r}"
+  hints: ['Una comparación ya entrega True o False: no hace falta `if`.', 'Encierra la parte del `or` entre paréntesis.']
+  explanation: Sin el paréntesis, todo cliente nuevo se revisaría aunque el monto fuera pequeño.
+
+# ── 4. Texto ──
+- id: M2.2-05
+  type: python
+  prompt: |
+    Limpia el nombre de la sucursal: quita los espacios sobrantes y déjalo en minúsculas, en la variable `limpio`.
+  starter: |
+    crudo = "   RanCagua  "
+    limpio = crudo
+  solution: |
+    crudo = "   RanCagua  "
+    limpio = crudo.strip().lower()
+  tests: |
+    assert limpio == "rancagua", f"Se obtuvo {limpio!r}"
+  hints: ['Hay un método para los espacios y otro para las minúsculas.']
+  explanation: Los métodos se pueden encadenar. Limpiar texto es la tarea más frecuente al preparar datos.
+
+- id: M2.2-11
+  type: python
+  prompt: |
+    Cada `codigo` de operación tiene un formato fijo: `SUC013-20261231-000458` es la sucursal 013, el año 2026 y el correlativo 000458. Con porciones, guarda en `sucursal` y `anio` esos **textos**, y en `correlativo` el último dato como **número**.
+  starter: |
+    codigo = "SUC013-20261231-000458"
+    sucursal = ""
+    anio = ""
+    correlativo = 0
+  solution: |
+    codigo = "SUC013-20261231-000458"
+    sucursal = codigo[3:6]
+    anio = codigo[7:11]
+    correlativo = int(codigo[-6:])
+  tests: |
+    assert sucursal == "013", f"sucursal: se obtuvo {sucursal!r}"
+    assert anio == "2026", f"anio: se obtuvo {anio!r}"
+    assert correlativo == 458, f"correlativo: se obtuvo {correlativo!r}"
+  hints: ['Cuenta las posiciones desde 0. La posición final de la porción no se incluye.', 'Los últimos 6 caracteres se piden con `[-6:]`.']
+  explanation: La sucursal se deja como texto para conservar el cero inicial; el correlativo, como número para poder ordenarlo y sumarle.
+
+- id: M2.2-12
+  type: python
+  prompt: |
+    Convierte el monto de `crudo` en el número entero `monto`.
+  starter: |
+    crudo = "  $ 1.250.000  "
+    monto = 0
+  solution: |
+    crudo = "  $ 1.250.000  "
+    limpio = crudo.replace("$", "").replace(".", "").strip()
+    monto = int(limpio)
+  tests: |
+    assert monto == 1250000, f"Se obtuvo {monto!r}"
+    assert type(monto) is int, "monto debe ser un entero"
+  hints: ['Quita el signo y los puntos con `replace`, reemplazando por un texto vacío.', 'Quita los espacios y recién entonces convierte con `int`.']
+  explanation: Primero se limpia y después se convierte. Al revés, `int` falla.
+
+# ── 5. f-strings ──
+- id: M2.2-13
+  type: python
+  prompt: |
+    Crea `linea` con este formato exacto: `Sucursal 007: $1.250.000`. El número de sucursal lleva tres dígitos y el total, puntos de miles.
+  starter: |
+    sucursal = 7
+    total = 1250000
+    linea = ""
+  solution: |
+    sucursal = 7
+    total = 1250000
+    monto = f"{total:,}".replace(",", ".")
+    linea = f"Sucursal {sucursal:03d}: ${monto}"
+  tests: |
+    assert linea == "Sucursal 007: $1.250.000", f"Se obtuvo {linea!r}"
+  hints: ['`{sucursal:03d}` rellena con ceros.', 'Arma primero el monto con `{total:,}` y cambia las comas por puntos.']
+  explanation: El signo `$` fuera de las llaves es un carácter más del texto.
+
+# ── 6. Decisiones ──
 - id: M2.2-03
   type: python
   prompt: |
-    Según `saldo`, guarda en `estado` el texto `"sobregiro"` (negativo), `"vacía"` (cero) o `"ok"` (positivo). El código debe funcionar para cualquier saldo.
+    Según `saldo`, guarda en `estado` el texto `"sobregiro"` (negativo), `"vacía"` (cero) o `"ok"` (positivo). Escribe las tres ramas: el código debe servir para cualquier saldo.
   starter: |
     saldo = -500
     estado = ""
@@ -47,8 +214,38 @@
   tests: |
     assert estado == "sobregiro", "Con saldo -500 el estado es sobregiro"
   hints: ['Usa if, elif y else, cada uno terminado en dos puntos.']
-  explanation: Solo se ejecuta la primera rama cuya condición se cumple.
+  explanation: 'Solo se ejecuta la primera rama cuya condición se cumple. Cambia el saldo a 0 y a 100 y usa Ejecutar para probar las otras dos.'
 
+- id: M2.2-14
+  type: python
+  prompt: |
+    Calcula la `comision` de un giro:
+
+    - Por `"app"` o `"web"`: 0.
+    - Por `"sucursal"`: 0 si el monto es de 500.000 o más; si es menor, 990.
+    - Por cualquier otro canal: 1500.
+  starter: |
+    canal = "sucursal"
+    monto = 300000
+    comision = -1
+  solution: |
+    canal = "sucursal"
+    monto = 300000
+    if canal == "app" or canal == "web":
+        comision = 0
+    elif canal == "sucursal":
+        if monto >= 500000:
+            comision = 0
+        else:
+            comision = 990
+    else:
+        comision = 1500
+  tests: |
+    assert comision == 990, f"Con sucursal y 300000 la comisión es 990; se obtuvo {comision}"
+  hints: ['Para "app o web" hay que escribir la comparación dos veces, unida con `or`.', 'Dentro de la rama de sucursal va otro `if`.']
+  explanation: 'Ojo con `canal == "app" or "web"`: se lee bien, pero siempre es verdadero, porque `"web"` es un texto no vacío.'
+
+# ── 7. for ──
 - id: M2.2-04
   type: python
   prompt: Suma los números del 1 al 100 con un ciclo y guarda el resultado en `total`.
@@ -61,27 +258,56 @@
         total += i
   tests: |
     assert total == 5050, "La suma del 1 al 100 es 5050"
-  hints: ['range(1, 101) llega hasta 100.']
-  explanation: El límite superior de range no se incluye.
+  hints: ['`range(1, 101)` llega hasta 100.']
+  explanation: El límite superior de `range` no se incluye.
 
-- id: M2.2-05
+- id: M2.2-15
   type: python
   prompt: |
-    Limpia el nombre de la sucursal: quita los espacios sobrantes y déjalo en minúsculas, en la variable `limpio`.
+    Cada letra de `movimientos` es una operación: `D` es depósito y `R` es retiro. Cuenta cuántos hay de cada uno en `depositos` y `retiros`.
   starter: |
-    crudo = "   RanCagua  "
-    limpio = crudo
+    movimientos = "DDRDRRDDD"
+    depositos = 0
+    retiros = 0
   solution: |
-    crudo = "   RanCagua  "
-    limpio = crudo.strip().lower()
+    movimientos = "DDRDRRDDD"
+    depositos = 0
+    retiros = 0
+    for letra in movimientos:
+        if letra == "D":
+            depositos += 1
+        else:
+            retiros += 1
   tests: |
-    assert limpio == "rancagua", f"Se obtuvo {limpio!r}"
-  explanation: Los métodos se pueden encadenar. Limpiar texto es la tarea más frecuente al preparar datos.
+    assert depositos == 6, f"depositos: se obtuvo {depositos}"
+    assert retiros == 3, f"retiros: se obtuvo {retiros}"
+  hints: ['`for letra in movimientos:` entrega una letra por vuelta.']
+  explanation: Contar es acumular de a uno. El método `count` también resuelve este caso, pero el ciclo sirve para reglas más complejas.
 
+- id: M2.2-16
+  type: python
+  prompt: |
+    Con dos ciclos, muestra el código de cada caja de 3 sucursales con 2 cajas cada una, uno por línea, desde `S1-C1` hasta `S3-C2`. Cuenta en `cajas` cuántos mostraste.
+  starter: |
+    cajas = 0
+    # un ciclo dentro de otro
+  solution: |
+    cajas = 0
+    for sucursal in range(1, 4):
+        for caja in range(1, 3):
+            print(f"S{sucursal}-C{caja}")
+            cajas += 1
+  tests: |
+    assert __salida__.split() == ["S1-C1", "S1-C2", "S2-C1", "S2-C2", "S3-C1", "S3-C2"], "Revisa el orden y el formato de los códigos"
+    assert cajas == 6, f"cajas: se obtuvo {cajas}"
+  hints: ['El ciclo de afuera recorre sucursales y el de adentro, cajas.', 'Para llegar a 3 se escribe `range(1, 4)`.']
+  explanation: El ciclo interior se completa entero en cada vuelta del exterior.
+
+# ── 8. while, break y continue ──
 - id: M2.2-06
   type: python
   prompt: |
-    Un ahorro parte en 100.000 y cada mes crece 10% (usa división entera). Cuenta cuántos **meses** pasan hasta superar 200.000 y guárdalo en `meses`.
+    Un ahorro parte en 100.000 y cada mes crece 10 % (usa división entera). Cuenta cuántos **meses** pasan hasta superar 200.000 y guárdalo en `meses`.
   starter: |
     ahorro = 100000
     meses = 0
@@ -93,15 +319,126 @@
         meses += 1
   tests: |
     assert meses == 8, f"Deben ser 8 meses y obtuviste {meses}"
-  hints: ['No sabes cuántas vueltas serán: usa while.']
+  hints: ['No sabes cuántas vueltas serán: usa `while`.', 'El 10 % entero es `ahorro // 10`.']
   explanation: '`while` repite mientras la condición sea verdadera.'
 
-- id: M2.2-07
+- id: M2.2-17
+  type: python
+  prompt: |
+    Cada carácter de `registro` es una operación: `A` aprobada, `R` rechazada, `X` anulada (no se cuenta) y `#` marca el fin del archivo. Cuenta `aprobadas` y `rechazadas` usando `continue` para las anuladas y `break` en el fin.
+  starter: |
+    registro = "AARAXARA#AA"
+    aprobadas = 0
+    rechazadas = 0
+  solution: |
+    registro = "AARAXARA#AA"
+    aprobadas = 0
+    rechazadas = 0
+    for marca in registro:
+        if marca == "#":
+            break
+        if marca == "X":
+            continue
+        if marca == "A":
+            aprobadas += 1
+        else:
+            rechazadas += 1
+  tests: |
+    assert aprobadas == 5, f"aprobadas: se obtuvo {aprobadas}"
+    assert rechazadas == 2, f"rechazadas: se obtuvo {rechazadas}"
+  hints: ['Primero revisa el fin, después las anuladas y recién entonces cuenta.']
+  explanation: Después del `#` quedaban dos aprobadas que no pertenecen al archivo.
+
+# ── 9. Errores ──
+- id: M2.2-18
+  type: python
+  prompt: |
+    Este programa no muestra errores, pero está mal. El promedio de las ventas `1200;800;4000` debe ser 2000. **Encuentra y corrige los dos errores.**
+  starter: |
+    ventas = "1200;800;4000"
+    total = 0
+    cantidad = 1
+    for parte in ventas.split(";"):
+        total = int(parte)
+        cantidad += 1
+    promedio = total // cantidad
+  solution: |
+    ventas = "1200;800;4000"
+    total = 0
+    cantidad = 0
+    for parte in ventas.split(";"):
+        total += int(parte)
+        cantidad += 1
+    promedio = total // cantidad
+  tests: |
+    assert total == 6000, f"total: se obtuvo {total}. ¿Se está acumulando?"
+    assert cantidad == 3, f"cantidad: se obtuvo {cantidad}. Revisa su valor inicial"
+    assert promedio == 2000, f"promedio: se obtuvo {promedio}"
+  hints: ['Agrega `print(parte, total, cantidad)` dentro del ciclo y usa Ejecutar.', 'Uno está en el valor inicial y otro en cómo se guarda el total.']
+  explanation: '`total = int(parte)` reemplaza en vez de acumular, y `cantidad` debía partir en 0.'
+
+- id: M2.2-19
   type: choice
-  prompt: '¿Qué muestra `print("5" + "3")`?'
+  prompt: |
+    ¿Qué pasa al ejecutar este programa?
+
+    ```python
+    print("Inicio")
+    print(100 // 0)
+    print("Fin")
+    ```
   options:
-    - '53'
-    - '8'
-    - Un error
+    - Muestra `Inicio` y se detiene con un error de ejecución
+    - No muestra nada, porque es un error de sintaxis
+    - Muestra `Inicio`, el error y luego `Fin`
+    - Termina sin avisar, con un error de lógica
   answer: 0
-  explanation: Sumar dos textos los une. Para sumar números hay que convertirlos con int().
+  explanation: La sintaxis es correcta, así que el programa parte. Se detiene en la línea que no se puede cumplir y no sigue.
+
+# ── 10. Caso guiado: mini proyecto ──
+- id: M2.2-20
+  type: python
+  prompt: |
+    **Mini proyecto: cierre de caja.** Procesa `linea` con las reglas del caso guiado: montos separados por `;`, con posibles espacios y puntos de miles; se rechaza lo que no sea número y también el 0; `FIN` termina.
+
+    Entrega:
+
+    - `total`, `aceptados` y `rechazados`.
+    - `mayor`: el monto aceptado más alto.
+    - `resumen`: el texto `4 aceptados, total $170.000`, armado con tus variables.
+  starter: |
+    linea = " 12.500;  7.000 ;--;0;150.000;x9; 500 ;FIN;88.000"
+    total = 0
+    aceptados = 0
+    rechazados = 0
+    mayor = 0
+    resumen = ""
+  solution: |
+    linea = " 12.500;  7.000 ;--;0;150.000;x9; 500 ;FIN;88.000"
+    total = 0
+    aceptados = 0
+    rechazados = 0
+    mayor = 0
+    for parte in linea.split(";"):
+        texto = parte.strip()
+        if texto == "FIN":
+            break
+        limpio = texto.replace(".", "")
+        if not limpio.isdigit() or int(limpio) == 0:
+            rechazados += 1
+            continue
+        monto = int(limpio)
+        total += monto
+        aceptados += 1
+        if monto > mayor:
+            mayor = monto
+    total_texto = f"{total:,}".replace(",", ".")
+    resumen = f"{aceptados} aceptados, total ${total_texto}"
+  tests: |
+    assert total == 170000, f"total: se obtuvo {total}. Lo que viene después de FIN no se suma"
+    assert aceptados == 4, f"aceptados: se obtuvo {aceptados}"
+    assert rechazados == 3, f"rechazados: se obtuvo {rechazados}"
+    assert mayor == 150000, f"mayor: se obtuvo {mayor}"
+    assert resumen == "4 aceptados, total $170.000", f"resumen: se obtuvo {resumen!r}"
+  hints: ['Parte del caso guiado y agrega el seguimiento del mayor.', 'El mayor se actualiza solo con montos aceptados.', 'Aplica `replace` solo al número: si lo aplicas a todo el resumen, cambia también la coma del texto.']
+  explanation: Este programa ya hace limpieza, validación, acumulación y reporte, las mismas etapas de un proceso de datos real.
