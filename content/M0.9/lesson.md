@@ -30,7 +30,7 @@ Es engañar a una persona para que entregue datos o haga algo. Señales:
 - Piden claves, códigos o pagos.
 - Adjuntos que no esperabas.
 
-El **dominio** que importa es el que está justo antes de la primera barra: en `https://banco.cl.verificacion-clientes.net/ingreso` el dominio es `verificacion-clientes.net`, no `banco.cl`.
+Para ver el **dominio** que importa, mira lo que está entre `https://` y la primera barra que venga después, y lee su **final**. En `https://banco.cl.verificacion-clientes.net/ingreso` ese tramo es `banco.cl.verificacion-clientes.net`, y el dominio es `verificacion-clientes.net`, no `banco.cl`.
 
 El candado (HTTPS) solo indica que la conexión va cifrada. **No** dice que el sitio sea honesto.
 

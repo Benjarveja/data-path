@@ -40,12 +40,21 @@ while True:
 Ante `429` o `5xx`, espera y reintenta, **duplicando** la espera (1 s, 2 s, 4 s…) y con un máximo de intentos. Se llama *exponential backoff*. Ante un `400` o `401`, no reintentes.
 
 ```python
-for intento in range(4):
-    estado, datos = pedir()
-    if estado == 200:
-        return datos
-    time.sleep(2 ** intento)
+import time
+
+def pedir_con_reintentos(pedir):
+    for intento in range(4):
+        estado, datos = pedir()
+        if estado == 200:
+            return datos
+        if estado != 429 and estado < 500:
+            break                      # un 400 o 401 no se arregla repitiendo
+        if intento < 3:                # tras el último intento no se espera
+            time.sleep(2 ** intento)   # espera 1, 2 y 4 segundos
+    raise RuntimeError(f"No hubo respuesta válida (estado {estado})")
 ```
+
+La función termina de dos formas: entrega los datos o lanza un error. Nunca devuelve "nada" en silencio, que después se confundiría con una respuesta vacía.
 
 ## Web scraping
 

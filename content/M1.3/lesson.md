@@ -14,7 +14,7 @@ Un script es un archivo de texto con comandos, uno por línea:
 set -euo pipefail
 
 origen="$1"
-destino="respaldos/$(date +%F)"
+destino="$HOME/respaldos/$(date +%F)"
 
 mkdir -p "$destino"
 cp -r "$origen" "$destino"

@@ -45,7 +45,7 @@ Un **conjunto** es una colección sin repetidos. Sean A = clientes con cuenta co
 | **Intersección** | en A y en B | los que tienen ambos |
 | **Diferencia A − B** | en A y no en B | con cuenta pero sin tarjeta |
 
-Más adelante, los `JOIN` de SQL serán versiones de estas operaciones.
+En SQL estas tres operaciones se llaman `UNION`, `INTERSECT` y `EXCEPT`. No las confundas con `JOIN`, que junta **columnas** de dos tablas.
 
 ## Porcentajes y proporciones
 
