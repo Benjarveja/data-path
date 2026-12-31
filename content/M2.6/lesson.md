@@ -44,6 +44,24 @@ with open("ventas.csv", encoding="utf-8", newline="") as f:
 
 Todo llega como **texto**: convierte los tipos tú. Para escribir, `csv.DictWriter` con `writeheader()`.
 
+Este ejemplo escribe un CSV. `DictWriter` recibe filas como diccionarios; `writer` las recibe como listas:
+
+```python
+import csv
+
+with open("resumen.csv", "w", encoding="utf-8", newline="") as f:
+    escritor = csv.DictWriter(f, fieldnames=["sucursal", "total"])
+    escritor.writeheader()                                  # la fila de títulos
+    escritor.writerow({"sucursal": "talca", "total": 350})  # una fila
+
+with open("detalle.csv", "w", encoding="utf-8", newline="") as f:
+    escritor = csv.writer(f)
+    escritor.writerow(["sucursal", "total"])                 # una fila
+    escritor.writerows([["talca", 350], ["rancagua", 550]])  # varias de una vez
+```
+
+`fieldnames` dice qué columnas hay y en qué orden.
+
 ## JSON
 
 ```python
@@ -56,6 +74,41 @@ texto = json.dumps(datos, ensure_ascii=False, indent=2)
 ```
 
 `ensure_ascii=False` conserva las tildes legibles.
+
+`json.load` lee desde un archivo abierto y `json.loads` (con **s**, de *string*) convierte un texto que ya tienes:
+
+```python
+import json
+from pathlib import Path
+
+texto = Path("config.json").read_text(encoding="utf-8")  # todo el archivo como texto
+datos = json.loads(texto)
+
+with open("copia.json", "w", encoding="utf-8") as f:
+    f.write(texto)                                       # escribe un texto tal cual
+```
+
+Para crear una carpeta antes de escribir en ella:
+
+```python
+from pathlib import Path
+
+Path("salida/reportes").mkdir(parents=True, exist_ok=True)
+```
+
+`parents=True` crea también las carpetas intermedias y `exist_ok=True` evita el error si ya existe. Así el programa se puede ejecutar dos veces.
+
+## Ordenar con un criterio propio
+
+`sorted` sabe ordenar números y textos, pero no sabe qué mirar en un diccionario. Se lo dices con `key`:
+
+```python
+ventas = [{"sucursal": "talca", "monto": 350}, {"sucursal": "rancagua", "monto": 550}]
+ordenadas = sorted(ventas, key=lambda v: v["monto"], reverse=True)
+print(ordenadas[0]["sucursal"])    # rancagua
+```
+
+`lambda v: v["monto"]` es una función corta y sin nombre: recibe `v` y entrega su monto. `sorted` la llama con cada elemento y ordena según lo que devuelve. Para ordenar por dos cosas, la función entrega una tupla: `key=lambda v: (v["sucursal"], v["monto"])`.
 
 ## Archivos grandes
 

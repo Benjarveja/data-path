@@ -1,0 +1,62 @@
+# Temas que la app tiene que cubrir y en qué módulo. La prueba cobertura.test.ts
+# comprueba que el módulo exista y lo nombre. Antes de escribir una etapa se
+# revisa esta lista contra ofertas laborales y rutas de aprendizaje públicas.
+#
+# Cada línea: [tema, módulos, palabra que debe aparecer]. Lo que se decide no
+# cubrir va en "descartados", con su razón.
+
+cubiertos:
+  # Programación y Python
+  - [Funciones de orden superior, [M2.24], lambda]
+  - ['Argumentos variables', [M2.24], kwargs]
+  - [Programación orientada a objetos, [M2.8], clases]
+  - [Expresiones regulares, [M1.7], regulares]
+  - [Entornos virtuales y conda, [M2.9], conda]
+  - [Jupyter y Colab, [M2.20], Colab]
+  - [APIs, [M2.19], requests]
+  - [Web scraping, [M2.19], Scrapy]
+  # Análisis de datos
+  - [NumPy, [M3.14], broadcasting]
+  - [pandas y Polars, [M3.5], filtrar]
+  - [Datos que no caben en memoria, [M3.5], Dask]
+  - [Análisis exploratorio, [M3.15], limpieza]
+  - [Imputación y atípicos, [M3.15], imputación]
+  - [Estadística y correlación, [M3.6], correlación]
+  - [Pruebas A/B, [M3.6], A/B]
+  - [Álgebra lineal, [M3.18], matrices]
+  - [Gráficos estáticos, [M3.16], matplotlib]
+  - [Gráficos estadísticos, [M3.16], seaborn]
+  - [Gráficos interactivos, [M3.17], Plotly]
+  - [Tableros en Python, [M3.17], Streamlit]
+  - [Herramientas de BI, [M3.7, M3.12], Power BI]
+  - [Excel, [M3.10], Excel]
+  - [Datos geoespaciales, [M3.13], GeoPandas]
+  - [Aprendizaje automático, [M11.6], scikit-learn]
+  # SQL y bases de datos
+  - [Crear y modificar tablas, [M5.9], TRUNCATE]
+  - [Transacciones, [M5.10], SAVEPOINT]
+  - [Permisos, [M5.14], GRANT]
+  - [Pivotar y despivotar, [M5.20], UNPIVOT]
+  - [SQL dinámico, [M5.13], dinámico]
+  - [NoSQL, [M5.16], MongoDB]
+  # Ingeniería de datos
+  - [Herramientas de ingesta, [M7.6], dlt]
+  - [ETL inverso, [M7.13], inverso]
+  - [Colas y mensajes, [M7.17], RabbitMQ]
+  - [Pruebas de pipelines, [M7.18], humo]
+  - [Infraestructura como código, [M8.9], Terraform]
+  - [Integración y despliegue, [M8.10], GitHub Actions]
+  - [Monitoreo, [M8.16], Datadog]
+  - [Google Cloud, [M8.15], BigQuery]
+  - [Orquestadores, [M9.4], Dagster]
+  - [Escalado, [M9.5], horizontal]
+  - [Hadoop, [M6.16], Hadoop]
+  - [Arquitecturas de datos, [M10.8], fabric]
+  - [Privacidad internacional, [M10.12], GDPR]
+  - [Enmascaramiento y tokenización, [M10.13], tokenización]
+  - [Regulación financiera, [M10.14], Basilea]
+
+descartados:
+  - [Go como lenguaje, Python y SQL bastan para el perfil buscado; Java y Scala ya se nombran]
+  - [HBase y CouchDB, NoSQL ya se enseña con un ejemplo de cada categoría]
+  - [Neptune y EKS, Son variantes de AWS de ideas que ya se enseñan (grafos y Kubernetes)]

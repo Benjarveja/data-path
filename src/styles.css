@@ -573,6 +573,66 @@ progress {
   background: #3f6fb555;
 }
 
+/* Lecciones por partes: índice, ejemplos ejecutables y ejercicios intercalados. */
+.parts {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  padding: 0.5rem 1rem;
+}
+.parts summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.parts ul {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 0;
+}
+.parts li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  padding: 0.3rem 0;
+  border-top: 1px solid var(--line);
+}
+.parts a[aria-current] {
+  color: var(--ink);
+  font-weight: 600;
+}
+.example {
+  margin: 0.8rem 0 1rem;
+}
+.example pre {
+  margin: 0 0 0.4rem;
+}
+.example > button {
+  font-size: 0.85rem;
+  padding: 0.2rem 0.7rem;
+}
+.practice-now {
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--primary);
+  border-radius: 6px;
+  padding: 0 1rem 0.8rem;
+  margin: 1.8rem 0;
+}
+.practice-now h3 {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 1rem;
+}
+/* Dentro de la lección no hay ancho para dos columnas. */
+.lesson .exercise.split {
+  display: block;
+}
+.lesson .actions.spread .button {
+  max-width: 100%;
+}
+
 @media (max-width: 34rem) {
   .modules a {
     grid-template-columns: 1fr 3rem;

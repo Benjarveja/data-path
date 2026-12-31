@@ -1,20 +1,21 @@
 import { useEffect, useState } from 'react'
 import { hasContent, LEVEL_NAMES, moduleById, modules } from '../lib/catalog'
-import { loadExercises, loadLesson } from '../lib/content'
+import { loadExercises } from '../lib/content'
 import { href } from '../lib/router'
 import { store, useStore } from '../lib/store'
 import type { Exercise, ModuleInfo } from '../lib/types'
-import { Markdown } from '../ui/Markdown'
 import { ExerciseView } from './exercise/ExerciseView'
+import { LessonView } from './LessonView'
 
 export function ModulePage({
   id,
   tab = 'leccion',
-  exerciseId,
+  detail,
 }: {
   id: string
   tab?: string
-  exerciseId?: string
+  /** En Práctica es el ID del ejercicio; en Lección, el número de la parte. */
+  detail?: string
 }) {
   const module = moduleById.get(id)
   const { notes, loaded } = useStore()
@@ -65,9 +66,9 @@ export function ModulePage({
       ) : !hasContent(id) ? (
         <Pending module={module} />
       ) : tab === 'practica' ? (
-        <Practice key={id} id={id} exerciseId={exerciseId} nextModule={next} />
+        <Practice key={id} id={id} exerciseId={detail} nextModule={next} />
       ) : (
-        <Lesson key={id} id={id} />
+        <LessonView key={id} id={id} part={detail} nextModule={next} />
       )}
     </>
   )
@@ -82,24 +83,6 @@ function Pending({ module }: { module: ModuleInfo }) {
       <p>{module.topics}</p>
       <p className="muted">Práctica prevista: {module.practice}</p>
     </div>
-  )
-}
-
-function Lesson({ id }: { id: string }) {
-  const [text, setText] = useState<string>()
-  useEffect(() => {
-    void loadLesson(id).then((t) => setText(t ?? 'Lección no disponible.'))
-  }, [id])
-  if (text === undefined) return <p>Cargando…</p>
-  return (
-    <>
-      <Markdown text={text} className="lesson" />
-      <p>
-        <a className="button primary" href={href('m', id, 'practica')}>
-          Ir a la práctica
-        </a>
-      </p>
-    </>
   )
 }
 

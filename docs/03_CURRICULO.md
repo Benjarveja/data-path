@@ -123,6 +123,10 @@ Al terminar: escribes programas ordenados, probados y sin copiar a ciegas.
 - Temas: parámetros y retorno; alcance; `import`; biblioteca estándar.
 - Práctica: App.
 
+### M2.24 Herramientas de Python del día a día `[J]`
+- Temas: `lambda`; `sorted`, `min` y `max` con `key`; `enumerate` y `zip`; `*args` y `**kwargs`; expresiones generadoras; `collections` (`Counter`, `defaultdict`, `deque`); `random`.
+- Práctica: App.
+
 ### M2.5 Errores y depuración `[J]`
 - Temas: excepciones; `try`/`except`; excepciones propias; estilo EAFP; leer el traceback; depurador; leer código ajeno.
 - Práctica: App, arreglar programas rotos.
@@ -140,7 +144,7 @@ Al terminar: escribes programas ordenados, probados y sin copiar a ciegas.
 - Práctica: App.
 
 ### M2.9 Entornos y dependencias `[J]`
-- Temas: entornos virtuales; `pip` y `uv`; `pyproject.toml`; versiones fijadas.
+- Temas: entornos virtuales; `pip` y `uv`; `pyproject.toml`; versiones fijadas; conda.
 - Práctica: Simulador y Misión en Codespaces.
 
 ### M2.10 Pruebas `[J]`
@@ -152,11 +156,11 @@ Al terminar: escribes programas ordenados, probados y sin copiar a ciegas.
 - Práctica: App.
 
 ### M2.19 Consumir APIs con Python `[J]`
-- Temas: requests y httpx; autenticación; paginación; reintentos con espera creciente; límites de uso; web scraping y sus límites legales.
+- Temas: requests y httpx; autenticación; paginación; reintentos con espera creciente; límites de uso; web scraping y sus límites legales; BeautifulSoup y Scrapy.
 - Práctica: App con API simulada.
 
 ### M2.20 Notebooks y exploración `[J]`
-- Temas: Jupyter; explorar datos; buenas prácticas; cuándo pasar de notebook a script.
+- Temas: Jupyter; explorar datos; buenas prácticas; cuándo pasar de notebook a script; JupyterLab y Google Colab.
 - Práctica: Misión en Codespaces.
 
 ### M2.21 Programas de línea de comandos y validación `[J]`
@@ -180,7 +184,7 @@ Al terminar: escribes programas ordenados, probados y sin copiar a ciegas.
 - Práctica: Misión.
 
 ### M2.23 Patrones de diseño para pipelines `[SSR]`
-- Temas: separar lógica de entrada y salida; configuración en vez de código repetido; ingesta dirigida por metadatos; patrones factory, strategy y adapter.
+- Temas: separar lógica de entrada y salida; configuración en vez de código repetido; ingesta dirigida por metadatos; patrones factory, strategy y adapter; declarativo frente a imperativo.
 - Práctica: Diseño.
 
 ### M2.14 Concurrencia y paralelismo `[SR]`
@@ -217,7 +221,7 @@ Al terminar: reconoces, limpias, analizas y comunicas datos.
 - Práctica: App, clasificar fuentes.
 
 ### M3.10 Hojas de cálculo `[T]`
-- Temas: fórmulas; referencias; búsquedas; tablas dinámicas; límites y errores típicos al usar planillas como fuente de datos.
+- Temas: fórmulas; referencias; búsquedas; tablas dinámicas; límites y errores típicos al usar planillas como fuente de datos; leer y escribir Excel desde Python.
 - Práctica: App.
 
 ### M3.11 Sistemas de origen `[J]`
@@ -228,32 +232,52 @@ Al terminar: reconoces, limpias, analizas y comunicas datos.
 - Temas: CSV, JSON, JSON Lines, XML, YAML; delimitadores, escapes y esquemas.
 - Práctica: App, reparar archivos mal formados.
 
+### M3.14 NumPy `[J]`
+- Temas: arreglos y tipos; operaciones vectorizadas frente a ciclos; formas y ejes; máscaras; broadcasting; agregaciones.
+- Práctica: App.
+
 ### M3.4 Formatos para analítica `[SSR]`
 - Temas: Parquet, ORC, Avro, Arrow y Protocol Buffers; filas y columnas; compresión; evolución de esquema.
 - Práctica: App, comparar tamaño y velocidad.
 
 ### M3.5 Manipulación con pandas y Polars `[J]`
-- Temas: NumPy básico; filtrar, unir, agrupar, pivotar; nulos; duplicados; tipos.
+- Temas: filtrar, unir, agrupar, pivotar; nulos; duplicados; tipos; Dask para datos que no caben en memoria.
+- Práctica: App.
+
+### M3.15 Análisis exploratorio y limpieza `[J]`
+- Temas: conocer un conjunto de datos; nulos e imputación (incluido rellenar hacia adelante y hacia atrás); atípicos (rango intercuartílico y puntaje z); variables categóricas y su codificación; tipos mal leídos; documentar cada decisión.
 - Práctica: App.
 
 ### M3.6 Estadística para datos `[J]`
-- Temas: media, mediana, dispersión, percentiles, distribuciones, atípicos, muestreo, correlación y causalidad.
+- Temas: media, mediana, dispersión, percentiles, distribuciones, atípicos, muestreo, correlación y causalidad; pruebas A/B.
+- Práctica: App.
+
+### M3.18 Álgebra lineal y probabilidad para datos `[SSR]`
+- Temas: vectores y matrices; producto punto; probabilidad y probabilidad condicional; distribuciones; nociones que usan los modelos.
 - Práctica: App.
 
 ### M3.7 Visualización y comunicación `[J]`
-- Temas: elegir gráficos; tableros; métricas; contar una historia; herramientas de BI.
+- Temas: elegir gráficos; tableros; métricas; contar una historia; herramientas de BI; Power BI, Tableau y Looker.
 - Práctica: App y Caso.
 
+### M3.16 Gráficos con matplotlib y seaborn `[J]`
+- Temas: líneas, barras, histogramas, dispersión, cajas y mapas de calor; títulos, ejes y leyendas; subgráficos; no engañar con el gráfico; guardar imágenes.
+- Práctica: App (la app debe poder mostrar gráficos generados con Python).
+
+### M3.17 Gráficos interactivos y tableros `[J]`
+- Temas: Plotly y Altair; Streamlit y Dash; filtros; publicar un tablero; cuándo conviene una herramienta de BI.
+- Práctica: App y Misión.
+
 ### M3.12 Power BI y modelado para BI `[J]`
-- Temas: Power Query; modelo en estrella; DAX básico; publicar y actualizar informes.
-- Práctica: Caso y Misión (Power BI Desktop requiere Windows).
+- Temas: Power Query; modelo en estrella; DAX básico; publicar y actualizar informes; medidas y relaciones con ejercicios propios.
+- Práctica: App (modelo y DAX en preguntas), Caso y Misión (Power BI Desktop requiere Windows).
 
 ### M3.8 Fechas, texto y dinero `[J]`
 - Temas: zonas horarias y horario de verano; formatos de fecha; decimales frente a flotantes; redondeo; normalizar texto.
 - Práctica: App, cuadrar transacciones que no suman.
 
 ### M3.13 Series de tiempo y datos geoespaciales `[SSR]`
-- Temas: remuestreo y huecos; bases de series de tiempo (TimescaleDB); coordenadas y consultas espaciales (PostGIS).
+- Temas: remuestreo y huecos; bases de series de tiempo (TimescaleDB); coordenadas y consultas espaciales (PostGIS); GeoPandas.
 - Práctica: App y Caso.
 
 ---
@@ -331,11 +355,11 @@ Al terminar: escribes, optimizas y administras consultas y bases.
 - Práctica: App, deduplicar y calcular saldos.
 
 ### M5.9 Crear y modificar datos `[J]`
-- Temas: DDL y DML; `INSERT`, `UPDATE`, `DELETE`, `MERGE`; restricciones; tipos.
+- Temas: DDL y DML; `INSERT`, `UPDATE`, `DELETE`, `MERGE`; restricciones; tipos; `TRUNCATE`, `ALTER` y `DROP`.
 - Práctica: App.
 
 ### M5.20 Patrones de SQL `[J]`
-- Temas: deduplicar; huecos e islas; armar sesiones; primeros N por grupo; pivotar; comparar dos tablas.
+- Temas: deduplicar; huecos e islas; armar sesiones; primeros N por grupo; pivotar; comparar dos tablas; `UNPIVOT`.
 - Práctica: App, problemas tipo entrevista.
 
 ### M5.22 Estilo, pruebas y revisión de SQL `[J]`
@@ -347,7 +371,7 @@ Al terminar: escribes, optimizas y administras consultas y bases.
 - Práctica: App, traducir consultas entre dialectos.
 
 ### M5.10 Transacciones `[SSR]`
-- Temas: ACID; niveles de aislamiento; bloqueos; interbloqueos; MVCC.
+- Temas: ACID; niveles de aislamiento; bloqueos; interbloqueos; MVCC; `SAVEPOINT`.
 - Práctica: App y Simulador de dos sesiones.
 
 ### M5.11 Índices y planes `[SSR]`
@@ -359,7 +383,7 @@ Al terminar: escribes, optimizas y administras consultas y bases.
 - Práctica: App y Caso.
 
 ### M5.13 Vistas y lógica en la base `[SSR]`
-- Temas: vistas y vistas materializadas; funciones; procedimientos; triggers.
+- Temas: vistas y vistas materializadas; funciones; procedimientos; triggers; SQL dinámico.
 - Práctica: App.
 
 ### M5.19 PL/SQL y T-SQL `[SSR]`
@@ -375,7 +399,7 @@ Al terminar: escribes, optimizas y administras consultas y bases.
 - Práctica: Simulador.
 
 ### M5.14 Administración de bases `[SSR]`
-- Temas: usuarios y roles; respaldos y recuperación; réplicas; alta disponibilidad; mantenimiento.
+- Temas: usuarios y roles; respaldos y recuperación; réplicas; alta disponibilidad; mantenimiento; `GRANT` y `REVOKE`.
 - Práctica: Simulador y Caso.
 
 ### M5.15 Funcionamiento interno `[X]`
@@ -383,7 +407,7 @@ Al terminar: escribes, optimizas y administras consultas y bases.
 - Práctica: Simulador.
 
 ### M5.16 NoSQL `[SSR]`
-- Temas: clave-valor, documentos, columnas anchas, grafos, búsqueda y caché; cuándo usar cada una.
+- Temas: clave-valor, documentos, columnas anchas, grafos, búsqueda y caché; cuándo usar cada una; MongoDB y Redis con práctica; Cassandra, Neo4j y Elasticsearch.
 - Práctica: Simulador y Caso.
 
 ### M5.17 Bases distribuidas `[SR]`
@@ -493,7 +517,7 @@ Al terminar: mueves y transformas datos de forma repetible y confiable.
 - Práctica: App, encontrar el peso que no cuadra.
 
 ### M7.18 Probar pipelines de datos `[J]`
-- Temas: pruebas de transformaciones; datos de prueba; comparar tablas; pruebas de integración con contenedores.
+- Temas: pruebas de transformaciones; datos de prueba; comparar tablas; pruebas de integración con contenedores; pruebas de humo, de carga y de extremo a extremo.
 - Práctica: App.
 
 ### M7.4 Pipelines confiables `[SSR]`
@@ -505,7 +529,7 @@ Al terminar: mueves y transformas datos de forma repetible y confiable.
 - Práctica: Simulador.
 
 ### M7.6 Herramientas de ingesta `[SSR]`
-- Temas: Airbyte, Fivetran, AWS DMS; construir o comprar.
+- Temas: Airbyte, Fivetran, AWS DMS; construir o comprar; dlt.
 - Práctica: Caso.
 
 ### M7.15 Sistemas heredados y mainframe `[SSR]`
@@ -517,7 +541,7 @@ Al terminar: mueves y transformas datos de forma repetible y confiable.
 - Práctica: Caso.
 
 ### M7.17 Colas de mensajes y eventos `[SSR]`
-- Temas: SQS y RabbitMQ; publicar y suscribir; patrón outbox; mensajes fallidos (DLQ).
+- Temas: SQS y RabbitMQ; publicar y suscribir; patrón outbox; mensajes fallidos (DLQ); SNS; comunicación síncrona y asíncrona.
 - Práctica: Simulador.
 
 ### M7.7 Evolución de esquemas `[SR]`
@@ -545,7 +569,7 @@ Al terminar: mueves y transformas datos de forma repetible y confiable.
 - Práctica: Misión.
 
 ### M7.13 Entrega de datos `[SSR]`
-- Temas: servir datos a BI, APIs y aplicaciones; ETL inverso; compartir datos.
+- Temas: servir datos a BI, APIs y aplicaciones; ETL inverso; compartir datos; Census, Hightouch y Segment.
 - Práctica: Misión y Diseño.
 
 ### M7.20 DataOps y ambientes `[SSR]`
@@ -587,7 +611,7 @@ Al terminar: despliegas una solución de datos segura y conoces su costo.
 
 ### M8.15 Google Cloud para datos `[SSR]`
 - Temas: BigQuery, Dataflow, Pub/Sub y Composer.
-- Práctica: Caso y Misión.
+- Práctica: Caso y Misión real en BigQuery.
 
 ### M8.7 Docker `[J]`
 - Temas: imágenes, contenedores, volúmenes, redes, Compose.
@@ -598,15 +622,15 @@ Al terminar: despliegas una solución de datos segura y conoces su costo.
 - Práctica: Simulador y Misión.
 
 ### M8.9 Infraestructura como código `[SSR]`
-- Temas: Terraform; estado; módulos; planes; entornos.
+- Temas: Terraform; estado; módulos; planes; entornos; OpenTofu y AWS CDK.
 - Práctica: Simulador y Misión.
 
 ### M8.10 CI/CD `[SSR]`
-- Temas: GitHub Actions; pruebas y despliegues automáticos; volver atrás.
+- Temas: GitHub Actions; pruebas y despliegues automáticos; volver atrás; GitLab CI y CircleCI.
 - Práctica: Misión.
 
 ### M8.16 Monitoreo de infraestructura `[SSR]`
-- Temas: métricas, registros y trazas; CloudWatch, Prometheus y Grafana; alertas.
+- Temas: métricas, registros y trazas; CloudWatch, Prometheus y Grafana; alertas; Datadog, Sentry y New Relic.
 - Práctica: Simulador y Misión.
 
 ### M8.11 Argo y Rancher `[SR]`
@@ -639,11 +663,11 @@ Al terminar: operas pipelines programados, distribuidos y en tiempo real.
 - Práctica: Simulador y Misión.
 
 ### M9.4 Otros orquestadores `[SR]`
-- Temas: Dagster, Prefect; comparación y criterios de elección.
+- Temas: Dagster, Prefect; comparación y criterios de elección; Kestra; Luigi como antecedente.
 - Práctica: Caso.
 
 ### M9.5 Cómputo distribuido `[SSR]`
-- Temas: particiones; shuffle; MapReduce; tolerancia a fallos.
+- Temas: particiones; shuffle; MapReduce; tolerancia a fallos; escalado horizontal y vertical.
 - Práctica: Simulador.
 
 ### M9.13 Fallos, orden y tiempo en sistemas distribuidos `[SR]`
@@ -720,7 +744,7 @@ Al terminar: se puede confiar en tus datos y los tratas legal y responsablemente
 - Práctica: Diseño.
 
 ### M10.8 Estrategia y data mesh `[X]`
-- Temas: madurez; dominios; plataforma de autoservicio; gobierno federado.
+- Temas: madurez; dominios; plataforma de autoservicio; gobierno federado; data fabric y data hub frente a data mesh.
 - Práctica: Diseño.
 
 ### M10.9 Privacidad: conceptos `[T]`
@@ -746,11 +770,11 @@ Al terminar: se puede confiar en tus datos y los tratas legal y responsablemente
 - Práctica: Caso.
 
 ### M10.12 Marcos internacionales `[SSR]`
-- Temas: GDPR; comparación con la ley chilena; transferencias internacionales.
+- Temas: GDPR; comparación con la ley chilena; transferencias internacionales; reglamento de IA de la Unión Europea.
 - Práctica: Caso.
 
 ### M10.13 Seguridad de los datos `[SSR]`
-- Temas: cifrado en reposo y en tránsito; secretos; enmascaramiento; permisos por fila y columna; auditoría; inyección SQL.
+- Temas: cifrado en reposo y en tránsito; secretos; enmascaramiento; permisos por fila y columna; auditoría; inyección SQL; tokenización.
 - Práctica: App y Caso.
 
 ### M10.19 Auditoría y estándares `[SR]`
@@ -758,7 +782,7 @@ Al terminar: se puede confiar en tus datos y los tratas legal y responsablemente
 - Práctica: Caso.
 
 ### M10.14 Regulación financiera chilena `[SR]`
-- Temas: normas de la CMF; secreto y reserva bancaria; ciberseguridad en la banca; Ley Fintec (21.521) y Sistema de Finanzas Abiertas (NCG 514).
+- Temas: normas de la CMF; secreto y reserva bancaria; ciberseguridad en la banca; Ley Fintec (21.521) y Sistema de Finanzas Abiertas (NCG 514); Basilea III.
 - Práctica: Caso.
 - Dato del 24-12-2026: la CMF modificó la NCG 514 en junio de 2026 y aplazó las finanzas abiertas a julio de 2027.
 - Sin verificar: el resto de las normas y fechas.
@@ -802,7 +826,7 @@ Al terminar: defiendes decisiones de arquitectura y demuestras lo que sabes.
 - Práctica: Caso.
 
 ### M11.6 Datos para aprendizaje automático `[SSR]`
-- Temas: features; conjuntos de entrenamiento; fuga de información; nociones de MLOps.
+- Temas: features; conjuntos de entrenamiento; fuga de información; nociones de MLOps; SciPy y scikit-learn.
 - Práctica: App y Caso.
 
 ### M11.7 Datos para IA generativa `[SR]`

@@ -30,6 +30,16 @@ Cada paso es un ejercicio con sus pruebas. En el paso 5 los pasos anteriores ya 
 
 Es el mismo recorrido de un pipeline: **extraer, validar, transformar y cargar**.
 
+## Una herramienta que te servirá
+
+```python
+nombre = "ventas_talca_2026-03-01.csv"
+sin_extension = nombre.removesuffix(".csv")
+print(sin_extension.split("_"))   # ['ventas', 'talca', '2026-03-01']
+```
+
+`removesuffix` quita ese final si está; si no está, deja el texto igual.
+
 ## Errores comunes
 
 - Descartar filas malas sin dejar registro. Después nadie puede explicar por qué no cuadran los totales.

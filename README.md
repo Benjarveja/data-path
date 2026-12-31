@@ -39,6 +39,22 @@ dibujar la ruta. Respeta el formato de los títulos al editarlo.
 2. Crea `content/M1.3/exercises.yaml` (mira otro módulo como ejemplo).
 3. Ejecuta `npm test`.
 
+### Lecciones por partes (formato nuevo, ver `content/M2.3`)
+
+- Cada título `## 1. …`, `## 2. …` es una parte. Lo anterior es la introducción y
+  el primer `##` sin número que venga después es el cierre.
+- `<!-- ejercicio M2.3-07 -->` en una línea sola muestra ese ejercicio ahí mismo.
+  El orden de las marcas es el orden de `exercises.yaml`.
+- Cada bloque `python` fuera de un desplegable tiene botón para ejecutarlo y debe
+  ir seguido de `Salida:` y un bloque `text` con lo que muestra.
+
+### Lo que `npm test` controla solo
+
+- Cada solución aprueba y cada código inicial no.
+- En las lecciones por partes: las salidas son las reales y cada parte tiene práctica.
+- Ningún ejercicio usa Python que no se haya mostrado antes (`tests/prerrequisitos.test.ts`).
+- Los temas de `tests/cobertura.yaml` están en el currículo.
+
 ## Publicar en GitHub Pages
 
 En el repositorio: **Settings → Pages → Source: GitHub Actions**. Cada cambio en

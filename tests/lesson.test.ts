@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vitest'
+import { CLOSING_TITLE, exercisesIn, segmentPart, splitLesson } from '../src/lib/lesson'
+
+const lesson = [
+  '## Qué vas a lograr',
+  'Algo.',
+  '## 1. Listas',
+  '```python',
+  'print(1)',
+  '```',
+  '<!-- ejercicio M9.9-01 -->',
+  '## 2. Tuplas',
+  '```text',
+  '## 9. esto es texto, no un título',
+  '```',
+  '## Errores comunes',
+  'Uno.',
+  '## Para profundizar',
+].join('\n')
+
+describe('lecciones por partes', () => {
+  it('separa introducción, partes numeradas y cierre', () => {
+    expect(splitLesson(lesson).map((p) => p.title)).toEqual([
+      'Introducción',
+      '1. Listas',
+      '2. Tuplas',
+      CLOSING_TITLE,
+    ])
+    expect(splitLesson(lesson).at(-1)!.body).toContain('## Para profundizar')
+  })
+  it('deja en una sola página una lección sin títulos numerados', () => {
+    const old = '## Qué vas a lograr\n\n## Errores comunes'
+    expect(splitLesson(old)).toEqual([{ title: '', body: old }])
+  })
+  it('distingue texto, ejemplos de Python y ejercicios', () => {
+    const [, first] = splitLesson(lesson)
+    expect(segmentPart(first.body)).toEqual([
+      { kind: 'text', text: '## 1. Listas' },
+      { kind: 'python', code: 'print(1)' },
+      { kind: 'exercise', id: 'M9.9-01' },
+    ])
+    expect(exercisesIn(first.body)).toEqual(['M9.9-01'])
+  })
+  it('no corta lo que está dentro de un desplegable ni otros lenguajes', () => {
+    const body = '<details>\n\n```python\nx = 1\n```\n\n</details>\n\n```bash\nls\n```'
+    expect(segmentPart(body)).toEqual([{ kind: 'text', text: body }])
+  })
+})

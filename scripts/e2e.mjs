@@ -201,6 +201,28 @@ try {
   await page.reload()
   await page.getByText('Ya lo resolviste').waitFor()
 
+  // Lección por partes: índice, ejemplo ejecutable y ejercicio intercalado
+  await go('#/m/M2.3')
+  await page.getByRole('heading', { name: 'Qué vas a lograr' }).waitFor()
+  await shot(page, '08-partes')
+  await page.getByRole('link', { name: 'Siguiente: 1. Listas' }).click()
+  await page.getByRole('heading', { name: '1. Listas: muchos valores en orden' }).waitFor()
+  assert.equal(await page.evaluate(() => scrollY), 0, 'la parte nueva no empieza arriba')
+  await page.getByRole('button', { name: 'Ejecutar y modificar' }).first().click()
+  const example = page.locator('.example').first()
+  await example.locator('.output pre', { hasText: '6000' }).waitFor({ timeout: 90_000 })
+  await example.locator('.cm-content').fill('print(2 * 21)')
+  await example.getByRole('button', { name: 'Ejecutar', exact: true }).click()
+  await example.locator('.output pre', { hasText: '42' }).waitFor()
+  const practice = page.getByRole('region', { name: 'Ejercicio 1 de 19' })
+  await practice.locator('.cm-content').fill(exercise('M2.3-01').solution)
+  await practice.getByRole('button', { name: 'Comprobar' }).click()
+  await practice.getByText('¡Correcto!').waitFor({ timeout: 90_000 })
+  await practice.scrollIntoViewIfNeeded()
+  await shot(page, '09-practica-intercalada')
+  await page.getByText('Contenido del módulo: estás en 1.').click()
+  await page.locator('.parts li', { hasText: '1. Listas' }).getByText('1/6 ejercicios').waitFor()
+
   // Pistas, solución y reporte
   await start('M2.3-03')
   await click('Ver pista (1 de 2)')
@@ -302,6 +324,9 @@ try {
     for (const hash of [
       '',
       '#/m/M2.6',
+      '#/m/M2.3',
+      '#/m/M2.3/leccion/1',
+      '#/m/M2.3/leccion/4',
       '#/m/M0.2/practica/M0.2-07',
       '#/m/M0.1/practica/M0.1-02',
       '#/m/M0.3/practica/M0.3-01',
@@ -342,6 +367,8 @@ try {
   await noOverflow(phone, 'móvil aviso')
   await phone.getByLabel('No volver a mostrar este aviso').check()
   await phone.getByRole('button', { name: 'Entendido' }).click()
+  // El aviso guarda la casilla al cerrarse; recargar antes lo haría salir otra vez.
+  await phone.waitForFunction(() => localStorage.getItem('data-path:aviso-guardado') === 'oculto')
   for (const [hash, name] of [
     ['', 'ruta'],
     ['#/m/M2.6', 'leccion'],
@@ -363,6 +390,24 @@ try {
     await phone.goto(`${base}#/m/${id}`)
     await phone.getByRole('heading', { name: 'Qué vas a lograr' }).waitFor()
     await noOverflow(phone, `lección ${id}`)
+  }
+
+  // Cada parte de M2.3, con sus diagramas y ejercicios, cabe en el celular
+  for (let part = 1; part <= 8; part++) {
+    await phone.goto(`${base}#/m/M2.3/leccion/${part}`)
+    await phone.locator('.parts summary', { hasText: 'estás en' }).waitFor()
+    await phone.waitForTimeout(400)
+    await noOverflow(phone, `M2.3 parte ${part}`)
+    assert.equal(await phone.getByRole('dialog').count(), 0, 'el aviso tapa la lección')
+    if (part === 1 || part === 5) {
+      await shot(phone, `movil-m23-parte-${part}`)
+      await phone.locator('.practice-now').first().scrollIntoViewIfNeeded()
+      await shot(phone, `movil-m23-practica-${part}`)
+    }
+    if (part === 1) {
+      await phone.locator('.lesson pre', { hasText: 'al revés' }).scrollIntoViewIfNeeded()
+      await shot(phone, 'movil-m23-diagrama')
+    }
   }
 
   // Sin conexión: la app instalada vuelve a abrir

@@ -70,6 +70,23 @@ date(2026, 3, 5).weekday()       # 3 (lunes es 0)
 
 La **biblioteca estándar** trae mucho hecho: `csv`, `json`, `datetime`, `pathlib`, `collections`. Antes de escribir algo, revisa si ya existe.
 
+## Herramientas que usarás en la práctica
+
+```python
+import statistics
+
+montos = [1500, 300, 4200]
+print(statistics.mean(montos))     # 2000, el promedio
+print(statistics.median(montos))   # 1500, el del medio
+
+for digito in reversed("123"):     # recorre de atrás hacia adelante
+    print(digito)                  # 3, 2, 1
+
+print("k".upper())                 # K, en mayúscula
+```
+
+`statistics` viene con Python. `reversed` recorre algo al revés sin cambiarlo y `upper` es lo contrario de `lower`: sirve para comparar textos sin importar las mayúsculas.
+
 ## Errores comunes
 
 - Imprimir en vez de devolver.

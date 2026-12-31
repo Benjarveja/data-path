@@ -44,6 +44,8 @@ export default function CodeMirrorEditor({ initial, onChange, onRun, label }: Pr
         ]),
         basicSetup,
         python(),
+        // Sin desplazamiento lateral: en columnas angostas y en el celular las líneas largas se ajustan.
+        EditorView.lineWrapping,
         indentUnit.of('    '),
         syntaxHighlighting(highlight),
         EditorView.contentAttributes.of({ 'aria-label': label }),

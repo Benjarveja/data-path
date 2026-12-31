@@ -22,10 +22,12 @@ export function App() {
     document.documentElement.dataset.theme = theme
   }, [theme])
 
-  // Al cambiar de pantalla se vuelve arriba; moverse entre ejercicios no salta.
+  // Al cambiar de pantalla o de parte de una lección se vuelve arriba;
+  // moverse entre ejercicios no salta.
+  const lessonPart = b === 'leccion' ? c : undefined
   useEffect(() => {
     scrollTo(0, 0)
-  }, [page, a, b])
+  }, [page, a, b, lessonPart])
 
   const links = [
     ['', 'Ruta'],
@@ -63,7 +65,7 @@ export function App() {
       </header>
       <main>
         {page === 'm' ? (
-          <ModulePage id={a} tab={b} exerciseId={c} />
+          <ModulePage id={a} tab={b} detail={c} />
         ) : page === 'repaso' ? (
           <ReviewPage />
         ) : page === 'laboratorio' ? (

@@ -43,6 +43,18 @@ Venta(1, "talca", 500) == Venta(1, "talca", 500)   # True
 
 Escribe por ti la inicialización, la comparación y la representación. `frozen=True` impide modificarla.
 
+## Sumar o buscar en una sola línea
+
+Cuando solo quieres un resultado (no una lista), puedes pasarle a la función una comprensión sin corchetes, llamada **expresión generadora**:
+
+```python
+ventas = [Venta(1, "talca", 500), Venta(2, "talca", 300)]
+total = sum(v.monto for v in ventas)         # 800
+hay_grandes = any(v.monto > 400 for v in ventas)   # True
+```
+
+Calcula los valores uno a uno, sin construir una lista intermedia en memoria.
+
 ## Herencia y composición
 
 **Herencia**: "es un". `class CuentaVista(Cuenta)`. Reutiliza y puede redefinir métodos.

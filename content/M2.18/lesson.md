@@ -22,6 +22,33 @@ conexion.close()
 
 Con PostgreSQL se usa **psycopg**, con una forma muy parecida. Un detalle: el marcador de parámetros es `?` en SQLite y `%s` en psycopg.
 
+## El SQL mínimo que usarás aquí
+
+| Sentencia | Qué hace |
+| --- | --- |
+| `SELECT nombre FROM clientes WHERE id = 1` | Lee columnas de las filas que cumplen la condición |
+| `SELECT SUM(monto) FROM ventas` | Suma una columna (`COUNT(*)` cuenta filas) |
+| `INSERT INTO ventas VALUES ('talca', 100)` | Agrega una fila |
+| `UPDATE cuentas SET saldo = saldo - 100 WHERE id = 1` | Cambia las filas que cumplen la condición |
+
+Desde Python:
+
+```python
+import sqlite3
+
+conexion = sqlite3.connect(":memory:")   # base temporal, en memoria
+conexion.execute("CREATE TABLE ventas (sucursal TEXT, monto INTEGER)")
+conexion.executemany("INSERT INTO ventas VALUES (?, ?)", [("talca", 100), ("rancagua", 500)])
+conexion.commit()                         # confirma los cambios
+
+fila = conexion.execute("SELECT SUM(monto) FROM ventas").fetchone()
+print(fila[0])                            # 600
+```
+
+- `executemany` ejecuta la misma sentencia una vez por cada elemento de la lista.
+- `fetchone` entrega **una** fila como tupla; por eso el valor se saca con `[0]`.
+- `commit` hace permanentes los cambios. Sin él se pierden al cerrar.
+
 ## Parámetros: la regla que no se rompe
 
 ```python

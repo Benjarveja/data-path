@@ -1,10 +1,16 @@
+# El orden es el de la lección: cada uno aparece justo después de lo que practica.
+# Los IDs no se renumeran, porque el progreso guardado depende de ellos.
+
+# ── 1. Listas ──
 - id: M2.3-01
   type: python
   prompt: |
     Con la lista `montos`, calcula `total`, `mayor` y `cantidad`.
   starter: |
     montos = [1500, 300, 4200, 900]
-    total = mayor = cantidad = 0
+    total = 0
+    mayor = 0
+    cantidad = 0
   solution: |
     montos = [1500, 300, 4200, 900]
     total = sum(montos)
@@ -14,23 +20,204 @@
     assert total == 6900, "total debe ser 6900"
     assert mayor == 4200, "mayor debe ser 4200"
     assert cantidad == 4, "cantidad debe ser 4"
-  explanation: '`sum`, `max` y `len` ya vienen con Python.'
+  hints: ['Hay una función para cada uno: suma, máximo y largo.']
+  explanation: '`sum`, `max` y `len` ya vienen con Python y sirven para una lista de cualquier tamaño.'
 
-- id: M2.3-02
+- id: M2.3-07
   type: python
   prompt: |
-    Crea `grandes` con los montos **mayores a 1000**, en el mismo orden.
+    Los montos están en orden de llegada. Guarda en `primero` y `ultimo` esas dos ventas, y en `primeros_tres` las tres primeras.
   starter: |
-    montos = [1500, 300, 4200, 900, 1001]
-    grandes = []
+    montos = [900, 150, 3000, 45, 780]
+    primero = 0
+    ultimo = 0
+    primeros_tres = []
   solution: |
-    montos = [1500, 300, 4200, 900, 1001]
-    grandes = [m for m in montos if m > 1000]
+    montos = [900, 150, 3000, 45, 780]
+    primero = montos[0]
+    ultimo = montos[-1]
+    primeros_tres = montos[:3]
   tests: |
-    assert grandes == [1500, 4200, 1001], f"Se obtuvo {grandes}"
-    assert montos == [1500, 300, 4200, 900, 1001], "No modifiques la lista original"
-  explanation: Filtrar creando una lista nueva es más seguro que borrar de la original.
+    assert primero == 900, f"primero: se obtuvo {primero}"
+    assert ultimo == 780, f"ultimo: se obtuvo {ultimo}"
+    assert primeros_tres == [900, 150, 3000], f"primeros_tres: se obtuvo {primeros_tres}"
+  hints: ['La primera posición es 0 y la última se puede pedir con -1.', 'En `lista[:n]` salen los n primeros.']
+  explanation: Las posiciones negativas cuentan desde el final, así que no necesitas saber cuántas ventas hay.
 
+- id: M2.3-08
+  type: python
+  prompt: |
+    Actualiza la lista `pendientes`, en este orden:
+
+    1. Llegó `TX-13`: va al final.
+    2. `TX-11` fue anulada: quítala.
+    3. `TX-09` venía atrasada: va al principio.
+  starter: |
+    pendientes = ["TX-10", "TX-11", "TX-12"]
+    # escribe aquí las tres operaciones
+  solution: |
+    pendientes = ["TX-10", "TX-11", "TX-12"]
+    pendientes.append("TX-13")
+    pendientes.remove("TX-11")
+    pendientes.insert(0, "TX-09")
+  tests: |
+    assert pendientes == ["TX-09", "TX-10", "TX-12", "TX-13"], f"Se obtuvo {pendientes}"
+  hints: ['Cada paso es un método distinto: append, remove e insert.', '`insert(0, valor)` agrega al principio.']
+  explanation: Estos tres métodos cambian la misma lista y no entregan una nueva.
+
+- id: M2.3-09
+  type: choice
+  prompt: |
+    ¿Qué muestra este código?
+
+    ```python
+    montos = [300, 100, 200]
+    a = sorted(montos)
+    print(a, montos)
+    b = montos.sort()
+    print(b, montos)
+    ```
+  options:
+    - '`[100, 200, 300] [100, 200, 300]` y luego `[100, 200, 300] [100, 200, 300]`'
+    - '`[100, 200, 300] [300, 100, 200]` y luego `[100, 200, 300] [100, 200, 300]`'
+    - '`[100, 200, 300] [300, 100, 200]` y luego `None [100, 200, 300]`'
+    - '`[100, 200, 300] [300, 100, 200]` y luego `None [300, 100, 200]`'
+  answer: 2
+  explanation: '`sorted` entrega una lista nueva y no toca `montos`. `sort` ordena `montos` y entrega `None`.'
+
+- id: M2.3-19
+  type: python
+  prompt: |
+    Hay que avisar en qué filas viene un monto inválido (cero o negativo). Las filas se cuentan desde 1. Guarda sus números en `filas_malas`.
+  starter: |
+    montos = [1500, -20, 300, 0, 800]
+    filas_malas = []
+  solution: |
+    montos = [1500, -20, 300, 0, 800]
+    filas_malas = []
+    for fila, monto in enumerate(montos, start=1):
+        if monto <= 0:
+            filas_malas.append(fila)
+  tests: |
+    assert filas_malas == [2, 4], f"Se obtuvo {filas_malas}"
+  hints: ['`enumerate` te da el número de fila y el monto a la vez.', 'Usa `start=1` para contar desde 1.']
+  explanation: Informar la fila exacta del problema ahorra buscarlo a mano en el archivo.
+
+- id: M2.3-06
+  type: choice
+  prompt: |
+    ¿Qué muestra?
+
+    ```python
+    a = [1, 2]
+    b = a
+    b.append(3)
+    print(a)
+    ```
+  options:
+    - '[1, 2, 3]'
+    - '[1, 2]'
+    - Un error
+  answer: 0
+  explanation: '`a` y `b` son dos nombres para la misma lista. Para copiar, `b = a.copy()`.'
+
+# ── 2. Tuplas ──
+- id: M2.3-10
+  type: python
+  prompt: |
+    Cada venta es una tupla `(id, sucursal, monto)`. Suma en `total_talca` solo los montos de la sucursal `talca`, desempaquetando cada tupla en el `for`.
+  starter: |
+    ventas = [("TX-01", "talca", 1500), ("TX-02", "rancagua", 4200), ("TX-03", "talca", 300)]
+    total_talca = 0
+  solution: |
+    ventas = [("TX-01", "talca", 1500), ("TX-02", "rancagua", 4200), ("TX-03", "talca", 300)]
+    total_talca = 0
+    for id_venta, sucursal, monto in ventas:
+        if sucursal == "talca":
+            total_talca = total_talca + monto
+  tests: |
+    assert total_talca == 1800, f"Se obtuvo {total_talca}"
+  hints: ['Tres datos por tupla, así que tres nombres: id_venta, sucursal, monto.']
+  explanation: Con nombres en vez de posiciones, el código dice qué es cada dato.
+
+# ── 3. Diccionarios ──
+- id: M2.3-11
+  type: python
+  prompt: |
+    Actualiza el diccionario `saldos`:
+
+    1. Agrega `C-004` con saldo 25000.
+    2. Cambia el saldo de `C-001` a 120000.
+    3. La cuenta `C-002` se cerró: bórrala.
+  starter: |
+    saldos = {"C-001": 150000, "C-002": 0, "C-003": 98000}
+    # escribe aquí los tres cambios
+  solution: |
+    saldos = {"C-001": 150000, "C-002": 0, "C-003": 98000}
+    saldos["C-004"] = 25000
+    saldos["C-001"] = 120000
+    del saldos["C-002"]
+  tests: |
+    assert saldos == {"C-001": 120000, "C-003": 98000, "C-004": 25000}, f"Se obtuvo {saldos}"
+  hints: ['Agregar y cambiar se escriben igual: `diccionario[clave] = valor`.', 'Para borrar se usa `del`.']
+  explanation: Como asignar a una clave existente la reemplaza, un diccionario nunca tiene claves repetidas.
+
+- id: M2.3-12
+  type: python
+  prompt: |
+    Llega una lista de `consultas`. Suma en `total` los saldos de los clientes que existen y anota en `no_existen` los que no. Un cliente desconocido **no** debe contarse como saldo cero sin avisar.
+  starter: |
+    saldos = {"C-001": 150000, "C-002": 0}
+    consultas = ["C-001", "C-999", "C-002", "C-500"]
+    total = 0
+    no_existen = []
+  solution: |
+    saldos = {"C-001": 150000, "C-002": 0}
+    consultas = ["C-001", "C-999", "C-002", "C-500"]
+    total = 0
+    no_existen = []
+    for cliente in consultas:
+        if cliente in saldos:
+            total = total + saldos[cliente]
+        else:
+            no_existen.append(cliente)
+  tests: |
+    assert total == 150000, f"total: se obtuvo {total}"
+    assert no_existen == ["C-999", "C-500"], f"no_existen: se obtuvo {no_existen}"
+  hints: ['Pregunta primero con `if cliente in saldos:`.']
+  explanation: '"Tiene saldo cero" y "no existe" son situaciones distintas. Separarlas evita esconder errores.'
+
+- id: M2.3-13
+  type: python
+  prompt: |
+    Recorre `transacciones` y guarda en `ids_talca` los identificadores de Talca y en `total` la suma de **todos** los montos.
+  starter: |
+    transacciones = [
+        {"id": "TX-01", "sucursal": "talca", "monto": 1500},
+        {"id": "TX-02", "sucursal": "rancagua", "monto": 4200},
+        {"id": "TX-03", "sucursal": "talca", "monto": 800},
+    ]
+    ids_talca = []
+    total = 0
+  solution: |
+    transacciones = [
+        {"id": "TX-01", "sucursal": "talca", "monto": 1500},
+        {"id": "TX-02", "sucursal": "rancagua", "monto": 4200},
+        {"id": "TX-03", "sucursal": "talca", "monto": 800},
+    ]
+    ids_talca = []
+    total = 0
+    for tx in transacciones:
+        total = total + tx["monto"]
+        if tx["sucursal"] == "talca":
+            ids_talca.append(tx["id"])
+  tests: |
+    assert ids_talca == ["TX-01", "TX-03"], f"ids_talca: se obtuvo {ids_talca}"
+    assert total == 6500, f"total: se obtuvo {total}"
+  hints: ['Cada `tx` es un diccionario: `tx["monto"]`, `tx["sucursal"]`.']
+  explanation: Una lista de diccionarios es la forma más común de representar las filas de una tabla.
+
+# ── 4. Acumular por clave ──
 - id: M2.3-03
   type: python
   prompt: |
@@ -48,6 +235,62 @@
   hints: ['Recorre con: for sucursal, monto in ventas', 'get(clave, 0) devuelve 0 la primera vez.']
   explanation: Este patrón de acumular por clave aparece en todas partes.
 
+- id: M2.3-14
+  type: python
+  prompt: |
+    Cada elemento de `operaciones` es el cliente que hizo una operación. Crea `cantidad`: cuántas hizo cada uno.
+  starter: |
+    operaciones = ["C-01", "C-02", "C-01", "C-03", "C-01", "C-02"]
+    cantidad = {}
+  solution: |
+    operaciones = ["C-01", "C-02", "C-01", "C-03", "C-01", "C-02"]
+    cantidad = {}
+    for cliente in operaciones:
+        cantidad[cliente] = cantidad.get(cliente, 0) + 1
+  tests: |
+    assert cantidad == {"C-01": 3, "C-02": 2, "C-03": 1}, f"Se obtuvo {cantidad}"
+  hints: ['Es el mismo patrón, pero en vez del monto sumas 1.']
+  explanation: Contar es acumular unos.
+
+- id: M2.3-16
+  type: python
+  prompt: |
+    Ahora al revés que en el ejemplo: crea `menor` con el monto **más bajo** de cada cliente.
+  starter: |
+    compras = [("ana", 900), ("luis", 300), ("ana", 150), ("luis", 800), ("ana", 500)]
+    menor = {}
+  solution: |
+    compras = [("ana", 900), ("luis", 300), ("ana", 150), ("luis", 800), ("ana", 500)]
+    menor = {}
+    for cliente, monto in compras:
+        if cliente not in menor or monto < menor[cliente]:
+            menor[cliente] = monto
+  tests: |
+    assert menor == {"ana": 150, "luis": 300}, f"Se obtuvo {menor}"
+  hints: ['No sirve partir en 0: ningún monto sería menor.', 'Guarda el monto si el cliente no está, o si es menor que el guardado.']
+  explanation: La primera parte de la condición protege a la segunda. Si el cliente no está, `menor[cliente]` no se llega a leer.
+
+- id: M2.3-15
+  type: python
+  prompt: |
+    Los nombres de sucursal vienen mal escritos. Crea `totales` con una sola clave por sucursal, en minúsculas y sin espacios sobrantes.
+  starter: |
+    ventas = [("Talca ", 100), ("talca", 200), (" RANCAGUA", 50), ("Rancagua", 70)]
+    totales = {}
+    for sucursal, monto in ventas:
+        totales[sucursal] = totales.get(sucursal, 0) + monto
+  solution: |
+    ventas = [("Talca ", 100), ("talca", 200), (" RANCAGUA", 50), ("Rancagua", 70)]
+    totales = {}
+    for sucursal, monto in ventas:
+        clave = sucursal.strip().lower()
+        totales[clave] = totales.get(clave, 0) + monto
+  tests: |
+    assert totales == {"talca": 300, "rancagua": 120}, f"Se obtuvo {totales}"
+  hints: ['Arregla el nombre antes de usarlo como clave.']
+  explanation: El programa original no fallaba; entregaba cuatro sucursales donde hay dos. Esos errores son los más caros.
+
+# ── 5. Conjuntos ──
 - id: M2.3-04
   type: python
   prompt: |
@@ -88,22 +331,101 @@
   tests: |
     assert ambos == {"marta"}
     assert solo_cuenta == {"ana", "luis"}
-  explanation: Intersección y diferencia, las mismas operaciones que verás como JOIN en SQL.
+  explanation: Intersección y diferencia. En SQL las mismas ideas se llaman `INTERSECT` y `EXCEPT`.
 
-- id: M2.3-06
-  type: choice
+# ── 6. Comprensiones ──
+- id: M2.3-02
+  type: python
   prompt: |
-    ¿Qué muestra?
+    Crea `grandes` con los montos **mayores a 1000**, en el mismo orden.
+  starter: |
+    montos = [1500, 300, 4200, 900, 1001]
+    grandes = []
+  solution: |
+    montos = [1500, 300, 4200, 900, 1001]
+    grandes = [m for m in montos if m > 1000]
+  tests: |
+    assert grandes == [1500, 4200, 1001], f"Se obtuvo {grandes}"
+    assert montos == [1500, 300, 4200, 900, 1001], "No modifiques la lista original"
+  explanation: Filtrar creando una lista nueva es más seguro que borrar de la original.
 
-    ```python
-    a = [1, 2]
-    b = a
-    b.append(3)
-    print(a)
-    ```
-  options:
-    - '[1, 2, 3]'
-    - '[1, 2]'
-    - Un error
-  answer: 0
-  explanation: '`a` y `b` son dos nombres para la misma lista. Para copiar, `b = a.copy()`.'
+- id: M2.3-17
+  type: python
+  prompt: |
+    Con comprensiones, crea:
+
+    - `en_rojo`: un diccionario con solo los clientes de saldo negativo y su saldo.
+    - `estados`: una lista con `"ok"` o `"revisar"` por cada saldo (revisar si es negativo).
+  starter: |
+    saldos = {"C-001": 150000, "C-002": -300, "C-003": 0, "C-004": -500}
+    en_rojo = {}
+    estados = []
+  solution: |
+    saldos = {"C-001": 150000, "C-002": -300, "C-003": 0, "C-004": -500}
+    en_rojo = {cliente: saldo for cliente, saldo in saldos.items() if saldo < 0}
+    estados = ["revisar" if saldo < 0 else "ok" for saldo in saldos.values()]
+  tests: |
+    assert en_rojo == {"C-002": -300, "C-004": -500}, f"en_rojo: se obtuvo {en_rojo}"
+    assert estados == ["ok", "revisar", "ok", "revisar"], f"estados: se obtuvo {estados}"
+  hints: ['Para filtrar, el `if` va al final.', 'Para elegir entre dos valores, `a if condición else b` va al principio.']
+  explanation: El `if` del final decide quién entra; el `if ... else` del principio decide qué se guarda.
+
+# ── 7. Caso guiado: mini proyecto ──
+- id: M2.3-18
+  type: python
+  prompt: |
+    **Mini proyecto: cierre del día.** Con las mismas reglas del caso guiado:
+
+    1. Un `id` repetido se cuenta una sola vez y se anota en `duplicadas`.
+    2. Un monto menor o igual a cero no se suma y su `id` se anota en `rechazadas`.
+    3. Las sucursales se agrupan sin importar mayúsculas ni espacios.
+
+    Entrega `totales`, `duplicadas`, `rechazadas` y `aceptadas` (cuántas se sumaron).
+  starter: |
+    transacciones = [
+        {"id": "A-1", "sucursal": "Curico", "monto": 2000},
+        {"id": "A-2", "sucursal": "linares", "monto": 0},
+        {"id": "A-3", "sucursal": " CURICO", "monto": 700},
+        {"id": "A-1", "sucursal": "Curico", "monto": 2000},
+        {"id": "A-4", "sucursal": "Linares ", "monto": 3100},
+        {"id": "A-5", "sucursal": "curico", "monto": -10},
+        {"id": "A-4", "sucursal": "Linares ", "monto": 3100},
+    ]
+    totales = {}
+    duplicadas = []
+    rechazadas = []
+    aceptadas = 0
+  solution: |
+    transacciones = [
+        {"id": "A-1", "sucursal": "Curico", "monto": 2000},
+        {"id": "A-2", "sucursal": "linares", "monto": 0},
+        {"id": "A-3", "sucursal": " CURICO", "monto": 700},
+        {"id": "A-1", "sucursal": "Curico", "monto": 2000},
+        {"id": "A-4", "sucursal": "Linares ", "monto": 3100},
+        {"id": "A-5", "sucursal": "curico", "monto": -10},
+        {"id": "A-4", "sucursal": "Linares ", "monto": 3100},
+    ]
+    totales = {}
+    duplicadas = []
+    rechazadas = []
+    aceptadas = 0
+    vistos = set()
+    for tx in transacciones:
+        if tx["id"] in vistos:
+            duplicadas.append(tx["id"])
+            continue
+        vistos.add(tx["id"])
+        if tx["monto"] <= 0:
+            rechazadas.append(tx["id"])
+            continue
+        sucursal = tx["sucursal"].strip().lower()
+        totales[sucursal] = totales.get(sucursal, 0) + tx["monto"]
+        aceptadas = aceptadas + 1
+  tests: |
+    assert totales == {"curico": 2700, "linares": 3100}, f"totales: se obtuvo {totales}"
+    assert duplicadas == ["A-1", "A-4"], f"duplicadas: se obtuvo {duplicadas}"
+    assert rechazadas == ["A-2", "A-5"], f"rechazadas: se obtuvo {rechazadas}"
+    assert aceptadas == 3, f"aceptadas: se obtuvo {aceptadas}"
+    assert aceptadas + len(duplicadas) + len(rechazadas) == len(transacciones), "No cuadra"
+  hints: ['Primero revisa si el id ya pasó; después, el monto; recién entonces acumula.', '`continue` salta a la siguiente transacción.']
+  explanation: La cuadratura final demuestra que cada transacción terminó en algún lado.

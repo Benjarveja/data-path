@@ -1,11 +1,11 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { loadPyodide, type PyodideInterface } from 'pyodide'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { parse } from 'yaml'
-import type { PyResult } from '../src/engines/python/types'
 import { parseCurriculum, parseProjects } from '../src/lib/curriculum'
+import { exercisesIn, segmentPart, splitLesson } from '../src/lib/lesson'
 import type { Exercise } from '../src/lib/types'
 import { validateExercise } from '../src/lib/validate'
+import { startPython } from './util/python'
 
 const curriculum = readFileSync('docs/03_CURRICULO.md', 'utf8')
 const known = new Set(
@@ -35,20 +35,29 @@ describe.each(modules)('contenido %s', (id) => {
   })
 })
 
+const lessonOf = (id: string) => readFileSync(`content/${id}/lesson.md`, 'utf8')
+/** Lecciones con el formato por partes (ver src/lib/lesson.ts). */
+const inParts = modules.filter((id) => splitLesson(lessonOf(id)).length > 1)
+
+describe.each(inParts)('lección por partes %s', (id) => {
+  const parts = splitLesson(lessonOf(id))
+  const numbered = parts.filter((p) => /^\d+\. /.test(p.title))
+
+  it('cada parte numerada tiene al menos un ejercicio para practicar de inmediato', () => {
+    expect(numbered.filter((p) => !exercisesIn(p.body).length).map((p) => p.title)).toEqual([])
+  })
+  it('todos los ejercicios aparecen una vez, en el mismo orden que en Práctica', () => {
+    const marked = parts.flatMap((p) => exercisesIn(p.body))
+    expect(marked).toEqual(exercisesOf(id).map((e) => e.id))
+  })
+})
+
 const python = modules.flatMap((id) => exercisesOf(id).filter((e) => e.type === 'python'))
 
-/** El mismo harness.py y el mismo Pyodide que usa el navegador. */
-describe.skipIf(!python.length)('ejercicios de Python', () => {
-  let py: PyodideInterface
-  const run = (code: string, tests: string, files: Record<string, string> = {}): PyResult => {
-    const fn = py.globals.get('dp_run')
-    const result = JSON.parse(fn(code, tests, '', JSON.stringify(files))) as PyResult
-    fn.destroy()
-    return result
-  }
+describe('código de Python', () => {
+  let run: Awaited<ReturnType<typeof startPython>>['run']
   beforeAll(async () => {
-    py = await loadPyodide()
-    py.runPython(readFileSync('src/engines/python/harness.py', 'utf8'))
+    run = (await startPython()).run
   }, 120_000)
 
   it.each(python.map((e) => [e.id, e] as const))('%s: la solución pasa y el inicio no', (_, e) => {
@@ -58,5 +67,24 @@ describe.skipIf(!python.length)('ejercicios de Python', () => {
     expect(solved.tests.filter((t) => !t.passed)).toEqual([])
     expect(solved.tests.length).toBeGreaterThan(0)
     expect(run(e.starter, e.tests, e.files).ok).toBe(false)
+  })
+
+  // En las lecciones por partes cada ejemplo tiene botón "Ejecutar": lo que
+  // promete el texto debe ser exactamente lo que el alumno verá.
+  it.each(inParts)('%s: cada ejemplo muestra la salida que dice la lección', (id) => {
+    const segments = segmentPart(lessonOf(id))
+    let examples = 0
+    segments.forEach((segment, i) => {
+      if (segment.kind !== 'python') return
+      examples++
+      const next = segments[i + 1]
+      const expected =
+        next?.kind === 'text' && /^Salida:\n\n```text\n([\s\S]*?)\n```/.exec(next.text)?.[1]
+      expect(expected, `falta "Salida:" tras:\n${segment.code}`).toBeTruthy()
+      const { stdout, error } = run(segment.code)
+      const shown = stdout + (error ? `${error.type}: ${error.message}` : '')
+      expect(shown.trimEnd(), segment.code).toBe((expected as string).trimEnd())
+    })
+    expect(examples).toBeGreaterThan(0)
   })
 })
