@@ -1025,4 +1025,4 @@ Patrón para recordar: `totales[clave] = totales.get(clave, 0) + valor`
 ## Para profundizar
 
 - Tutorial oficial en español: https://docs.python.org/es/3/tutorial/datastructures.html
-- Cuando sepas importar módulos (M2.4), conoce `collections.Counter` y `defaultdict`: hacen el acumulado por ti.
+- En M2.24 conocerás `collections.Counter` y `defaultdict`: hacen el acumulado por ti.

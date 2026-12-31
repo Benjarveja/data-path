@@ -112,7 +112,7 @@ Al terminar: escribes programas ordenados, probados y sin copiar a ciegas.
 - Práctica: App, puzles de ordenar bloques.
 
 ### M2.2 Primeros pasos en Python `[T]`
-- Temas: tipos; operadores; texto; entrada y salida; `if`, `for`, `while`.
+- Temas: tipos y conversiones; operadores y asignación aumentada (`+=`); texto (índices, porciones, `join`, `replace`, `find`, `startswith`); formato en f-strings; entrada y salida; `if`, `for`, `while`; `range` con paso; ciclos anidados; `break`, `continue`, `pass`; comentarios y estilo (PEP 8); errores de sintaxis, de ejecución y de lógica.
 - Práctica: App.
 
 ### M2.3 Estructuras de datos `[T]`
@@ -120,11 +120,11 @@ Al terminar: escribes programas ordenados, probados y sin copiar a ciegas.
 - Práctica: App, resumir ventas sin librerías.
 
 ### M2.4 Funciones y módulos `[T]`
-- Temas: parámetros y retorno; alcance; `import`; biblioteca estándar.
+- Temas: parámetros y retorno; argumentos por nombre y valores por defecto; alcance; `import`; crear módulos y paquetes propios; `__name__ == "__main__"`; biblioteca estándar; `copy.deepcopy`.
 - Práctica: App.
 
 ### M2.24 Herramientas de Python del día a día `[J]`
-- Temas: `lambda`; `sorted`, `min` y `max` con `key`; `enumerate` y `zip`; `*args` y `**kwargs`; expresiones generadoras; `collections` (`Counter`, `defaultdict`, `deque`); `random`.
+- Temas: `lambda`; `sorted`, `min` y `max` con `key`; `enumerate` y `zip`; `map` y `filter`; `*args` y `**kwargs`; expresiones generadoras; closures y decoradores; `match`; listas de listas; `collections` (`Counter`, `defaultdict`, `deque`); `random`.
 - Práctica: App.
 
 ### M2.5 Errores y depuración `[J]`
@@ -132,7 +132,7 @@ Al terminar: escribes programas ordenados, probados y sin copiar a ciegas.
 - Práctica: App, arreglar programas rotos.
 
 ### M2.6 Archivos y formatos desde Python `[J]`
-- Temas: `pathlib`; `with`; `csv`; `json`; codificaciones; archivos grandes por partes.
+- Temas: `pathlib`; `with`; `csv`; `json`; codificaciones; `str` frente a `bytes`; archivos grandes por partes.
 - Práctica: App, limpiar y combinar archivos.
 
 ### M2.7 Logging y configuración `[J]`
@@ -140,15 +140,15 @@ Al terminar: escribes programas ordenados, probados y sin copiar a ciegas.
 - Práctica: App.
 
 ### M2.8 Programación orientada a objetos `[J]`
-- Temas: clases y objetos; métodos; composición y herencia; `dataclass`.
+- Temas: clases y objetos; métodos; atributos de clase; `__str__`; encapsulamiento y polimorfismo; composición y herencia; `super()`; `dataclass`.
 - Práctica: App.
 
 ### M2.9 Entornos y dependencias `[J]`
-- Temas: entornos virtuales; `pip` y `uv`; `pyproject.toml`; versiones fijadas; conda.
+- Temas: entornos virtuales; `pip` y `uv`; `pyproject.toml`; versiones fijadas; conda; reconocer Poetry y pyenv.
 - Práctica: Simulador y Misión en Codespaces.
 
 ### M2.10 Pruebas `[J]`
-- Temas: `pytest`; casos límite; fixtures; mocks; pruebas unitarias y de integración.
+- Temas: `pytest`; casos límite; fixtures; mocks; pruebas unitarias y de integración; reconocer `unittest`.
 - Práctica: App, escribir pruebas que detecten errores sembrados.
 
 ### M2.18 Python y bases de datos `[J]`
@@ -168,11 +168,11 @@ Al terminar: escribes programas ordenados, probados y sin copiar a ciegas.
 - Práctica: App.
 
 ### M2.11 Calidad de código `[SSR]`
-- Temas: tipado; `ruff`; formato; nombres; funciones pequeñas; principios de diseño; refactorizar.
+- Temas: tipado y `mypy`; `ruff`; formato; nombres; funciones pequeñas; principios de diseño; refactorizar.
 - Práctica: App y Diseño.
 
 ### M2.12 Algoritmos y complejidad `[SSR]`
-- Temas: notación Big O; búsqueda y ordenamiento; tablas hash; colas, pilas, árboles y grafos.
+- Temas: notación Big O; búsqueda y ordenamiento; recursión; tablas hash; colas, pilas, árboles y grafos.
 - Práctica: App, problemas de entrevista.
 
 ### M2.13 Generadores y memoria `[SSR]`
