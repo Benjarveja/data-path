@@ -1,13 +1,95 @@
-- id: M2.1-01
-  type: order
-  prompt: Arma el algoritmo que **suma todas las ventas** de la lista.
-  items:
-    - total = 0
-    - PARA CADA venta EN ventas
-    - '    total = total + venta'
-    - MOSTRAR total
-  explanation: Se inicializa antes del ciclo, se acumula dentro y se muestra al salir.
+# El orden es el de la lección: cada uno aparece justo después de lo que practica.
+# Los IDs no se renumeran, porque el progreso guardado depende de ellos.
 
+# ── 1. Qué es un algoritmo ──
+- id: M2.1-07
+  type: choice
+  prompt: El banco quiere separar las operaciones que hay que revisar. ¿Cuál instrucción se puede seguir sin preguntar nada más?
+  options:
+    - text: Marcar cada operación cuyo monto sea mayor que 1.000.000
+      feedback: Dice qué hacer, a cuáles y con qué límite.
+    - text: Marcar todas las operaciones que tengan un monto grande
+      feedback: '¿Grande desde cuánto? Cada persona pondría un límite distinto.'
+    - text: Revisar con cuidado las operaciones que se vean sospechosas
+      feedback: '"Verse sospechosa" no es una regla que se pueda comprobar.'
+    - text: Marcar las operaciones de monto alto cuando corresponda hacerlo
+      feedback: No dice qué es alto ni cuándo corresponde.
+  answer: 0
+  explanation: Una instrucción precisa se entiende de una sola forma.
+
+# ── 2. Pseudocódigo ──
+- id: M2.1-08
+  type: order
+  prompt: Arma el algoritmo que lee el monto neto de una compra y muestra el total con IVA.
+  items:
+    - LEER neto
+    - iva = neto * 19 / 100
+    - total = neto + iva
+    - MOSTRAR total
+  explanation: Cada paso necesita lo que dejó el anterior.
+
+# ── 3. Variables ──
+- id: M2.1-09
+  type: numeric
+  prompt: |
+    ¿Cuánto vale `saldo` al final?
+
+    ```
+    saldo = 100000
+    giro = 30000
+    saldo = saldo - giro
+    giro = 50000
+    deposito = 10000
+    saldo = saldo + deposito
+    ```
+  answer: 80000
+  hints: ['Anota el valor de saldo después de cada línea.', 'Cambiar giro no vuelve a ejecutar la resta.']
+  explanation: La resta usó el giro de 30000. Cambiar `giro` después no recalcula `saldo`, porque se guardan resultados y no fórmulas.
+
+- id: M2.1-10
+  type: choice
+  prompt: 'Dos montos quedaron cruzados: `a = 500` y `b = 800`. ¿Qué pasos dejan `a` en 800 y `b` en 500?'
+  options:
+    - text: '`temporal = a`, después `a = b`, después `b = temporal`'
+      feedback: El 500 queda a salvo en `temporal` antes de sobrescribir `a`.
+    - text: '`a = b`, después `temporal = a`, después `b = temporal`'
+      feedback: Con `a = b` el 500 se pierde antes de haberlo guardado.
+    - text: '`temporal = a`, después `b = temporal`, después `a = b`'
+      feedback: '`b = temporal` borra el 800 antes de copiarlo, y ambas quedan en 500.'
+    - text: '`b = a`, después `temporal = b`, después `a = temporal`'
+      feedback: Con `b = a` el 800 se pierde en el primer paso.
+  answer: 0
+  explanation: Antes de sobrescribir una variable hay que guardar su valor si todavía lo necesitas.
+
+# ── 4. Decisiones ──
+- id: M2.1-11
+  type: order
+  prompt: Arma la decisión que clasifica un monto en nivel alto (desde 1.000.000), medio (desde 500.000) o bajo.
+  items:
+    - SI monto >= 1000000 ENTONCES
+    - '    nivel = "alto"'
+    - SI NO SI monto >= 500000 ENTONCES
+    - '    nivel = "medio"'
+    - SI NO
+    - '    nivel = "bajo"'
+  explanation: Se pregunta primero por el límite más alto. Al revés, la rama "alto" no se ejecutaría nunca.
+
+- id: M2.1-12
+  type: choice
+  prompt: 'La regla dice: se revisan las operaciones **de 1.000.000 o más**. El algoritmo pregunta `SI monto > 1000000`. ¿Qué operación queda mal tratada?'
+  options:
+    - text: La de exactamente 1.000.000, que no se revisa
+      feedback: Es el caso de borde. Con `>=` quedaría incluida.
+    - text: La de 999.999, que se revisa sin que corresponda
+      feedback: 999.999 no es mayor que 1.000.000, así que no se revisa.
+    - text: La de 1.000.001, que se queda sin revisar
+      feedback: 1.000.001 sí es mayor que 1.000.000.
+    - text: Ninguna, porque las dos formas dicen lo mismo
+      feedback: Se diferencian justamente en el número exacto.
+  answer: 0
+  explanation: Los errores de límite solo aparecen si pruebas el valor exacto.
+
+# ── 5. Repetir ──
 - id: M2.1-02
   type: numeric
   prompt: |
@@ -22,31 +104,15 @@
   hints: ['Haz la traza: anota x después de cada vuelta.']
   explanation: 'x pasa por 4, 8 y 16.'
 
-- id: M2.1-03
+- id: M2.1-01
   type: order
-  prompt: Arma el algoritmo que encuentra **la venta más grande** (la lista tiene al menos un elemento).
+  prompt: Arma el algoritmo que **suma todas las ventas** de la lista.
   items:
-    - mayor = la primera venta
+    - total = 0
     - PARA CADA venta EN ventas
-    - '    SI venta > mayor ENTONCES'
-    - '        mayor = venta'
-    - MOSTRAR mayor
-  explanation: Se guarda el mejor candidato y se reemplaza cuando aparece uno mayor.
-
-- id: M2.1-04
-  type: numeric
-  prompt: |
-    ¿Cuántos montos quedan marcados?
-
-    ```
-    montos = [50, 1200, 900, 3000]
-    marcados = 0
-    PARA CADA m EN montos
-        SI m > 1000 ENTONCES
-            marcados = marcados + 1
-    ```
-  answer: 2
-  explanation: 1200 y 3000 superan 1000.
+    - '    total = total + venta'
+    - MOSTRAR total
+  explanation: Se inicializa antes del ciclo, se acumula dentro y se muestra al salir.
 
 - id: M2.1-05
   type: choice
@@ -60,15 +126,59 @@
     MOSTRAR total
     ```
   options:
-    - total se reinicia en cada vuelta, así que solo queda la última venta
-    - El ciclo no termina nunca
-    - No se puede sumar dentro de un ciclo
+    - '`total` se reinicia en cada vuelta, así que solo queda la última venta'
+    - El ciclo no termina nunca, porque `total` siempre vuelve a partir en cero
+    - No se puede sumar dentro de un ciclo, hay que hacerlo cuando este termina
   answer: 0
   explanation: La inicialización va antes del ciclo.
 
+- id: M2.1-04
+  type: numeric
+  prompt: |
+    ¿Cuánto vale `marcados` al final?
+
+    ```
+    montos = [50, 1200, 900, 3000]
+    marcados = 0
+    PARA CADA m EN montos
+        SI m > 1000 ENTONCES
+            marcados = marcados + 1
+    ```
+  answer: 2
+  explanation: 1200 y 3000 superan 1000.
+
+- id: M2.1-03
+  type: order
+  prompt: Arma el algoritmo que encuentra **la venta más grande** (la lista tiene al menos un elemento).
+  items:
+    - mayor = la primera venta
+    - PARA CADA venta EN ventas
+    - '    SI venta > mayor ENTONCES'
+    - '        mayor = venta'
+    - MOSTRAR mayor
+  explanation: Se guarda el mejor candidato y se reemplaza cuando aparece uno mayor.
+
+# ── 6. Repetir mientras ──
+- id: M2.1-13
+  type: numeric
+  prompt: |
+    ¿Qué muestra este algoritmo?
+
+    ```
+    saldo = 250000
+    giros = 0
+    MIENTRAS saldo >= 80000
+        saldo = saldo - 80000
+        giros = giros + 1
+    MOSTRAR giros
+    ```
+  answer: 3
+  hints: ['Antes de cada vuelta, pregunta si el saldo todavía alcanza.']
+  explanation: El saldo pasa por 170000, 90000 y 10000. Con 10000 la condición es falsa y el ciclo termina.
+
 - id: M2.1-06
   type: match
-  prompt: ¿Qué estructura se necesita?
+  prompt: ¿Qué estructura es la principal en cada tarea?
   categories: [Secuencia, Decisión, Repetición]
   items:
     - { text: 'Cobrar comisión solo si el saldo es menor al mínimo', category: Decisión }
@@ -77,3 +187,111 @@
     - { text: 'Aprobar o rechazar según el puntaje', category: Decisión }
     - { text: 'Reintentar hasta que la conexión responda', category: Repetición }
   explanation: 'Las palabras delatan: "si" indica decisión; "cada" o "hasta que", repetición.'
+
+# ── 7. Diagramas de flujo ──
+- id: M2.1-14
+  type: match
+  prompt: ¿Con qué figura se dibuja cada paso en un diagrama de flujo?
+  categories: [Óvalo, Paralelogramo, Rectángulo, Rombo]
+  items:
+    - { text: 'Pedir el monto del giro', category: Paralelogramo }
+    - { text: '¿Alcanza el saldo?', category: Rombo }
+    - { text: 'Restar el giro al saldo', category: Rectángulo }
+    - { text: 'Fin del proceso', category: Óvalo }
+    - { text: 'Mostrar el comprobante', category: Paralelogramo }
+  explanation: El paralelogramo es para lo que entra o sale, el rectángulo para calcular, el rombo para preguntar y el óvalo para empezar o terminar.
+
+- id: M2.1-15
+  type: numeric
+  prompt: |
+    ¿Qué número muestra este diagrama?
+
+    ```
+          ( Inicio )
+              │
+              ▼
+      [ n = 1, total = 0 ]
+              │
+              ▼
+    ┌──► < ¿n <= 4? > ─ no ─┐
+    │         │ sí          │
+    │         ▼             │
+    │ [ total = total + n ] │
+    │         │             │
+    │         ▼             │
+    └──── [ n = n + 1 ]     │
+                            ▼
+             / MOSTRAR total /
+    ```
+  answer: 10
+  hints: ['Haz una tabla con n y total.', 'El ciclo se repite mientras n sea 4 o menos.']
+  explanation: Suma 1 + 2 + 3 + 4. Cuando `n` llega a 5 la respuesta es no.
+
+# ── 8. Traza y pruebas ──
+- id: M2.1-16
+  type: multi
+  prompt: |
+    Este algoritmo debe mostrar el saldo más alto de la lista.
+
+    ```
+    mayor = 0
+    PARA CADA saldo EN saldos
+        SI saldo > mayor ENTONCES
+            mayor = saldo
+    MOSTRAR mayor
+    ```
+
+    ¿Con cuáles listas muestra un saldo **que no está en la lista**?
+  options:
+    - '`[-500, -200]`, con todas las cuentas sobregiradas'
+    - '`[]`, una sucursal que todavía no tiene cuentas'
+    - '`[0, 900]`, con una cuenta nueva y otra activa'
+    - '`[-100, 50]`, con una cuenta en rojo y otra con saldo'
+  answers: [0, 1]
+  explanation: Partir en 0 inventa un saldo cuando ninguno lo supera. Las pruebas con negativos y con la lista vacía lo descubren; los casos normales, no.
+
+# ── 9. De un problema a un algoritmo ──
+- id: M2.1-17
+  type: order
+  prompt: Ordena los pasos para enfrentar un problema nuevo.
+  items:
+    - Aclarar qué entra, qué debe salir y qué reglas hay
+    - Resolver a mano un ejemplo pequeño
+    - Escribir esos pasos en pseudocódigo
+    - Hacer la traza y comparar con el resultado obtenido a mano
+  explanation: Sin las reglas no se puede resolver el ejemplo, y sin el ejemplo no hay con qué comparar.
+
+# ── 10. Caso guiado: mini proyecto ──
+- id: M2.1-18
+  type: order
+  prompt: '**Mini proyecto, parte 1.** Arma el algoritmo que suma los montos válidos y muestra un aviso por cada monto rechazado (los de 0 o menos).'
+  items:
+    - total = 0
+    - PARA CADA monto EN montos
+    - '    SI monto <= 0 ENTONCES'
+    - '        MOSTRAR "Rechazado: ", monto'
+    - '    SI NO'
+    - '        total = total + monto'
+    - 'MOSTRAR "Total: ", total'
+  explanation: La validación va antes de sumar, y el total se muestra una sola vez, al salir del ciclo.
+
+- id: M2.1-19
+  type: numeric
+  prompt: |
+    **Mini proyecto, parte 2.** Haz la traza y entrega el valor final de `total`.
+
+    ```
+    montos = [15000, -2000, 2500000, 0, 45000, 1200000, 8000]
+    total = 0
+    revisar = 0
+    PARA CADA monto EN montos
+        SI monto > 0 ENTONCES
+            total = total + monto
+            SI monto > 1000000 ENTONCES
+                revisar = revisar + 1
+        SI revisar == 2 ENTONCES
+            DETENER
+    ```
+  answer: 3760000
+  hints: ['Anota total y revisar en cada vuelta.', 'Fíjate en qué pasa cuando revisar llega a 2.']
+  explanation: Al sumar 1200000, `revisar` llega a 2 y el ciclo se detiene, así que los 8000 finales no se suman.

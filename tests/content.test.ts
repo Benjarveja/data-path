@@ -54,6 +54,13 @@ describe.each(inParts)('lección por partes %s', (id) => {
 
 const python = modules.flatMap((id) => exercisesOf(id).filter((e) => e.type === 'python'))
 
+/** Lecciones sin ejemplos ejecutables: M2.1 usa solo pseudocódigo, antes de ver un lenguaje. */
+const onlyPseudocode = new Set(['M2.1'])
+
+it.each([...onlyPseudocode])('%s: no tiene código Python', (id) => {
+  expect(lessonOf(id)).not.toContain('```python')
+})
+
 describe('código de Python', () => {
   let run: Awaited<ReturnType<typeof startPython>>['run']
   beforeAll(async () => {
@@ -71,7 +78,8 @@ describe('código de Python', () => {
 
   // En las lecciones por partes cada ejemplo tiene botón "Ejecutar": lo que
   // promete el texto debe ser exactamente lo que el alumno verá.
-  it.each(inParts)('%s: cada ejemplo muestra la salida que dice la lección', (id) => {
+  const withExamples = inParts.filter((id) => !onlyPseudocode.has(id))
+  it.each(withExamples)('%s: cada ejemplo muestra la salida que dice la lección', (id) => {
     const segments = segmentPart(lessonOf(id))
     let examples = 0
     segments.forEach((segment, i) => {
