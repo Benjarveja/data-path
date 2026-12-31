@@ -48,7 +48,19 @@ export function LessonView({
       <div key={`part-${at}`}>
         {segmentPart(parts[at].body).map((segment, i) => {
           if (segment.kind === 'text') return <Markdown key={i} text={segment.text} />
-          if (segment.kind === 'python') return <RunnableCode key={i} code={segment.code} />
+          if (segment.kind === 'python')
+            return <RunnableCode key={i} code={segment.code} files={segment.files} />
+          if (segment.kind === 'file')
+            return (
+              <figure key={i}>
+                <figcaption>
+                  Archivo <code>{segment.name}</code>
+                </figcaption>
+                <pre>
+                  <code>{segment.content}</code>
+                </pre>
+              </figure>
+            )
           const n = lesson.exercises.findIndex((e) => e.id === segment.id)
           if (n < 0) return null
           const label = `Ejercicio ${n + 1} de ${lesson.exercises.length}`

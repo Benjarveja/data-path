@@ -13,12 +13,15 @@ export interface LessonPart {
 
 export type Segment =
   | { kind: 'text'; text: string }
-  | { kind: 'python'; code: string }
+  | { kind: 'python'; code: string; files?: Record<string, string> }
+  | { kind: 'file'; name: string; content: string }
   | { kind: 'exercise'; id: string }
 
 const NUMBERED = /^## (\d+\. .+)$/
 const MARKER = /^<!-- ejercicio (\S+) -->$/
 const FENCE = /^\s*(`{3,}|~{3,})/
+/** "```python archivo=banco/rut.py": un archivo que los ejemplos siguientes pueden usar. */
+const FILE = /^```\w+ archivo=(\S+)$/
 
 export const CLOSING_TITLE = 'Cierre y repaso'
 
@@ -57,14 +60,17 @@ export function splitLesson(markdown: string): LessonPart[] {
 }
 
 /**
- * Separa lo que la app dibuja distinto: texto, ejemplos de Python (ejecutables)
- * y ejercicios. Lo que está dentro de <details> se deja como texto, porque
- * cortarlo rompería el desplegable.
+ * Separa lo que la app dibuja distinto: texto, ejemplos de Python (ejecutables),
+ * archivos de ejemplo y ejercicios. Un archivo queda disponible para los ejemplos
+ * que vienen después en la misma parte. Lo que está dentro de <details> se deja
+ * como texto, porque cortarlo rompería el desplegable.
  */
 export function segmentPart(body: string): Segment[] {
   const segments: Segment[] = []
   let text: string[] = []
-  let python: string[] | undefined
+  // Bloque que se está leyendo: un ejemplo o, si tiene nombre, un archivo.
+  let block: { name?: string; open: string; lines: string[] } | undefined
+  const files: Record<string, string> = {}
   let fence = ''
   let details = 0
   const flush = () => {
@@ -73,11 +79,19 @@ export function segmentPart(body: string): Segment[] {
     text = []
   }
   for (const line of body.split(/\r?\n/)) {
-    if (python) {
-      if (line.trimEnd() === '```') {
-        segments.push({ kind: 'python', code: python.join('\n') })
-        python = undefined
-      } else python.push(line)
+    if (block) {
+      if (line.trimEnd() !== '```') block.lines.push(line)
+      else {
+        const content = block.lines.join('\n')
+        if (block.name) {
+          files[block.name] = content
+          segments.push({ kind: 'file', name: block.name, content })
+        } else {
+          const own = Object.keys(files).length ? { files: { ...files } } : {}
+          segments.push({ kind: 'python', code: content, ...own })
+        }
+        block = undefined
+      }
       continue
     }
     if (fence) {
@@ -87,9 +101,10 @@ export function segmentPart(body: string): Segment[] {
     }
     const open = FENCE.exec(line)
     if (open) {
-      if (!details && line.trimEnd() === '```python') {
+      const name = FILE.exec(line.trimEnd())?.[1]
+      if (!details && (name || line.trimEnd() === '```python')) {
         flush()
-        python = []
+        block = { name, open: line, lines: [] }
       } else {
         fence = open[1]
         text.push(line)
@@ -105,7 +120,7 @@ export function segmentPart(body: string): Segment[] {
     details += line.split('<details').length - line.split('</details>').length
     text.push(line)
   }
-  if (python) text.push('```python', ...python)
+  if (block) text.push(block.open, ...block.lines)
   flush()
   return segments
 }

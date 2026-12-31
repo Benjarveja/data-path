@@ -84,6 +84,8 @@ def dp_run(code, tests, stdin_text, files_json):
             result["error"] = _describe(error)
         if result["ok"] and tests:
             scope["__salida__"] = out.getvalue()
+            # Para pruebas que necesitan el código, por ejemplo importarlo como módulo.
+            scope["__codigo__"] = code
             for node in ast.parse(tests).body:
                 source = ast.get_source_segment(tests, node)
                 module = ast.Module(body=[node], type_ignores=[])

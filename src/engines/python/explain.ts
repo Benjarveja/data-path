@@ -19,7 +19,8 @@ const HELP: Record<string, string> = {
   ZeroDivisionError: 'Estás dividiendo por cero. Revisa el divisor antes de dividir.',
   FileNotFoundError: 'El archivo no existe en esa ruta. Revisa el nombre y la carpeta.',
   ModuleNotFoundError:
-    'Ese módulo no está disponible dentro de la app. Usa la biblioteca estándar.',
+    'No existe un módulo con ese nombre. Revisa cómo está escrito: dentro de la app están la biblioteca estándar y los archivos que trae el ejemplo o el ejercicio.',
+  ImportError: 'El módulo existe, pero no tiene ese nombre adentro. Revisa cómo está escrito.',
   RecursionError: 'La función se llama a sí misma sin detenerse. Falta el caso que termina.',
   EOFError:
     'input() pidió un dato y no había más entrada. Escribe los datos en el cuadro de entrada.',

@@ -42,6 +42,24 @@ describe('lecciones por partes', () => {
     ])
     expect(exercisesIn(first.body)).toEqual(['M9.9-01'])
   })
+  it('entrega los archivos de ejemplo a los ejemplos que vienen después', () => {
+    const body = [
+      '```python',
+      'print(1)',
+      '```',
+      '```python archivo=banco/rut.py',
+      'DV = "K"',
+      '```',
+      '```python',
+      'from banco import rut',
+      '```',
+    ].join('\n')
+    expect(segmentPart(body)).toEqual([
+      { kind: 'python', code: 'print(1)' },
+      { kind: 'file', name: 'banco/rut.py', content: 'DV = "K"' },
+      { kind: 'python', code: 'from banco import rut', files: { 'banco/rut.py': 'DV = "K"' } },
+    ])
+  })
   it('no corta lo que está dentro de un desplegable ni otros lenguajes', () => {
     const body = '<details>\n\n```python\nx = 1\n```\n\n</details>\n\n```bash\nls\n```'
     expect(segmentPart(body)).toEqual([{ kind: 'text', text: body }])

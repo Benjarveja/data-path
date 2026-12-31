@@ -80,7 +80,8 @@ describe('código de Python', () => {
   // promete el texto debe ser exactamente lo que el alumno verá.
   const withExamples = inParts.filter((id) => !onlyPseudocode.has(id))
   it.each(withExamples)('%s: cada ejemplo muestra la salida que dice la lección', (id) => {
-    const segments = segmentPart(lessonOf(id))
+    // Parte por parte, como en la app: un archivo de ejemplo no pasa a la siguiente.
+    const segments = splitLesson(lessonOf(id)).flatMap((part) => segmentPart(part.body))
     let examples = 0
     segments.forEach((segment, i) => {
       if (segment.kind !== 'python') return
@@ -89,7 +90,7 @@ describe('código de Python', () => {
       const expected =
         next?.kind === 'text' && /^Salida:\n\n```text\n([\s\S]*?)\n```/.exec(next.text)?.[1]
       expect(expected, `falta "Salida:" tras:\n${segment.code}`).toBeTruthy()
-      const { stdout, error } = run(segment.code)
+      const { stdout, error } = run(segment.code, '', segment.files)
       const shown = stdout + (error ? `${error.type}: ${error.message}` : '')
       expect(shown.trimEnd(), segment.code).toBe((expected as string).trimEnd())
     })

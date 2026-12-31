@@ -58,7 +58,13 @@ it('ningún ejercicio usa Python que no se haya enseñado antes', () => {
     const check = (e: Exercise) => {
       // Importar un archivo que trae el propio ejercicio no es algo que haya que enseñar.
       const own = e.type === 'python' ? Object.keys(e.files ?? {}) : []
-      const given = new Set(own.map((f) => `import ${f.replace(/\.py$/, '')}`))
+      // "banco/rut.py" permite importar banco y banco.rut
+      const given = new Set(
+        own.flatMap((f) => {
+          const names = f.replace(/(\/__init__)?\.py$/, '').split('/')
+          return names.map((_, i) => `import ${names.slice(0, i + 1).join('.')}`)
+        }),
+      )
       const missing = [...new Set(needed(e).flatMap(features))].filter(
         (f) => !taught.has(f) && !given.has(f),
       )
@@ -68,6 +74,7 @@ it('ningún ejercicio usa Python que no se haya enseñado antes', () => {
     const pending = new Map(exercises.map((e) => [e.id, e]))
     for (const segment of segmentPart(lesson)) {
       if (segment.kind === 'python') teach(segment.code)
+      else if (segment.kind === 'file') teach(segment.content)
       else if (segment.kind === 'text') {
         fences(segment.text).forEach(teach)
         // El código entre comillas invertidas solo cuenta en lecciones que programan.
