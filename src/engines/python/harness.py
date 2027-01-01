@@ -4,6 +4,7 @@ import ast
 import importlib
 import io
 import json
+import linecache
 import logging
 import os
 import shutil
@@ -76,6 +77,9 @@ def dp_run(code, tests, stdin_text, files_json):
     result = {"ok": True, "error": None, "tests": []}
     previous = sys.stdout, sys.stderr
     sys.stdout = sys.stderr = out
+    # El código no existe como archivo: sin esto, un traceback mostraría los
+    # números de línea pero no las líneas, y no se podría aprender a leerlo.
+    linecache.cache["tu_codigo.py"] = (len(code), None, code.splitlines(True), "tu_codigo.py")
     try:
         try:
             exec(compile(code, "tu_codigo.py", "exec"), scope)
