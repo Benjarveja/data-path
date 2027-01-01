@@ -1,7 +1,34 @@
+# El orden es el de la lección: cada uno aparece justo después de lo que practica.
+# Los IDs no se renumeran, porque el progreso guardado depende de ellos.
+
+# ── 1. Cuando algo falla ──
+- id: M2.6-06
+  type: choice
+  prompt: |
+    ¿Qué pasa al ejecutar esto?
+
+    ```python
+    def convertir(texto):
+        return int(texto)
+
+    print("A")
+    convertir("1.500")
+    print("B")
+    ```
+  options:
+    - text: 'Muestra A, aparece un ValueError y B no se muestra'
+    - text: 'Muestra A y B, y el error aparece al terminar'
+      feedback: 'Una excepción que nadie atrapa detiene el programa en ese punto.'
+    - text: 'No muestra nada, porque el programa tiene un error'
+      feedback: 'Eso pasa con un error de sintaxis. Aquí el texto se entiende y se ejecuta línea por línea.'
+  answer: 0
+  explanation: El error nace en `int`, sube por `convertir` y, como nadie lo atrapa, termina el programa. Lo anterior ya se ejecutó.
+
+# ── 2. try y except ──
 - id: M2.6-01
   type: python
   prompt: |
-    Escribe `a_entero(texto)`: devuelve el número, o `None` si el texto no es un entero.
+    Los montos llegan como texto y algunos vienen mal escritos. Arregla `a_entero(texto)`: devuelve el número, o `None` si el texto no es un entero.
   starter: |
     def a_entero(texto):
         return int(texto)
@@ -13,16 +40,397 @@
             return None
   tests: |
     assert a_entero("42") == 42
-    assert a_entero(" 7 ") == 7
+    assert a_entero(" 7 ") == 7, "Los espacios de los extremos no importan"
+    assert a_entero("-3") == -3, "Un número negativo también es un entero"
     assert a_entero("abc") is None
+    assert a_entero("15.000") is None
     assert a_entero("") is None
-  hints: ['El error que lanza int("abc") es ValueError.']
-  explanation: Se atrapa exactamente el error esperado y nada más.
+  hints: ['El error que lanza `int("abc")` es `ValueError`.', 'Pon el `return int(texto)` dentro de `try` y responde `None` en el `except`.']
+  explanation: Se atrapa exactamente el error esperado y nada más. `int` decide qué es un entero, así no tienes que adivinarlo tú.
 
+# ── 3. Atrapa solo lo que sabes resolver ──
+- id: M2.6-05
+  type: choice
+  prompt: ¿Cuál es el problema de `except Exception` seguido de `pass`?
+  options:
+    - Oculta cualquier fallo y el proceso sigue como si todo estuviera bien
+    - Python no permite escribirlo y muestra un error de sintaxis
+    - Hace que el programa avance más lento en cada vuelta del ciclo
+  answer: 0
+  explanation: Un fallo silencioso es peor que uno ruidoso, porque se descubre tarde y con datos ya dañados.
+
+- id: M2.6-07
+  type: python
+  prompt: |
+    Cada fila es un diccionario. Escribe `leer_monto(fila)`, que devuelve una tupla `(monto, motivo)`:
+
+    - Si todo está bien: el monto como entero y `None`.
+    - Si no hay clave `"monto"`: `None` y `"falta el monto"`.
+    - Si el texto no es un entero: `None` y `"monto ilegible"`.
+
+    Cualquier **otro** error (por ejemplo, que el monto sea una lista) debe seguir su curso: no lo atrapes.
+  starter: |
+    def leer_monto(fila):
+        try:
+            return int(fila["monto"]), None
+        except Exception:
+            return None, "monto ilegible"
+  solution: |
+    def leer_monto(fila):
+        try:
+            return int(fila["monto"]), None
+        except KeyError:
+            return None, "falta el monto"
+        except ValueError:
+            return None, "monto ilegible"
+  tests: |
+    r = leer_monto({"monto": "1500"})
+    assert r == (1500, None), f"Se obtuvo {r!r}"
+    r = leer_monto({"cuenta": "CTA-1"})
+    assert r == (None, "falta el monto"), f"Se obtuvo {r!r}"
+    r = leer_monto({"monto": "abc"})
+    assert r == (None, "monto ilegible"), f"Se obtuvo {r!r}"
+    try:
+        leer_monto({"monto": [1, 2]})
+        subio = False
+    except TypeError:
+        subio = True
+    assert subio, "Un error inesperado no debe quedar atrapado"
+  hints: ['Son dos problemas distintos: usa un `except` para cada uno.', 'La clave que falta lanza `KeyError`.']
+  explanation: Dos `except` concretos dan un motivo útil para cada caso, y lo que no esperabas sigue avisando.
+
+# ── 4. Cargar sin detenerse ──
+- id: M2.6-03
+  type: python
+  prompt: |
+    Carga las filas válidas y **aparta** las inválidas sin detener el proceso. `procesar(filas)` devuelve `(buenas, malas)`: `buenas` es la lista de montos como enteros y `malas` la lista de los textos que no se pudieron convertir.
+  starter: |
+    def procesar(filas):
+        buenas, malas = [], []
+        return buenas, malas
+  solution: |
+    def procesar(filas):
+        buenas, malas = [], []
+        for texto in filas:
+            try:
+                buenas.append(int(texto))
+            except ValueError:
+                malas.append(texto)
+        return buenas, malas
+  tests: |
+    r = procesar(["10", "x", "30", ""])
+    assert r == ([10, 30], ["x", ""]), f"Se obtuvo {r!r}"
+    assert procesar([]) == ([], [])
+  hints: ['El `try` va dentro del ciclo, para seguir con la siguiente fila.']
+  explanation: Las filas rechazadas se apartan para revisarlas. Nunca se descartan en silencio.
+
+- id: M2.6-08
+  type: python
+  prompt: |
+    La carga debe informar **dónde** está cada problema. `cargar(lineas)` devuelve `(total, rechazadas)`:
+
+    - `total`: la suma de los montos válidos.
+    - `rechazadas`: una lista de tuplas `(numero_de_linea, texto)`. La primera línea es la 1.
+
+    El código actual se detiene en la primera línea mala.
+  starter: |
+    def cargar(lineas):
+        total = 0
+        rechazadas = []
+        for texto in lineas:
+            total += int(texto)
+        return total, rechazadas
+  solution: |
+    def cargar(lineas):
+        total = 0
+        rechazadas = []
+        for numero, texto in enumerate(lineas, start=1):
+            try:
+                total += int(texto)
+            except ValueError:
+                rechazadas.append((numero, texto))
+        return total, rechazadas
+  tests: |
+    r = cargar(["100", "x", "300", "4.000"])
+    assert r == (400, [(2, "x"), (4, "4.000")]), f"Se obtuvo {r!r}"
+    assert cargar([]) == (0, [])
+    assert cargar(["5", "5"]) == (10, [])
+    assert cargar(["x", "x"]) == (0, [(1, "x"), (2, "x")]), "Dos líneas iguales tienen números distintos"
+  hints: ['`enumerate(lineas, start=1)` entrega el número junto con el texto.', 'El `try` encierra la suma y el `except ValueError` anota la tupla.']
+  explanation: Con el número de línea, quien revise puede ir directo a la fila en el archivo original.
+
+# ── 5. else y finally ──
+- id: M2.6-09
+  type: choice
+  prompt: |
+    ¿Qué muestra, en orden?
+
+    ```python
+    def revisar(texto):
+        try:
+            int(texto)
+        except ValueError:
+            print("mal")
+        else:
+            print("bien")
+        finally:
+            print("fin")
+
+    revisar("x")
+    revisar("10")
+    ```
+  options:
+    - 'mal, fin, bien, fin'
+    - 'mal, bien, fin'
+    - 'mal, fin, bien'
+  answer: 0
+  explanation: '`finally` corre en las dos llamadas. `except` corre solo cuando hay error y `else` solo cuando no lo hay.'
+
+- id: M2.6-10
+  type: python
+  prompt: |
+    La auditoría pide dejar constancia de cada intento. Escribe `intentar(texto, bitacora)`:
+
+    - Si `texto` es un entero: agrega `"ok"` a `bitacora` y devuelve el número.
+    - Si lanza `ValueError`: agrega `"rechazado"` y devuelve `None`.
+    - En **todos** los casos agrega al final `"fin"`, incluso si ocurre un error que la función no atrapa (por ejemplo, si `texto` es `None`).
+  starter: |
+    def intentar(texto, bitacora):
+        monto = int(texto)
+        bitacora.append("ok")
+        bitacora.append("fin")
+        return monto
+  solution: |
+    def intentar(texto, bitacora):
+        try:
+            monto = int(texto)
+        except ValueError:
+            bitacora.append("rechazado")
+            return None
+        else:
+            bitacora.append("ok")
+            return monto
+        finally:
+            bitacora.append("fin")
+  tests: |
+    b = []
+    assert intentar("25", b) == 25
+    assert b == ["ok", "fin"], f"La bitácora quedó {b!r}"
+    b = []
+    assert intentar("x", b) is None
+    assert b == ["rechazado", "fin"], f"La bitácora quedó {b!r}"
+    b = []
+    try:
+        intentar(None, b)
+        subio = False
+    except TypeError:
+        subio = True
+    assert subio, "Con None el TypeError debe seguir subiendo"
+    assert b == ["fin"], f"Incluso entonces se anota el fin; quedó {b!r}"
+  hints: ['`finally` corre siempre, también cuando el error sigue subiendo.', 'No atrapes `TypeError`: solo `ValueError`.']
+  explanation: '`else` anota el éxito y `finally` garantiza la constancia final, pase lo que pase.'
+
+# ── 6. raise ──
+- id: M2.6-11
+  type: python
+  prompt: |
+    Escribe `validar_monto(texto)` para las transferencias desde la app. Devuelve el monto como entero, o lanza `ValueError` si:
+
+    - no es un entero,
+    - es cero o negativo,
+    - supera los 5.000.000.
+
+    En los dos últimos casos el mensaje debe **incluir el número** que falló.
+  starter: |
+    def validar_monto(texto):
+        return int(texto)
+  solution: |
+    def validar_monto(texto):
+        monto = int(texto)
+        if monto <= 0:
+            raise ValueError(f"Monto no positivo: {monto}")
+        if monto > 5_000_000:
+            raise ValueError(f"Monto sobre el límite: {monto}")
+        return monto
+  tests: |
+    assert validar_monto("1500") == 1500
+    assert validar_monto("5000000") == 5000000, "El límite exacto se acepta"
+    def mensaje(texto):
+        try:
+            validar_monto(texto)
+        except ValueError as error:
+            return str(error)
+        return None
+    assert mensaje("abc") is not None, "Un texto que no es número debe lanzar ValueError"
+    assert mensaje("0") is not None, "El cero no se acepta"
+    assert "-250" in (mensaje("-250") or ""), "El mensaje debe incluir el número"
+    assert "5000001" in (mensaje("5000001") or ""), "El mensaje debe incluir el número"
+  hints: ['`int` ya lanza `ValueError` si el texto no es un número: no hace falta atraparlo.', 'Después de convertir, usa `if` y `raise ValueError(f"...")`.']
+  explanation: La conversión rechaza lo ilegible y los `raise` aplican las reglas del banco, con un mensaje que dice qué falló.
+
+# ── 7. Excepciones propias ──
+- id: M2.6-04
+  type: python
+  prompt: |
+    Completa `girar(saldo, monto)`: devuelve el nuevo saldo, lanza `SaldoInsuficiente` si no alcanza y `ValueError` si el monto no es positivo.
+  starter: |
+    class SaldoInsuficiente(Exception):
+        pass
+
+    def girar(saldo, monto):
+        return saldo - monto
+  solution: |
+    class SaldoInsuficiente(Exception):
+        pass
+
+    def girar(saldo, monto):
+        if monto <= 0:
+            raise ValueError(f"El monto debe ser positivo: {monto}")
+        if monto > saldo:
+            raise SaldoInsuficiente(f"Saldo {saldo}, giro {monto}")
+        return saldo - monto
+  tests: |
+    assert girar(1000, 300) == 700
+    assert girar(1000, 1000) == 0
+    def lanza(tipo, saldo, monto):
+        try:
+            girar(saldo, monto)
+        except tipo:
+            return True
+        return False
+    assert lanza(SaldoInsuficiente, 100, 200)
+    assert lanza(ValueError, 100, 0)
+    assert lanza(ValueError, 100, -5)
+  hints: ['Dos `if` antes del `return`, cada uno con su `raise`.']
+  explanation: Un tipo propio permite que quien llama reaccione distinto ante una regla de negocio y ante un dato mal formado.
+
+- id: M2.6-12
+  type: python
+  prompt: |
+    Cada línea es `cuenta;monto`. Completa `leer_fila(linea)`: devuelve `(cuenta, monto)` con el monto entero.
+
+    Si la línea no tiene esas dos partes, o el monto no es un entero, lanza `FilaInvalida` con un mensaje que incluya la línea, **conservando el error original como causa**.
+  starter: |
+    class FilaInvalida(Exception):
+        pass
+
+    def leer_fila(linea):
+        cuenta, texto = linea.split(";")
+        return cuenta, int(texto)
+  solution: |
+    class FilaInvalida(Exception):
+        pass
+
+    def leer_fila(linea):
+        try:
+            cuenta, texto = linea.split(";")
+            return cuenta, int(texto)
+        except ValueError as error:
+            raise FilaInvalida(f"Línea ilegible: {linea!r}") from error
+  tests: |
+    assert leer_fila("CTA-1;1500") == ("CTA-1", 1500)
+    def capturar(linea):
+        try:
+            leer_fila(linea)
+        except FilaInvalida as error:
+            return error
+        except ValueError:
+            return None
+        return None
+    for mala in ["CTA-1;abc", "CTA-1", "CTA-1;5;extra"]:
+        error = capturar(mala)
+        assert error is not None, f"{mala!r} debe lanzar FilaInvalida"
+        assert mala in str(error), f"El mensaje debe incluir la línea {mala!r}"
+        assert isinstance(error.__cause__, ValueError), "Falta conservar la causa con from"
+  hints: ['Repartir en dos variables una lista de otro largo también lanza `ValueError`.', 'La forma es `raise FilaInvalida(...) from error`.']
+  explanation: Quien llama recibe un error del negocio, con la línea, y quien investiga conserva el error técnico que lo provocó.
+
+# ── 8. Pedir perdón o permiso ──
+- id: M2.6-13
+  type: python
+  prompt: |
+    `saldo_final` suma los movimientos de una cuenta y devuelve `(saldo, ignorados)`. Los cargos vienen con signo menos, y el programa los está **ignorando**: el saldo sale más alto de lo real. Arréglalo: solo se ignora lo que no sea un entero.
+  starter: |
+    def saldo_final(movimientos):
+        saldo, ignorados = 0, []
+        for texto in movimientos:
+            if texto.isdigit():
+                saldo += int(texto)
+            else:
+                ignorados.append(texto)
+        return saldo, ignorados
+  solution: |
+    def saldo_final(movimientos):
+        saldo, ignorados = 0, []
+        for texto in movimientos:
+            try:
+                saldo += int(texto)
+            except ValueError:
+                ignorados.append(texto)
+        return saldo, ignorados
+  tests: |
+    r = saldo_final(["1000", "-200", "abc", " 50 ", ""])
+    assert r == (850, ["abc", ""]), f"Se obtuvo {r!r}"
+    assert saldo_final([]) == (0, [])
+    assert saldo_final(["²", "10"]) == (10, ["²"])
+  hints: ['`isdigit` rechaza `"-200"`, pero `int` lo acepta.', 'En vez de revisar antes, intenta convertir y atrapa el `ValueError`.']
+  explanation: La única revisión que coincide exactamente con lo que `int` acepta es usar `int`.
+
+# ── 9. Leer el traceback ──
+- id: M2.6-14
+  type: choice
+  prompt: |
+    El cierre falló con esto. ¿Qué dice?
+
+    ```text
+    Traceback (most recent call last):
+      File "cierre.py", line 12, in <module>
+        informe(filas)
+      File "cierre.py", line 8, in informe
+        total = sumar(filas)
+      File "cierre.py", line 3, in sumar
+        suma += fila["monto"]
+    KeyError: 'monto'
+    ```
+  options:
+    - text: 'Una fila no tiene la clave monto, y se notó en la línea 3, dentro de sumar'
+    - text: 'La línea 12 está mal escrita y por eso no se pudo llamar a informe'
+      feedback: 'La línea 12 es solo donde empezó el recorrido. El error ocurrió más adentro.'
+    - text: 'La función informe no existe, así que no se pudo calcular el total'
+      feedback: 'Si no existiera, el error sería NameError.'
+  answer: 0
+  explanation: Se lee de abajo hacia arriba. `KeyError` dice que falta una clave, y el bloque justo encima dice dónde.
+
+- id: M2.6-15
+  type: python
+  prompt: |
+    `total(["$1500", "900"])` falla con un `TypeError` dentro de `total`, pero la falla está en otra parte. Arréglala: `limpiar` debe devolver **siempre** un texto sin el signo `$`.
+  starter: |
+    def limpiar(texto):
+        if "$" in texto:
+            return texto.replace("$", "")
+
+    def total(textos):
+        return sum(int(limpiar(t)) for t in textos)
+  solution: |
+    def limpiar(texto):
+        return texto.replace("$", "")
+
+    def total(textos):
+        return sum(int(limpiar(t)) for t in textos)
+  tests: |
+    assert limpiar("900") == "900", "Un texto sin signo también debe devolverse"
+    assert limpiar("$1500") == "1500"
+    assert total(["$1500", "900"]) == 2400
+    assert total([]) == 0
+  hints: ['¿Qué devuelve `limpiar` cuando el texto no trae `$`?', 'Imprime `limpiar("900")` y míralo.']
+  explanation: El `if` dejaba un camino sin `return`, y ese camino entregaba `None`. `replace` no cambia nada si no hay signo, así que el `if` sobraba.
+
+# ── 10. Depurar con método ──
 - id: M2.6-02
   type: python
   prompt: |
-    **Programa roto.** `promedio` falla con la lista vacía y calcula mal. Arréglalo: la lista vacía devuelve `0`.
+    **Programa roto.** `promedio` de los montos falla con la lista vacía y además calcula mal. Arréglalo: la lista vacía devuelve `0`.
   starter: |
     def promedio(montos):
         total = 0
@@ -41,72 +449,175 @@
     assert promedio([10, 20, 30]) == 20
     assert promedio([5]) == 5
     assert promedio([]) == 0
-  hints: ['Haz la traza: ¿cuánto vale total después del ciclo?']
+  hints: ['Haz la traza con `[10, 20, 30]`: ¿cuánto vale `total` después del ciclo?']
   explanation: Había dos errores distintos. Las pruebas con varios casos los separan.
 
-- id: M2.6-03
+- id: M2.6-16
+  type: order
+  prompt: El total del día no cuadra con el del sistema central. Ordena los pasos para depurarlo.
+  items:
+    - Reproducir la diferencia con un archivo pequeño
+    - Suponer una causa, por ejemplo que se pierde la última fila
+    - Comprobar la suposición mirando los valores reales
+    - Corregir una sola cosa y volver a ejecutar
+    - Dejar una prueba con el caso que fallaba
+  explanation: Primero se reproduce y se comprueba, y recién entonces se cambia el código. La prueba impide que el error vuelva sin avisar.
+
+- id: M2.6-17
   type: python
   prompt: |
-    Carga las filas válidas y **registra** las inválidas sin detener el proceso. `procesar(filas)` devuelve `(buenas, malas)`: `buenas` es la lista de montos como enteros y `malas` la lista de los textos que no se pudieron convertir.
+    Cada movimiento es una tupla `(canal, monto)`. `total_canal(movimientos, canal)` suma menos de lo que debe, porque el nombre del canal llega escrito de varias formas.
+
+    Mira los datos de `EJEMPLO` con `repr`, y arregla la función para que ignore mayúsculas, espacios en los extremos y el carácter invisible `\ufeff`.
   starter: |
-    def procesar(filas):
-        buenas, malas = [], []
-        return buenas, malas
+    EJEMPLO = [
+        ("web", 100),
+        ("WEB ", 200),
+        ("\ufeffweb", 50),
+        ("app", 999),
+    ]
+
+    for canal, monto in EJEMPLO:
+        print(canal, monto)
+
+    def total_canal(movimientos, canal):
+        return sum(monto for nombre, monto in movimientos if nombre == canal)
   solution: |
-    def procesar(filas):
-        buenas, malas = [], []
-        for texto in filas:
-            try:
-                buenas.append(int(texto))
-            except ValueError:
-                malas.append(texto)
-        return buenas, malas
+    EJEMPLO = [
+        ("web", 100),
+        ("WEB ", 200),
+        ("\ufeffweb", 50),
+        ("app", 999),
+    ]
+
+    def limpiar(texto):
+        return texto.replace("\ufeff", "").strip().lower()
+
+    def total_canal(movimientos, canal):
+        return sum(monto for nombre, monto in movimientos if limpiar(nombre) == canal)
   tests: |
-    assert procesar(["10", "x", "30", ""]) == ([10, 30], ["x", ""])
-    assert procesar([]) == ([], [])
-  hints: ['El try va dentro del ciclo, para seguir con la siguiente fila.']
-  explanation: Las filas rechazadas se apartan para revisarlas. Nunca se descartan en silencio.
+    datos = [("web", 100), ("WEB ", 200), ("\ufeffweb", 50), ("app", 999)]
+    r = total_canal(datos, "web")
+    assert r == 350, f"Se obtuvo {r!r}"
+    assert total_canal(datos, "app") == 999
+    assert total_canal([(" App", 5)], "app") == 5
+    assert total_canal([], "web") == 0
+  hints: ['Cambia `print(canal, monto)` por `print(repr(canal), monto)`.', 'Limpia el nombre antes de comparar: `replace`, `strip` y `lower`.']
+  explanation: Un dato que "se ve igual" puede ser distinto. Se normaliza antes de comparar, y `repr` muestra qué hay que limpiar.
 
-- id: M2.6-04
-  type: python
-  prompt: |
-    Crea la excepción `SaldoInsuficiente` y la función `girar(saldo, monto)`, que devuelve el nuevo saldo, lanza `SaldoInsuficiente` si no alcanza y `ValueError` si el monto no es positivo.
-  starter: |
-    class SaldoInsuficiente(Exception):
-        pass
-
-    def girar(saldo, monto):
-        return saldo - monto
-  solution: |
-    class SaldoInsuficiente(Exception):
-        pass
-
-    def girar(saldo, monto):
-        if monto <= 0:
-            raise ValueError("El monto debe ser positivo")
-        if monto > saldo:
-            raise SaldoInsuficiente(f"Saldo {saldo}, giro {monto}")
-        return saldo - monto
-  tests: |
-    assert girar(1000, 300) == 700
-    assert girar(1000, 1000) == 0
-    def lanza(tipo, *args):
-        try:
-            girar(*args)
-        except tipo:
-            return True
-        return False
-    assert lanza(SaldoInsuficiente, 100, 200)
-    assert lanza(ValueError, 100, 0)
-    assert lanza(ValueError, 100, -5)
-  explanation: Un tipo propio permite que quien llama reaccione distinto ante una regla de negocio y ante un dato mal formado.
-
-- id: M2.6-05
+# ── 11. El depurador ──
+- id: M2.6-18
   type: choice
-  prompt: ¿Cuál es el problema de `except Exception` seguido de `pass`?
+  prompt: El programa está detenido en `(Pdb)`. Quieres ver cuánto vale `suma` **sin avanzar**. ¿Qué escribes?
   options:
-    - Oculta cualquier fallo y el proceso sigue como si todo estuviera bien
-    - Python no lo permite
-    - Hace el programa más lento
+    - text: '`p suma`'
+    - text: '`n`'
+      feedback: '`n` ejecuta la línea actual y avanza.'
+    - text: '`c`'
+      feedback: '`c` sigue hasta el próximo punto de detención.'
   answer: 0
-  explanation: Un fallo silencioso es peor que uno ruidoso, porque se descubre tarde y con datos ya dañados.
+  explanation: '`p` muestra el valor y deja el programa donde estaba.'
+
+# ── 12. Leer código ajeno ──
+- id: M2.6-19
+  type: python
+  prompt: |
+    Heredaste `res(ms, n)`. `ms` es una lista de textos `cuenta;monto` y `n` es un monto mínimo. Debe devolver, por cuenta, la **suma** de los movimientos de `n` o más.
+
+    Tiene dos errores. Sigue un caso a mano antes de cambiarla.
+  starter: |
+    def res(ms, n):
+        d = {}
+        for x in ms:
+            c, v = x.split(";")
+            if int(v) > n:
+                d[c] = int(v)
+        return d
+  solution: |
+    def res(ms, n):
+        d = {}
+        for x in ms:
+            c, v = x.split(";")
+            if int(v) >= n:
+                d[c] = d.get(c, 0) + int(v)
+        return d
+  tests: |
+    datos = ["A;500", "B;100", "A;700", "B;99"]
+    r = res(datos, 100)
+    assert r == {"A": 1200, "B": 100}, f"Se obtuvo {r!r}"
+    assert res(datos, 1000) == {}
+    assert res([], 0) == {}
+  hints: ['Con dos movimientos de la misma cuenta, ¿qué queda guardado?', '"De `n` o más" incluye al que es justo igual a `n`.']
+  explanation: Asignaba en vez de acumular y dejaba fuera el monto igual al mínimo. Los dos son errores de lógica, sin ningún mensaje.
+
+# ── 13. Caso guiado ──
+- id: M2.6-20
+  type: python
+  prompt: |
+    **Mini proyecto.** `aplicar(lineas, saldos)` aplica transferencias escritas como `origen;destino;monto` y devuelve `(finales, rechazadas)`.
+
+    Una transferencia se rechaza con `FilaInvalida` si no tiene tres partes, el monto no es un entero positivo o alguna cuenta no existe. Se rechaza con `SaldoInsuficiente` si el origen no tiene suficiente.
+
+    - `finales`: los saldos después de aplicar las válidas, **sin modificar** el diccionario `saldos` recibido.
+    - `rechazadas`: tuplas `(numero_de_linea, nombre_del_error)`, por ejemplo `(2, "SaldoInsuficiente")`. La primera línea es la 1.
+
+    Una transferencia rechazada no debe mover **ningún** saldo.
+  starter: |
+    class FilaInvalida(Exception):
+        pass
+
+    class SaldoInsuficiente(Exception):
+        pass
+
+    def transferir(saldos, linea):
+        origen, destino, texto = linea.split(";")
+        monto = int(texto)
+        saldos[origen] -= monto
+        saldos[destino] += monto
+
+    def aplicar(lineas, saldos):
+        rechazadas = []
+        for linea in lineas:
+            transferir(saldos, linea)
+        return saldos, rechazadas
+  solution: |
+    class FilaInvalida(Exception):
+        pass
+
+    class SaldoInsuficiente(Exception):
+        pass
+
+    def transferir(saldos, linea):
+        try:
+            origen, destino, texto = linea.split(";")
+            monto = int(texto)
+        except ValueError as error:
+            raise FilaInvalida(f"Formato: {linea!r}") from error
+        if monto <= 0 or origen not in saldos or destino not in saldos:
+            raise FilaInvalida(f"Datos no válidos: {linea!r}")
+        if saldos[origen] < monto:
+            raise SaldoInsuficiente(f"Saldo {saldos[origen]}, monto {monto}")
+        saldos[origen] -= monto
+        saldos[destino] += monto
+
+    def aplicar(lineas, saldos):
+        finales = saldos.copy()
+        rechazadas = []
+        for numero, linea in enumerate(lineas, start=1):
+            try:
+                transferir(finales, linea)
+            except (FilaInvalida, SaldoInsuficiente) as error:
+                rechazadas.append((numero, type(error).__name__))
+        return finales, rechazadas
+  tests: |
+    iniciales = {"A": 1000, "B": 500}
+    lineas = ["A;B;300", "B;A;5000", "A;Z;10", "A;B;abc", "A;B", "B;A;-50", "Z;A;10", "B;A;800"]
+    finales, rechazadas = aplicar(lineas, iniciales)
+    assert finales == {"A": 1500, "B": 0}, f"Los saldos quedaron {finales!r}"
+    esperado = [(2, "SaldoInsuficiente"), (3, "FilaInvalida"), (4, "FilaInvalida"), (5, "FilaInvalida"), (6, "FilaInvalida"), (7, "FilaInvalida")]
+    assert rechazadas == esperado, f"Rechazadas: {rechazadas!r}"
+    assert iniciales == {"A": 1000, "B": 500}, "No modifiques el diccionario recibido"
+    assert aplicar([], iniciales) == ({"A": 1000, "B": 500}, [])
+    assert aplicar(["A;B;0"], iniciales)[1] == [(1, "FilaInvalida")], "El monto cero no es positivo"
+  hints: ['Trabaja sobre una copia: `saldos.copy()`.', 'Revisa todo **antes** de restar: si restas y después falla la suma, el dinero desaparece.', 'Atrapa en el ciclo solo tus dos errores y usa `type(error).__name__`.']
+  explanation: Primero se valida todo y recién entonces se mueve el dinero, así una transferencia se hace entera o no se hace.
