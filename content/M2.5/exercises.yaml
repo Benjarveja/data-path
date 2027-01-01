@@ -1,0 +1,566 @@
+# El orden es el de la lección: cada uno aparece justo después de lo que practica.
+# Los IDs no se renumeran, porque el progreso guardado depende de ellos.
+
+# ── 1. Recorrer dos listas a la vez ──
+- id: M2.5-01
+  type: python
+  prompt: |
+    Las dos listas vienen emparejadas por posición. Escribe `numerar(sucursales, totales)`, que **devuelva** una lista de textos numerados desde 1, así: `1. Talca: 1500`.
+  starter: |
+    def numerar(sucursales, totales):
+        pass
+  solution: |
+    def numerar(sucursales, totales):
+        lineas = []
+        for puesto, (sucursal, total) in enumerate(zip(sucursales, totales), start=1):
+            lineas.append(f"{puesto}. {sucursal}: {total}")
+        return lineas
+  tests: |
+    r = numerar(["Talca", "Rancagua"], [1500, 900])
+    assert r == ["1. Talca: 1500", "2. Rancagua: 900"], f"Se obtuvo {r!r}"
+    assert numerar(["Curicó"], [10]) == ["1. Curicó: 10"]
+    assert numerar([], []) == [], "Sin sucursales, la lista queda vacía"
+  hints: ['`zip` junta las dos listas y `enumerate(..., start=1)` numera las parejas.', 'El `for` queda así: `for puesto, (sucursal, total) in ...`.']
+  explanation: '`zip` evita manejar posiciones a mano y `enumerate` pone el número que lee una persona.'
+
+- id: M2.5-02
+  type: python
+  prompt: |
+    `diferencias` compara los montos de dos sistemas, pero si uno trae menos datos ignora el resto sin avisar. Arréglala: con listas de distinto largo debe **fallar** con `ValueError`.
+  starter: |
+    def diferencias(ids, central, movil):
+        distintos = []
+        for identificador, a, b in zip(ids, central, movil):
+            if a != b:
+                distintos.append(identificador)
+        return distintos
+  solution: |
+    def diferencias(ids, central, movil):
+        distintos = []
+        for identificador, a, b in zip(ids, central, movil, strict=True):
+            if a != b:
+                distintos.append(identificador)
+        return distintos
+  tests: |
+    assert diferencias(["TX-1", "TX-2", "TX-3"], [100, 200, 300], [100, 250, 300]) == ["TX-2"]
+    assert diferencias([], [], []) == []
+    try:
+        diferencias(["TX-1", "TX-2"], [100, 200], [100])
+        aviso = False
+    except ValueError:
+        aviso = True
+    assert aviso, "Con listas de distinto largo debe fallar con ValueError"
+  hints: ['`zip` tiene un argumento para exigir el mismo largo.']
+  explanation: En una conciliación, un dato que sobra es una diferencia. Ignorarlo hace que el reporte diga que todo cuadra.
+
+# ── 2. key y lambda ──
+- id: M2.5-03
+  type: python
+  prompt: |
+    Escribe `mayores(transferencias, n)`: devuelve los `id` de las `n` transferencias de mayor monto, de mayor a menor. No modifiques la lista que recibes.
+  starter: |
+    def mayores(transferencias, n):
+        pass
+  solution: |
+    def mayores(transferencias, n):
+        ordenadas = sorted(transferencias, key=lambda t: t["monto"], reverse=True)
+        return [t["id"] for t in ordenadas[:n]]
+  tests: |
+    datos = [{"id": "TX-1", "monto": 900}, {"id": "TX-2", "monto": 15000}, {"id": "TX-3", "monto": 1200}]
+    r = mayores(datos, 2)
+    assert r == ["TX-2", "TX-3"], f"Se obtuvo {r!r}"
+    assert mayores(datos, 10) == ["TX-2", "TX-3", "TX-1"], "Si piden más de las que hay, van todas"
+    assert mayores([], 3) == []
+    assert [t["id"] for t in datos] == ["TX-1", "TX-2", "TX-3"], "La lista original cambió"
+  hints: ['Ordena con `sorted`, `key` y `reverse=True`.', 'Después toma las primeras `n` con una porción y quédate con el `id`.']
+  explanation: Ordenar, cortar y quedarse con un campo es la forma de casi cualquier "top 10".
+
+- id: M2.5-04
+  type: python
+  prompt: |
+    Cada movimiento es una tupla `(sucursal, monto)`. Haz que `ordenar` devuelva la lista por sucursal de la A a la Z y, dentro de la misma sucursal, por monto **de mayor a menor**.
+  starter: |
+    def ordenar(movimientos):
+        return sorted(movimientos)
+  solution: |
+    def ordenar(movimientos):
+        return sorted(movimientos, key=lambda m: (m[0], -m[1]))
+  tests: |
+    datos = [("talca", 500), ("rancagua", 900), ("talca", 800), ("curico", 100), ("rancagua", 1000)]
+    r = ordenar(datos)
+    assert r == [("curico", 100), ("rancagua", 1000), ("rancagua", 900), ("talca", 800), ("talca", 500)], f"Se obtuvo {r!r}"
+    assert ordenar([]) == []
+  hints: ['`key` puede devolver una tupla con los dos criterios.', 'Un signo menos delante del monto invierte ese orden.']
+  explanation: Una tupla como criterio ordena por el primer dato y desempata con el segundo.
+
+- id: M2.5-05
+  type: python
+  prompt: |
+    `mas_alta` debe devolver la operación (el diccionario completo) de mayor monto **entre las que tienen estado** `"ok"`. Si no hay ninguna, `None`. Corrígela.
+  starter: |
+    def mas_alta(operaciones):
+        return max(operaciones, key=lambda o: o["monto"])
+  solution: |
+    def mas_alta(operaciones):
+        validas = [o for o in operaciones if o["estado"] == "ok"]
+        return max(validas, key=lambda o: o["monto"], default=None)
+  tests: |
+    datos = [{"id": 1, "monto": 500, "estado": "ok"}, {"id": 2, "monto": 9000, "estado": "anulada"}, {"id": 3, "monto": 700, "estado": "ok"}]
+    r = mas_alta(datos)
+    assert r == datos[2], f"Se obtuvo {r!r}"
+    assert mas_alta([]) is None, "Sin operaciones devuelve None"
+    assert mas_alta([datos[1]]) is None, "Si todas están anuladas, también None"
+  hints: ['Primero filtra las que están "ok".', '`max` acepta `default` para la lista vacía.']
+  explanation: El filtro va antes que el máximo, y el caso sin datos se decide de forma explícita.
+
+# ── 3. map, filter y generadores ──
+- id: M2.5-06
+  type: choice
+  prompt: |
+    ¿Qué muestra?
+
+    ```python
+    montos = (m for m in [100, 200])
+    print(sum(montos))
+    print(list(montos))
+    ```
+  options:
+    - '300 y luego []'
+    - '300 y luego [100, 200]'
+    - '300 y luego un error'
+  answer: 0
+  explanation: Un generador se recorre una sola vez. La segunda vez está vacío y no avisa.
+
+- id: M2.5-07
+  type: python
+  prompt: |
+    Un lote llega como textos. `revisar(textos)` devuelve **tres valores**:
+
+    1. Una lista con los montos (enteros) de los textos que son solo dígitos.
+    2. `True` si **todos** los textos son válidos. Un lote vacío no lo es.
+    3. `True` si **algún** monto es mayor que 1.000.000.
+  starter: |
+    def revisar(textos):
+        pass
+  solution: |
+    def revisar(textos):
+        montos = list(map(int, filter(str.isdigit, textos)))
+        completo = len(textos) > 0 and all(t.isdigit() for t in textos)
+        grande = any(m > 1_000_000 for m in montos)
+        return montos, completo, grande
+  tests: |
+    assert revisar(["100", "2000000"]) == ([100, 2000000], True, True)
+    r = revisar(["100", "abc", "50"])
+    assert r == ([100, 50], False, False), f"Se obtuvo {r!r}"
+    assert revisar([]) == ([], False, False), "Un lote vacío no es válido: el segundo valor es False"
+    assert revisar(["1000000"]) == ([1000000], True, False), "Mayor que 1.000.000, no igual"
+  hints: ['Arma primero la lista de montos, con una comprensión o con `filter` y `map`.', '`all` responde `True` con una lista vacía: comprueba además `len(textos) > 0`.']
+  explanation: Validar, convertir y marcar casos sospechosos es un control de entrada típico. El lote vacío hay que decidirlo aparte.
+
+# ── 4. Argumentos variables ──
+- id: M2.5-08
+  type: python
+  prompt: |
+    Cambia `total_caja` para que reciba **cualquier cantidad** de montos y, opcionalmente, `comision` por nombre. Devuelve la suma de los montos menos la comisión.
+  starter: |
+    def total_caja(monto):
+        return monto
+  solution: |
+    def total_caja(*montos, comision=0):
+        return sum(montos) - comision
+  tests: |
+    assert total_caja(100, 200, 300) == 600
+    assert total_caja() == 0, "Sin montos, 0"
+    assert total_caja(1000) == 1000
+    assert total_caja(500, 500, comision=300) == 700
+    assert total_caja(500, 300) == 800, "El último monto no es la comisión"
+  hints: ['El parámetro con asterisco junta los montos.', '`comision=0` va después de `*montos`.']
+  explanation: Lo que va después del asterisco solo se entrega por nombre, así no se confunde con un monto.
+
+- id: M2.5-09
+  type: python
+  prompt: |
+    Las solicitudes traen `origen`, `destino`, `monto` y a veces más datos.
+
+    1. Haz que `registrar` acepte esos datos extra y los agregue al final, en el orden en que llegan: `CTA-3 -> CTA-1: 900 (canal=app, glosa=arriendo)`.
+    2. Guarda en `registros` el resultado de cada solicitud, repartiendo el diccionario con `**`.
+  starter: |
+    solicitudes = [
+        {"origen": "CTA-1", "destino": "CTA-2", "monto": 5000},
+        {"origen": "CTA-3", "destino": "CTA-1", "monto": 900, "canal": "app", "glosa": "arriendo"},
+    ]
+
+    def registrar(origen, destino, monto):
+        return f"{origen} -> {destino}: {monto}"
+
+    registros = []
+  solution: |
+    solicitudes = [
+        {"origen": "CTA-1", "destino": "CTA-2", "monto": 5000},
+        {"origen": "CTA-3", "destino": "CTA-1", "monto": 900, "canal": "app", "glosa": "arriendo"},
+    ]
+
+    def registrar(origen, destino, monto, **extra):
+        texto = f"{origen} -> {destino}: {monto}"
+        if extra:
+            detalle = ", ".join(f"{clave}={valor}" for clave, valor in extra.items())
+            texto += f" ({detalle})"
+        return texto
+
+    registros = [registrar(**solicitud) for solicitud in solicitudes]
+  tests: |
+    assert registros == ["CTA-1 -> CTA-2: 5000", "CTA-3 -> CTA-1: 900 (canal=app, glosa=arriendo)"], f"Se obtuvo {registros!r}"
+    assert registrar("A", "B", 1, tipo="x") == "A -> B: 1 (tipo=x)"
+    assert registrar("A", "B", 1) == "A -> B: 1", "Sin datos extra no van los paréntesis"
+  hints: ['Agrega `**extra` al final de los parámetros.', 'Recorre `extra.items()` y une las partes con `", ".join(...)`.', 'Cada llamada es `registrar(**solicitud)`.']
+  explanation: '`**extra` permite que lleguen datos nuevos sin que la función se caiga, y sin perderlos.'
+
+# ── 5. Listas de listas ──
+- id: M2.5-10
+  type: python
+  prompt: |
+    Escribe `totales(tabla)`, que devuelva **dos listas**: el total de cada fila y el total de cada columna. Una tabla vacía da dos listas vacías.
+  starter: |
+    def totales(tabla):
+        pass
+  solution: |
+    def totales(tabla):
+        por_fila = [sum(fila) for fila in tabla]
+        por_columna = [sum(columna) for columna in zip(*tabla)]
+        return por_fila, por_columna
+  tests: |
+    r = totales([[10, 20, 30], [40, 50, 60]])
+    assert r == ([60, 150], [50, 70, 90]), f"Se obtuvo {r!r}"
+    assert totales([[1], [2], [3]]) == ([1, 2, 3], [6])
+    assert totales([]) == ([], [])
+  hints: ['Los totales por fila son una comprensión con `sum`.', 'Para las columnas, recorre `zip(*tabla)`.']
+  explanation: Comparar la suma de las filas con la suma de las columnas es una cuadratura rápida de un reporte.
+
+- id: M2.5-11
+  type: python
+  prompt: |
+    `crear_tabla` tiene un error: al cambiar una celda cambian todas las filas. Arréglala.
+  starter: |
+    def crear_tabla(filas, columnas):
+        return [[0] * columnas] * filas
+  solution: |
+    def crear_tabla(filas, columnas):
+        return [[0] * columnas for _ in range(filas)]
+  tests: |
+    t = crear_tabla(2, 3)
+    assert t == [[0, 0, 0], [0, 0, 0]], f"Se obtuvo {t!r}"
+    t[0][0] = 99
+    assert t[1][0] == 0, "Al cambiar una fila cambió también otra"
+    assert crear_tabla(0, 3) == []
+  hints: ['Cada fila tiene que ser una lista nueva.']
+  explanation: Multiplicar una lista de listas repite la misma fila; una comprensión crea una distinta en cada vuelta.
+
+# ── 6. collections ──
+- id: M2.5-12
+  type: python
+  prompt: |
+    Escribe `canales_frecuentes(canales, n)`: devuelve los `n` canales más usados como lista de tuplas `(canal, cantidad)`, de más a menos. Los nombres vienen con mayúsculas y espacios de más.
+  starter: |
+    def canales_frecuentes(canales, n):
+        pass
+  solution: |
+    from collections import Counter
+
+    def canales_frecuentes(canales, n):
+        conteo = Counter(c.strip().lower() for c in canales)
+        return conteo.most_common(n)
+  tests: |
+    datos = ["App", "web ", "app", "SUCURSAL", "app", "Web"]
+    r = canales_frecuentes(datos, 2)
+    assert r == [("app", 3), ("web", 2)], f"Se obtuvo {r!r}"
+    assert canales_frecuentes(datos, 5) == [("app", 3), ("web", 2), ("sucursal", 1)]
+    assert canales_frecuentes([], 3) == []
+  hints: ['Normaliza cada nombre antes de contarlo.', '`Counter` acepta una expresión generadora, y tiene `most_common`.']
+  explanation: Con `Counter`, limpiar, contar y ordenar caben en dos líneas.
+
+- id: M2.5-13
+  type: python
+  prompt: |
+    Escribe `agrupar(operaciones)`. Recibe tuplas `(sucursal, monto)` y devuelve un diccionario de sucursal a lista de montos, en orden de llegada. Debe ser un diccionario **normal**: consultar una sucursal que no está tiene que dar `KeyError`.
+  starter: |
+    def agrupar(operaciones):
+        pass
+  solution: |
+    from collections import defaultdict
+
+    def agrupar(operaciones):
+        grupos = defaultdict(list)
+        for sucursal, monto in operaciones:
+            grupos[sucursal].append(monto)
+        return dict(grupos)
+  tests: |
+    r = agrupar([("talca", 100), ("rancagua", 500), ("talca", 250)])
+    assert r == {"talca": [100, 250], "rancagua": [500]}, f"Se obtuvo {r!r}"
+    assert agrupar([]) == {}
+    try:
+        r["arica"]
+        la_creo = True
+    except KeyError:
+        la_creo = False
+    assert not la_creo, "Devuelve un dict normal: un defaultdict crea la clave al consultarla"
+  hints: ['`defaultdict(list)` evita preguntar si la clave existe.', 'Al devolver, conviértelo con `dict(...)`.']
+  explanation: '`defaultdict` es cómodo mientras acumulas; al entregar el resultado, un `dict` normal no inventa claves.'
+
+- id: M2.5-14
+  type: python
+  prompt: |
+    La fila de una caja llega como una lista de eventos. Un nombre significa que esa persona se puso en la fila, y `"siguiente"`, que la caja llama a la primera.
+
+    Escribe `atender(eventos)`, que devuelva **dos listas**: los atendidos, en orden, y quienes siguen esperando. Llamar con la fila vacía no hace nada.
+  starter: |
+    def atender(eventos):
+        pass
+  solution: |
+    from collections import deque
+
+    def atender(eventos):
+        fila = deque()
+        atendidos = []
+        for evento in eventos:
+            if evento != "siguiente":
+                fila.append(evento)
+            elif fila:
+                atendidos.append(fila.popleft())
+        return atendidos, list(fila)
+  tests: |
+    r = atender(["Ana", "Luis", "siguiente", "Eva", "siguiente"])
+    assert r == (["Ana", "Luis"], ["Eva"]), f"Se obtuvo {r!r}"
+    assert atender(["siguiente", "Ana"]) == ([], ["Ana"]), "Llamar con la fila vacía no hace nada"
+    assert atender([]) == ([], [])
+  hints: ['Usa un `deque`: entra con `append` y sale con `popleft`.', 'Antes de sacar a alguien pregunta `if fila:`.', 'Devuelve `list(fila)` como segunda lista.']
+  explanation: Atender en orden de llegada es el mismo mecanismo de una cola de mensajes, que verás en la etapa 7.
+
+# ── 7. match ──
+- id: M2.5-15
+  type: python
+  prompt: |
+    Escribe `procesar(operacion)`. Recibe una tupla y devuelve:
+
+    - `("deposito", 500)`: `Abonar 500`
+    - `("retiro", 200)`: `Cargar 200`
+    - `("transferencia", 300, "CTA-9")`: `Enviar 300 a CTA-9`
+    - Cualquiera de las tres con monto 0 o menor: `Monto inválido`
+    - Otra cosa: `No reconocida`
+  starter: |
+    def procesar(operacion):
+        pass
+  solution: |
+    def procesar(operacion):
+        match operacion:
+            case ("deposito" | "retiro", monto) if monto <= 0:
+                return "Monto inválido"
+            case ("transferencia", monto, _) if monto <= 0:
+                return "Monto inválido"
+            case ("deposito", monto):
+                return f"Abonar {monto}"
+            case ("retiro", monto):
+                return f"Cargar {monto}"
+            case ("transferencia", monto, destino):
+                return f"Enviar {monto} a {destino}"
+            case _:
+                return "No reconocida"
+  tests: |
+    assert procesar(("deposito", 500)) == "Abonar 500"
+    assert procesar(("retiro", 200)) == "Cargar 200"
+    assert procesar(("transferencia", 300, "CTA-9")) == "Enviar 300 a CTA-9"
+    assert procesar(("retiro", 0)) == "Monto inválido"
+    assert procesar(("deposito", -1)) == "Monto inválido"
+    assert procesar(("transferencia", -5, "CTA-9")) == "Monto inválido"
+    assert procesar(("pago", 100)) == "No reconocida"
+    assert procesar(("deposito",)) == "No reconocida", "Una tupla incompleta no se reconoce"
+  hints: ['Usa `match operacion:` y un `case` por forma.', 'Los casos con monto inválido llevan una guarda y van primero.', 'La barra `|` también sirve dentro de un patrón: `("deposito" | "retiro", monto)`.']
+  explanation: Cada `case` describe una forma válida, y lo que no calza con ninguna queda a la vista en el último.
+
+# ── 8. random ──
+- id: M2.5-16
+  type: python
+  prompt: |
+    Escribe `generar(cantidad, semilla)`: una lista de operaciones de prueba. Cada una es un diccionario con:
+
+    - `id`: `TX-001`, `TX-002`…
+    - `canal`: al azar entre `app`, `web` y `sucursal`
+    - `monto`: entero al azar de 1000 a 50000
+
+    La misma semilla debe dar los mismos datos.
+  starter: |
+    def generar(cantidad, semilla):
+        pass
+  solution: |
+    import random
+
+    def generar(cantidad, semilla):
+        random.seed(semilla)
+        canales = ["app", "web", "sucursal"]
+        operaciones = []
+        for numero in range(1, cantidad + 1):
+            operaciones.append({
+                "id": f"TX-{numero:03d}",
+                "canal": random.choice(canales),
+                "monto": random.randint(1000, 50000),
+            })
+        return operaciones
+  tests: |
+    datos = generar(200, 7)
+    assert len(datos) == 200
+    assert [d["id"] for d in datos[:2]] == ["TX-001", "TX-002"]
+    assert all(d["canal"] in ("app", "web", "sucursal") for d in datos)
+    assert len({d["canal"] for d in datos}) == 3, "Los canales deben variar"
+    assert all(isinstance(d["monto"], int) and 1000 <= d["monto"] <= 50000 for d in datos)
+    assert len({d["monto"] for d in datos}) > 100, "Los montos deben variar"
+    assert generar(200, 7) == datos, "La misma semilla debe dar los mismos datos"
+    assert generar(200, 8) != datos, "Otra semilla debe dar datos distintos"
+  hints: ['Lo primero es `random.seed(semilla)`.', 'El número con ceros se escribe `f"TX-{numero:03d}"`.', 'Usa `random.choice` y `random.randint`.']
+  explanation: Datos inventados y repetibles permiten probar sin usar información de clientes.
+
+# ── 9. Closures ──
+- id: M2.5-17
+  type: python
+  prompt: |
+    Escribe `crear_acumulador()`. Devuelve una función que recibe un monto, lo suma a lo acumulado y devuelve el total hasta ese momento. Cada acumulador lleva **su propia cuenta**.
+  starter: |
+    def crear_acumulador():
+        pass
+  solution: |
+    def crear_acumulador():
+        total = 0
+
+        def agregar(monto):
+            nonlocal total
+            total += monto
+            return total
+
+        return agregar
+  tests: |
+    caja_1 = crear_acumulador()
+    caja_2 = crear_acumulador()
+    assert caja_1(100) == 100
+    assert caja_1(50) == 150, "Debe recordar lo anterior"
+    assert caja_2(10) == 10, "Cada acumulador lleva su propia cuenta"
+    assert caja_1(0) == 150
+  hints: ['Define una función dentro y devuélvela sin paréntesis.', 'Para cambiar `total` desde adentro hace falta `nonlocal`.']
+  explanation: Cada llamada a `crear_acumulador` crea una variable nueva, que solo su función puede ver.
+
+# ── 10. Decoradores ──
+- id: M2.5-18
+  type: choice
+  prompt: |
+    ¿En qué orden salen las letras?
+
+    ```python
+    def avisar(funcion):
+        print("A")
+        def envoltura():
+            print("B")
+            funcion()
+            print("C")
+        return envoltura
+
+    @avisar
+    def cerrar():
+        print("D")
+
+    print("E")
+    cerrar()
+    ```
+  options:
+    - 'A, E, B, D, C'
+    - 'E, A, B, D, C'
+    - 'A, B, D, C, E'
+    - 'E, B, D, C, A'
+  answer: 0
+  explanation: '`A` sale al definir `cerrar`, que es cuando se aplica el decorador. `B`, `D` y `C` salen recién al llamarla.'
+
+- id: M2.5-19
+  type: python
+  prompt: |
+    Completa el decorador `auditar`. En cada llamada debe agregar a `bitacora` (la lista que sirve de registro) la tupla `(nombre de la función, resultado)` y devolver ese resultado.
+
+    Tiene que servir con cualquier parámetro, y la función decorada debe conservar su nombre.
+  starter: |
+    bitacora = []
+
+    def auditar(funcion):
+        return funcion
+
+    @auditar
+    def comision(monto, tarifa=990):
+        return 0 if monto >= 500000 else tarifa
+  solution: |
+    from functools import wraps
+
+    bitacora = []
+
+    def auditar(funcion):
+        @wraps(funcion)
+        def envoltura(*args, **kwargs):
+            resultado = funcion(*args, **kwargs)
+            bitacora.append((funcion.__name__, resultado))
+            return resultado
+        return envoltura
+
+    @auditar
+    def comision(monto, tarifa=990):
+        return 0 if monto >= 500000 else tarifa
+  tests: |
+    bitacora.clear()
+    assert comision(1000) == 990, "Debe devolver el mismo resultado"
+    assert comision(1000, tarifa=300) == 300, "Los argumentos con nombre también deben pasar"
+    assert bitacora == [("comision", 990), ("comision", 300)], f"La bitácora tiene {bitacora!r}"
+    @auditar
+    def saludo():
+        return "hola"
+    assert saludo() == "hola", "Debe servir para funciones sin parámetros"
+    assert bitacora[-1] == ("saludo", "hola")
+    assert comision.__name__ == "comision", "La función decorada perdió su nombre"
+  hints: ['`auditar` define una `envoltura(*args, **kwargs)` y la devuelve.', 'Guarda el resultado en una variable para anotarlo y devolverlo.', '`@wraps(funcion)` va sobre la envoltura.']
+  explanation: El registro queda escrito una sola vez y se agrega a cualquier función con una línea.
+
+# ── 11. Caso guiado y mini proyecto ──
+- id: M2.5-20
+  type: python
+  prompt: |
+    **Mini proyecto: reporte del día.** Cada línea es `sucursal;canal;monto`. Escribe `reporte(lineas, n)`, que devuelva un diccionario con:
+
+    - `rechazadas`: cuántas líneas no tienen tres partes o traen un monto que no es solo dígitos.
+    - `por_canal`: cuántas operaciones válidas hay por canal.
+    - `ranking`: las `n` sucursales de mayor total, como textos `1. talca: 60000`. Si empatan, va primero la que esté antes en el alfabeto.
+
+    Sucursal y canal van en minúsculas y sin espacios.
+  starter: |
+    def reporte(lineas, n):
+        pass
+  solution: |
+    from collections import Counter, defaultdict
+
+    def reporte(lineas, n):
+        por_canal = Counter()
+        totales = defaultdict(int)
+        rechazadas = 0
+        for linea in lineas:
+            match linea.split(";"):
+                case [sucursal, canal, monto] if monto.isdigit():
+                    por_canal[canal.strip().lower()] += 1
+                    totales[sucursal.strip().lower()] += int(monto)
+                case _:
+                    rechazadas += 1
+        orden = sorted(totales.items(), key=lambda par: (-par[1], par[0]))
+        ranking = []
+        for puesto, (sucursal, total) in enumerate(orden[:n], start=1):
+            ranking.append(f"{puesto}. {sucursal}: {total}")
+        return {"rechazadas": rechazadas, "por_canal": dict(por_canal), "ranking": ranking}
+  tests: |
+    lineas = ["Talca;app;15000", "rancagua ;WEB;230000", "talca;sucursal;abc", "curico;app", "TALCA;web;45000", "arica;app;60000"]
+    r = reporte(lineas, 2)
+    assert r["rechazadas"] == 2, f"rechazadas: {r['rechazadas']}"
+    assert r["por_canal"] == {"app": 2, "web": 2}, f"por_canal: {r['por_canal']}"
+    assert r["ranking"] == ["1. rancagua: 230000", "2. arica: 60000"], f"ranking: {r['ranking']}"
+    todas = reporte(lineas, 10)["ranking"]
+    assert todas == ["1. rancagua: 230000", "2. arica: 60000", "3. talca: 60000"], f"ranking completo: {todas}"
+    assert reporte([], 3) == {"rechazadas": 0, "por_canal": {}, "ranking": []}, "Sin líneas, todo queda vacío"
+  hints: ['Resuélvelo por pasos: primero leer y rechazar, después acumular y al final ordenar.', 'Para desempatar, `key` devuelve `(-total, sucursal)`.', 'El número del puesto sale de `enumerate(..., start=1)`.']
+  explanation: Leer, validar, acumular y ordenar es la estructura de muchos procesos de datos, y aquí cada paso usa la herramienta que le corresponde.

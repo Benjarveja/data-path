@@ -26,6 +26,8 @@ NODOS = {
     ast.Break: "break",
     ast.Continue: "continue",
     ast.Delete: "del",
+    ast.Match: "match",
+    ast.Nonlocal: "nonlocal",
     ast.Starred: "asterisco para repartir (*)",
     ast.Slice: "porción [a:b]",
     ast.In: "operador in",
@@ -58,6 +60,14 @@ def _rasgos(arbol):
                 yield f"import {modulo}"
         if isinstance(nodo, ast.FunctionDef) and nodo.decorator_list:
             yield "decorador"
+        # Los asteriscos de una definición y el ** de una llamada no son nodos propios.
+        if isinstance(nodo, (ast.FunctionDef, ast.Lambda)):
+            if nodo.args.vararg:
+                yield "parámetro con * (como *args)"
+            if nodo.args.kwarg:
+                yield "parámetro con ** (como **kwargs)"
+        if isinstance(nodo, ast.Call) and any(k.arg is None for k in nodo.keywords):
+            yield "repartir un diccionario con **"
         if isinstance(nodo, (ast.For, ast.comprehension, ast.Assign)):
             destinos = nodo.targets if isinstance(nodo, ast.Assign) else [nodo.target]
             if any(isinstance(d, ast.Tuple) for d in destinos):
