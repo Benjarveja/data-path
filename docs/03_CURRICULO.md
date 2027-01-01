@@ -2,7 +2,7 @@
 
 Este archivo dice **qué se enseña**. El avance se marca en `04_CHECKLIST.md`, usando el mismo ID de módulo.
 
-**El orden de la ruta es el orden en que aparecen los módulos. El ID es un nombre fijo y no indica el orden.**
+**El orden de la ruta es el orden en que aparecen los módulos.** En la etapa 2 el número sigue ese orden (renumerada el 31-12-2026); en las demás etapas el ID todavía es solo un nombre y no indica el orden.
 
 La app lee este archivo para armar su mapa, así que hay que respetar el formato de los títulos de etapa y de módulo.
 
@@ -123,83 +123,83 @@ Al terminar: escribes programas ordenados, probados y sin copiar a ciegas.
 - Temas: parámetros y retorno; argumentos por nombre y valores por defecto; alcance; `import`; crear módulos y paquetes propios; `__name__ == "__main__"`; biblioteca estándar; `copy.deepcopy`.
 - Práctica: App.
 
-### M2.24 Herramientas de Python del día a día `[J]`
+### M2.5 Herramientas de Python del día a día `[J]`
 - Temas: `lambda`; `sorted`, `min` y `max` con `key`; `enumerate` y `zip`; `map` y `filter`; `*args` y `**kwargs`; expresiones generadoras; closures y decoradores; `match`; listas de listas; `collections` (`Counter`, `defaultdict`, `deque`); `random`.
 - Práctica: App.
 
-### M2.5 Errores y depuración `[J]`
+### M2.6 Errores y depuración `[J]`
 - Temas: excepciones; `try`/`except`; excepciones propias; estilo EAFP; leer el traceback; depurador; leer código ajeno.
 - Práctica: App, arreglar programas rotos.
 
-### M2.6 Archivos y formatos desde Python `[J]`
+### M2.7 Archivos y formatos desde Python `[J]`
 - Temas: `pathlib`; `with`; `csv`; `json`; codificaciones; `str` frente a `bytes`; archivos grandes por partes.
 - Práctica: App, limpiar y combinar archivos.
 
-### M2.7 Logging y configuración `[J]`
+### M2.8 Logging y configuración `[J]`
 - Temas: `logging` y niveles; configuración; variables de entorno; manejo de secretos.
 - Práctica: App.
 
-### M2.8 Programación orientada a objetos `[J]`
+### M2.9 Programación orientada a objetos `[J]`
 - Temas: clases y objetos; métodos; atributos de clase; `__str__`; encapsulamiento y polimorfismo; composición y herencia; `super()`; `dataclass`.
 - Práctica: App.
 
-### M2.9 Entornos y dependencias `[J]`
+### M2.10 Entornos y dependencias `[J]`
 - Temas: entornos virtuales; `pip` y `uv`; `pyproject.toml`; versiones fijadas; conda; reconocer Poetry y pyenv.
 - Práctica: Simulador y Misión en Codespaces.
 
-### M2.10 Pruebas `[J]`
+### M2.11 Pruebas `[J]`
 - Temas: `pytest`; casos límite; fixtures; mocks; pruebas unitarias y de integración; reconocer `unittest`.
 - Práctica: App, escribir pruebas que detecten errores sembrados.
 
-### M2.18 Python y bases de datos `[J]`
+### M2.12 Python y bases de datos `[J]`
 - Temas: controladores (psycopg); SQLAlchemy; consultas con parámetros; transacciones desde el código; cargas masivas; pools de conexiones.
 - Práctica: App.
 
-### M2.19 Consumir APIs con Python `[J]`
+### M2.13 Consumir APIs con Python `[J]`
 - Temas: requests y httpx; autenticación; paginación; reintentos con espera creciente; límites de uso; web scraping y sus límites legales; BeautifulSoup y Scrapy.
 - Práctica: App con API simulada.
 
-### M2.20 Notebooks y exploración `[J]`
+### M2.14 Notebooks y exploración `[J]`
 - Temas: Jupyter; explorar datos; buenas prácticas; cuándo pasar de notebook a script; JupyterLab y Google Colab.
 - Práctica: Misión en Codespaces.
 
-### M2.21 Programas de línea de comandos y validación `[J]`
+### M2.15 Programas de línea de comandos y validación `[J]`
 - Temas: argumentos con argparse o Typer; validar datos con Pydantic; códigos de salida.
 - Práctica: App.
 
-### M2.11 Calidad de código `[SSR]`
+### M2.16 Calidad de código `[SSR]`
 - Temas: tipado y `mypy`; `ruff`; formato; nombres; funciones pequeñas; principios de diseño; refactorizar.
 - Práctica: App y Diseño.
 
-### M2.12 Algoritmos y complejidad `[SSR]`
+### M2.17 Algoritmos y complejidad `[SSR]`
 - Temas: notación Big O; búsqueda y ordenamiento; recursión; tablas hash; colas, pilas, árboles y grafos.
 - Práctica: App, problemas de entrevista.
 
-### M2.13 Generadores y memoria `[SSR]`
+### M2.18 Generadores y memoria `[SSR]`
 - Temas: iteradores; `yield`; procesamiento en flujo; uso de memoria.
 - Práctica: App.
 
-### M2.22 Crear APIs para entregar datos `[SSR]`
+### M2.19 Crear APIs para entregar datos `[SSR]`
 - Temas: FastAPI; validación; paginación; autenticación; documentación automática.
 - Práctica: Misión.
 
-### M2.23 Patrones de diseño para pipelines `[SSR]`
+### M2.20 Patrones de diseño para pipelines `[SSR]`
 - Temas: separar lógica de entrada y salida; configuración en vez de código repetido; ingesta dirigida por metadatos; patrones factory, strategy y adapter; declarativo frente a imperativo.
 - Práctica: Diseño.
 
-### M2.14 Concurrencia y paralelismo `[SR]`
+### M2.21 Concurrencia y paralelismo `[SR]`
 - Temas: hilos, procesos y `asyncio`; GIL; tareas de CPU y de entrada/salida.
 - Práctica: Simulador y Misión.
 
-### M2.15 Rendimiento y perfilado `[SR]`
+### M2.22 Rendimiento y perfilado `[SR]`
 - Temas: medir antes de optimizar; perfiladores; cuellos de botella; vectorización.
 - Práctica: Misión.
 
-### M2.16 Librerías internas y empaquetado `[SR]`
+### M2.23 Librerías internas y empaquetado `[SR]`
 - Temas: diseño de APIs; versionado semántico; publicar paquetes; documentación.
 - Práctica: Misión.
 
-### M2.17 Otros lenguajes del oficio `[SR]`
+### M2.24 Otros lenguajes del oficio `[SR]`
 - Temas: leer Java y Scala; cuándo importan en Spark, Kafka y Flink.
 - Práctica: Caso.
 

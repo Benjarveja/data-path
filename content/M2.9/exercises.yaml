@@ -1,52 +1,129 @@
 - id: M2.9-01
-  type: order
-  prompt: Ordena los pasos para empezar un proyecto con `venv` y `pip`.
-  items:
-    - Crear la carpeta del proyecto y entrar en ella
-    - '`python -m venv .venv`'
-    - Activar el entorno virtual
-    - '`pip install` de las librerías'
-    - Guardar las versiones en `requirements.txt`
-  explanation: Si instalas antes de activar, las librerías quedan fuera del entorno.
+  type: python
+  prompt: |
+    Completa la clase `Cuenta`: `depositar(monto)` suma y `girar(monto)` resta. Ambos lanzan `ValueError` si el monto no es positivo, y `girar` también si no alcanza.
+  starter: |
+    class Cuenta:
+        def __init__(self, saldo=0):
+            self.saldo = saldo
+
+        def depositar(self, monto):
+            pass
+
+        def girar(self, monto):
+            pass
+  solution: |
+    class Cuenta:
+        def __init__(self, saldo=0):
+            self.saldo = saldo
+
+        def depositar(self, monto):
+            if monto <= 0:
+                raise ValueError("Monto inválido")
+            self.saldo += monto
+
+        def girar(self, monto):
+            if monto <= 0 or monto > self.saldo:
+                raise ValueError("Monto inválido o saldo insuficiente")
+            self.saldo -= monto
+  tests: |
+    c = Cuenta()
+    c.depositar(1000)
+    c.girar(300)
+    assert c.saldo == 700
+    def falla(f, x):
+        try:
+            f(x)
+        except ValueError:
+            return True
+        return False
+    assert falla(c.depositar, 0)
+    assert falla(c.girar, 10_000)
+    assert c.saldo == 700, "Una operación rechazada no debe cambiar el saldo"
+    assert Cuenta().saldo == 0
+  explanation: La clase protege sus propias reglas; quien la usa no puede dejarla en un estado inválido por estos métodos.
 
 - id: M2.9-02
-  type: match
-  prompt: ¿Se sube a Git?
-  categories: [Se sube, No se sube]
-  items:
-    - { text: pyproject.toml, category: Se sube }
-    - { text: uv.lock, category: Se sube }
-    - { text: '.venv/', category: No se sube }
-    - { text: '.env con claves', category: No se sube }
-    - { text: carga.py, category: Se sube }
-  explanation: Se versiona lo que describe el proyecto; no lo que se puede reconstruir ni los secretos.
+  type: python
+  prompt: |
+    Define la `dataclass` inmutable `Venta` con `id: int`, `sucursal: str` y `monto: int`, y la función `total(ventas)`.
+  starter: |
+    from dataclasses import dataclass
+  solution: |
+    from dataclasses import dataclass
+
+    @dataclass(frozen=True)
+    class Venta:
+        id: int
+        sucursal: str
+        monto: int
+
+    def total(ventas):
+        return sum(v.monto for v in ventas)
+  tests: |
+    a = Venta(1, "talca", 500)
+    assert a == Venta(1, "talca", 500), "Dos ventas iguales deben compararse como iguales"
+    assert total([a, Venta(2, "talca", 100)]) == 600
+    assert total([]) == 0
+    try:
+        a.monto = 0
+        congelada = False
+    except AttributeError:
+        congelada = True
+    assert congelada, "Debe ser inmutable: frozen=True"
+    assert len({a, Venta(1, "talca", 500)}) == 1
+  hints: ['@dataclass(frozen=True) encima de la clase.']
+  explanation: Al ser inmutable e igual por valor, sirve para detectar duplicados con un conjunto.
 
 - id: M2.9-03
-  type: choice
-  prompt: El programa funciona en tu equipo y falla en el servidor con un método que "no existe". ¿Causa más probable?
-  options:
-    - El servidor tiene instalada otra versión de la librería
-    - El servidor lee Python más lento
-    - Falta memoria
-  answer: 0
-  explanation: Un archivo de bloqueo garantiza las mismas versiones en ambos.
+  type: python
+  prompt: |
+    Usa **composición**: `Pipeline(lector, escritor).ejecutar()` debe leer las filas, quitar las vacías y entregarlas al escritor. Devuelve cuántas escribió.
+  starter: |
+    class Pipeline:
+        def __init__(self, lector, escritor):
+            pass
+
+        def ejecutar(self):
+            pass
+  solution: |
+    class Pipeline:
+        def __init__(self, lector, escritor):
+            self.lector = lector
+            self.escritor = escritor
+
+        def ejecutar(self):
+            filas = [f for f in self.lector.leer() if f]
+            self.escritor.guardar(filas)
+            return len(filas)
+  tests: |
+    class LectorFalso:
+        def leer(self):
+            return ["a", "", "b"]
+    class EscritorFalso:
+        def guardar(self, filas):
+            self.recibido = filas
+    destino = EscritorFalso()
+    assert Pipeline(LectorFalso(), destino).ejecutar() == 2
+    assert destino.recibido == ["a", "b"]
+  explanation: Las piezas falsas permiten probar el pipeline sin archivos ni base de datos.
 
 - id: M2.9-04
-  type: regex
-  prompt: |
-    Escribe una expresión que acepte una versión **exacta** con la forma `mayor.menor.parche`, solo números.
-  match: ['2.32.3', '1.0.0', '10.4.12']
-  reject: ['2.32', 'v2.32.3', '2.32.3-rc1', 'a.b.c']
-  solution: '^\d+\.\d+\.\d+$'
-  hints: ['\d+ es uno o más dígitos y \. es un punto.']
-  explanation: Las anclas impiden aceptar prefijos o sufijos.
+  type: choice
+  prompt: ¿Qué relación conviene modelar con composición?
+  options:
+    - Un reporte que tiene una fuente de datos que puede cambiar
+    - Una cuenta corriente que es un tipo de cuenta
+    - Un número entero que es un número
+  answer: 0
+  explanation: '"Tiene un" es composición; "es un" es herencia.'
 
 - id: M2.9-05
   type: choice
-  prompt: Actualizas una librería de la versión 2.9.0 a la 3.0.0. ¿Qué esperas?
+  prompt: Necesitas convertir un texto de fecha a otro formato. No guarda nada entre llamadas. ¿Qué escribes?
   options:
-    - Posibles cambios incompatibles; hay que leer las notas y probar
-    - Solo correcciones menores
-    - Ningún cambio de comportamiento
+    - Una función
+    - Una clase con un solo método
+    - Una jerarquía de clases
   answer: 0
-  explanation: Cambió el número mayor.
+  explanation: Sin estado que proteger, una función es más simple.

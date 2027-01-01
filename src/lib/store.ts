@@ -2,6 +2,7 @@ import { openDB, type IDBPDatabase } from 'idb'
 import { useSyncExternalStore } from 'react'
 import type { Attempt, Backup, Note, Report } from './backup'
 import { applyAttempt, type ExerciseState } from './progress'
+import { renumberData, renumberDrafts } from './renumber'
 
 const STORES = ['exercises', 'notes', 'reports', 'attempts'] as const
 
@@ -16,6 +17,8 @@ class Store {
   reports: Report[] = []
   persistent = true
   loaded = false
+  /** Otra pestaña con la versión anterior impide actualizar lo guardado. */
+  blocked = false
   version = 0
   private db?: IDBPDatabase
   private listeners = new Set<() => void>()
@@ -32,14 +35,42 @@ class Store {
 
   async init() {
     try {
-      this.db = await openDB('data-path', 1, {
-        upgrade(db) {
-          db.createObjectStore('exercises', { keyPath: 'id' })
-          db.createObjectStore('notes', { keyPath: 'moduleId' })
-          db.createObjectStore('reports', { keyPath: 'id', autoIncrement: true })
-          db.createObjectStore('attempts', { keyPath: 'id', autoIncrement: true })
+      let renumbered = false
+      this.db = await openDB('data-path', 2, {
+        async upgrade(db, oldVersion, _newVersion, tx) {
+          if (oldVersion < 1) {
+            db.createObjectStore('exercises', { keyPath: 'id' })
+            db.createObjectStore('notes', { keyPath: 'moduleId' })
+            db.createObjectStore('reports', { keyPath: 'id', autoIncrement: true })
+            db.createObjectStore('attempts', { keyPath: 'id', autoIncrement: true })
+            return
+          }
+          // Versión 2: la etapa 2 cambió de números. Todo ocurre en la misma
+          // transacción: o se mueve completo o queda como estaba.
+          const data = renumberData({
+            exercises: await tx.objectStore('exercises').getAll(),
+            notes: await tx.objectStore('notes').getAll(),
+            reports: await tx.objectStore('reports').getAll(),
+            attempts: await tx.objectStore('attempts').getAll(),
+          })
+          for (const name of STORES) {
+            await tx.objectStore(name).clear()
+            for (const item of data[name]) await tx.objectStore(name).put(item)
+          }
+          renumbered = true
+        },
+        blocked: () => {
+          this.blocked = true
+          this.changed()
+        },
+        // Si una versión más nueva necesita actualizar, esta pestaña le deja paso.
+        blocking: () => {
+          this.db?.close()
+          location.reload()
         },
       })
+      this.blocked = false
+      if (renumbered) renumberDrafts()
       await this.reload()
     } catch {
       this.persistent = false
@@ -85,7 +116,7 @@ class Store {
   async export(): Promise<Backup> {
     return {
       app: 'data-path',
-      version: 1,
+      version: 2,
       exportedAt: new Date().toISOString(),
       exercises: [...this.states.values()],
       notes: [...this.notes.values()],
@@ -115,7 +146,7 @@ class Store {
   reset() {
     return this.replace({
       app: 'data-path',
-      version: 1,
+      version: 2,
       exportedAt: '',
       exercises: [],
       notes: [],

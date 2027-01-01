@@ -1,4 +1,4 @@
-- id: M2.21-01
+- id: M2.15-01
   type: python
   prompt: |
     Completa `crear_parser()`: argumento obligatorio `archivo`, opción `--limite` entera (por defecto 100) y bandera `--simular`.
@@ -25,7 +25,7 @@
   hints: ['add_argument con type=int; para la bandera, action="store_true".']
   explanation: argparse convierte los tipos y escribe la ayuda por ti.
 
-- id: M2.21-02
+- id: M2.15-02
   type: python
   prompt: |
     Escribe `validar(fila)`: recibe un diccionario de textos y devuelve `{"id": int, "monto": int}`. Si falta un campo, no es un número o el monto no es mayor que cero, lanza `ValueError`.
@@ -56,7 +56,7 @@
   hints: ['int() ya lanza ValueError; falta convertir el KeyError.']
   explanation: Quien llama solo necesita atrapar un tipo de error.
 
-- id: M2.21-03
+- id: M2.15-03
   type: python
   prompt: |
     Escribe `main(argv)` que sume los números recibidos como argumentos, imprima el total y devuelva `0`. Si alguno no es número, escribe `error` y devuelve `2`.
@@ -83,7 +83,7 @@
     assert correr(["1", "x"]) == (2, "error")
   explanation: El código de salida permite que otro programa sepa si todo salió bien.
 
-- id: M2.21-04
+- id: M2.15-04
   type: choice
   prompt: ¿Para qué sirve una opción como `--simular` en un proceso que borra datos antiguos?
   options:
@@ -93,7 +93,7 @@
   answer: 0
   explanation: Es una red de seguridad barata antes de una operación irreversible.
 
-- id: M2.21-05
+- id: M2.15-05
   type: order
   prompt: Ordena lo que debe hacer un programa de carga bien hecho.
   items:

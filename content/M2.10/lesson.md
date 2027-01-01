@@ -1,75 +1,69 @@
 ## Qué vas a lograr
 
-- Escribir pruebas que demuestren que tu código funciona.
-- Pensar en **casos límite**.
-- Distinguir pruebas unitarias de integración.
+- Entender qué es una **dependencia**.
+- Crear **entornos virtuales**.
+- Fijar versiones para que tu programa funcione igual en otra máquina.
 
-## Qué es una prueba
+## El problema
 
-Código que ejecuta tu código y **verifica el resultado**.
+Tus programas usan librerías de terceros. Dos proyectos pueden necesitar versiones distintas de la misma. Si las instalas todas juntas, se pisan.
 
-```python
-def test_total_con_iva():
-    assert total_con_iva(1000) == 1190
-    assert total_con_iva(0) == 0
-```
+## Entorno virtual
 
-`assert` no hace nada si la condición es verdadera y lanza un error si es falsa.
-
-## pytest
-
-La herramienta más usada: busca archivos `test_*.py` y funciones `test_*`, y muestra qué falló.
+Es una carpeta con su propio Python y sus propias librerías, **una por proyecto**.
 
 ```bash
-pytest
+python -m venv .venv
+source .venv/bin/activate        # Linux y macOS
+.venv\Scripts\activate           # Windows
+pip install requests
 ```
 
-```python
-import pytest
+La carpeta `.venv` **no se sube a Git**: se puede reconstruir.
 
-def test_monto_negativo():
-    with pytest.raises(ValueError):
-        girar(100, -1)
+## Declarar dependencias
+
+La forma clásica:
+
+```bash
+pip freeze > requirements.txt
+pip install -r requirements.txt
 ```
 
-Una **fixture** prepara algo que varias pruebas necesitan (datos, una carpeta temporal):
+La forma actual es `pyproject.toml`, que describe el proyecto:
 
-```python
-@pytest.fixture
-def ventas():
-    return [("talca", 100)]
-
-def test_resumen(ventas):
-    assert resumen(ventas) == {"talca": 100}
+```toml
+[project]
+name = "carga-ventas"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = ["requests>=2.32,<3"]
 ```
 
-## Casos límite
+## uv
 
-Donde se esconden los errores:
+**uv** es una herramienta rápida que crea el entorno, instala y genera un archivo de bloqueo:
 
-- lista **vacía**, un solo elemento, elementos repetidos;
-- cero, negativos, números enormes;
-- texto vacío, con espacios, con tildes;
-- valores faltantes (`None`);
-- el borde exacto: si la regla es "más de 1.000", prueba 1.000 y 1.001.
+```bash
+uv init carga-ventas
+uv add requests
+uv run python carga.py
+```
 
-## Unitarias, integración y mocks
+El **archivo de bloqueo** (`uv.lock`) guarda las versiones exactas de todo, incluidas las dependencias de las dependencias. Sí se sube a Git.
 
-- **Unitaria**: una función aislada. Rápida.
-- **Integración**: varias piezas juntas (tu código con una base de datos real de pruebas).
-- **Mock**: un reemplazo falso de algo externo (una API, el reloj) para probar sin depender de él.
+## Versiones
 
-## Una buena prueba
-
-Falla cuando el código está mal. Si nunca la has visto fallar, no sabes si sirve.
+`2.32.3` = **mayor.menor.parche**. Por convención (versionado semántico), un cambio de número mayor puede romper tu código.
 
 ## Errores comunes
 
-- Probar solo el caso feliz.
-- Pruebas que dependen del orden o de la fecha de hoy.
-- Usar datos personales reales en las pruebas.
+- `pip install` sin activar el entorno.
+- No fijar versiones: "en mi computador funciona".
+- Instalar un paquete con nombre parecido al real. Revisa el nombre: existen paquetes maliciosos que imitan a los conocidos.
 
 ## Para profundizar
 
-- https://docs.pytest.org/
-- En esta app escribes las verificaciones con `assert`; pytest lo usarás en tu equipo o en Codespaces.
+- https://packaging.python.org/
+- https://docs.astral.sh/uv/
+- En la app no se instalan librerías reales. Lo harás en la misión en Codespaces cuando esté disponible.

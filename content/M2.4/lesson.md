@@ -595,8 +595,8 @@ Salida:
 | `statistics` | Promedio, mediana | aquí |
 | `datetime` | Fechas y horas | aquí y M3.8 |
 | `copy` | Copias completas | parte 6 |
-| `collections` | Contar y agrupar | M2.24 |
-| `csv`, `json`, `pathlib` | Archivos | M2.6 |
+| `collections` | Contar y agrupar | M2.5 |
+| `csv`, `json`, `pathlib` | Archivos | M2.7 |
 | `decimal` | Dinero con centavos | M3.8 |
 
 Antes de escribir una función, busca si ya existe: la de la biblioteca está más probada que la tuya.
@@ -867,7 +867,7 @@ Salida:
 6K
 ```
 
-En tu computador, estos archivos estarían en la carpeta del proyecto y ejecutarías el principal desde la terminal (M1.1) con `python cierre.py`. Las librerías que no vienen con Python se instalan aparte; eso se ve en M2.9.
+En tu computador, estos archivos estarían en la carpeta del proyecto y ejecutarías el principal desde la terminal (M1.1) con `python cierre.py`. Las librerías que no vienen con Python se instalan aparte; eso se ve en M2.10.
 
 <!-- ejercicio M2.4-16 -->
 
@@ -1037,7 +1037,7 @@ Salida:
 Reglas correctas
 ```
 
-Los botones **Comprobar** de esta app funcionan así. No lo uses para rechazar datos que llegan de afuera: Python permite ejecutar un programa con los `assert` desactivados. Las pruebas en serio se ven en M2.10.
+Los botones **Comprobar** de esta app funcionan así. No lo uses para rechazar datos que llegan de afuera: Python permite ejecutar un programa con los `assert` desactivados. Las pruebas en serio se ven en M2.11.
 
 ### Una buena función
 
@@ -1181,4 +1181,4 @@ Para que un bloque se ejecute solo cuando el archivo se ejecuta directamente y n
 - Tutorial oficial, módulos y paquetes: https://docs.python.org/es/3/tutorial/modules.html
 - Índice de la biblioteca estándar: https://docs.python.org/es/3/library/index.html
 - Guía de docstrings, PEP 257 (en inglés): https://peps.python.org/pep-0257/
-- Lo que este módulo **no** cubre: `lambda`, `*args` y `**kwargs`, closures y decoradores (M2.24), capturar errores con `try` (M2.5), programar con clases (M2.8), instalar librerías y entornos virtuales (M2.9), pruebas automáticas (M2.10) y recursión (M2.12).
+- Lo que este módulo **no** cubre: `lambda`, `*args` y `**kwargs`, closures y decoradores (M2.5), capturar errores con `try` (M2.6), programar con clases (M2.9), instalar librerías y entornos virtuales (M2.10), pruebas automáticas (M2.11) y recursión (M2.17).

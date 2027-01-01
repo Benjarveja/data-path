@@ -1,88 +1,65 @@
 ## Qué vas a lograr
 
-- Entender **clases** y **objetos**.
-- Usar `dataclass`.
-- Elegir entre composición y herencia.
+- Registrar lo que hace un programa con `logging`.
+- Separar la **configuración** del código.
+- Manejar **secretos** sin exponerlos.
 
-## Clase y objeto
+Un proceso que corre de madrugada no tiene a nadie mirando. Los registros son la única forma de saber qué pasó.
 
-Una **clase** es un molde; un **objeto** es un caso concreto. Juntan datos (**atributos**) y comportamiento (**métodos**).
-
-```python
-class Cuenta:
-    def __init__(self, titular, saldo=0):
-        self.titular = titular
-        self.saldo = saldo
-
-    def depositar(self, monto):
-        if monto <= 0:
-            raise ValueError("Monto inválido")
-        self.saldo += monto
-
-cuenta = Cuenta("Ana")
-cuenta.depositar(500)
-```
-
-`__init__` inicializa el objeto; `self` es el propio objeto.
-
-## dataclass
-
-Para clases que principalmente guardan datos:
+## logging en vez de print
 
 ```python
-from dataclasses import dataclass
+import logging
 
-@dataclass(frozen=True)
-class Venta:
-    id: int
-    sucursal: str
-    monto: int
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+log = logging.getLogger(__name__)
 
-Venta(1, "talca", 500) == Venta(1, "talca", 500)   # True
+log.info("Inicio de la carga")
+log.warning("Llegaron %s filas sin sucursal", 12)
+log.error("No se pudo conectar")
 ```
 
-Escribe por ti la inicialización, la comparación y la representación. `frozen=True` impide modificarla.
+| Nivel | Para |
+| --- | --- |
+| `DEBUG` | detalle para investigar |
+| `INFO` | hitos normales |
+| `WARNING` | algo raro, se continúa |
+| `ERROR` | una operación falló |
+| `CRITICAL` | no se puede seguir |
 
-## Sumar o buscar en una sola línea
+El nivel configurado filtra: con `INFO` no se muestran los `DEBUG`. Dentro de un `except`, `log.exception("...")` incluye el traceback.
 
-Cuando solo quieres un resultado (no una lista), puedes pasarle a la función una comprensión sin corchetes, llamada **expresión generadora**:
+Un buen registro dice **qué**, **cuánto** y **con qué**: "cargadas 1.240 filas de ventas_2026-03-05.csv en 8 s".
+
+## Nunca en los registros
+
+Contraseñas, tokens, números de tarjeta ni datos personales. Los registros se copian y se guardan mucho tiempo.
+
+## Configuración
+
+Lo que cambia entre ambientes (rutas, servidores, límites) no va escrito en el código:
 
 ```python
-ventas = [Venta(1, "talca", 500), Venta(2, "talca", 300)]
-total = sum(v.monto for v in ventas)         # 800
-hay_grandes = any(v.monto > 400 for v in ventas)   # True
+import os
+
+limite = int(os.environ.get("LIMITE_FILAS", "1000"))
+servidor = os.environ["BD_SERVIDOR"]     # si falta, falla de inmediato
 ```
 
-Calcula los valores uno a uno, sin construir una lista intermedia en memoria.
+Fallar al comienzo es mejor que fallar a mitad del proceso.
 
-## Herencia y composición
+## Secretos
 
-**Herencia**: "es un". `class CuentaVista(Cuenta)`. Reutiliza y puede redefinir métodos.
-
-**Composición**: "tiene un". Un `Pipeline` tiene un lector y un escritor:
-
-```python
-class Pipeline:
-    def __init__(self, lector, escritor):
-        self.lector = lector
-        self.escritor = escritor
-
-    def ejecutar(self):
-        self.escritor.guardar(self.lector.leer())
-```
-
-Prefiere composición: permite cambiar piezas (por ejemplo, un escritor falso para probar).
-
-## Cuándo no usar clases
-
-Si es una sola operación sin estado, una **función** es mejor. No conviertas todo en clases.
+- Variables de entorno o un gestor de secretos.
+- Un archivo `.env` local **agregado a `.gitignore`**.
+- Si un secreto se subió a Git, **cámbialo**: borrar el archivo no lo quita del historial.
 
 ## Errores comunes
 
-- Olvidar `self`.
-- Atributos definidos en la clase (no en `__init__`) y compartidos entre objetos.
-- Jerarquías de herencia profundas que nadie entiende.
+- Usar `print` en procesos desatendidos.
+- Registrar todo como `ERROR`: se deja de mirar.
+- Valores por defecto para credenciales.
 
 ## Para profundizar
 
-- https://docs.python.org/es/3/tutorial/classes.html
+- https://docs.python.org/es/3/howto/logging.html

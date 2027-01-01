@@ -336,7 +336,7 @@ try {
     await page.reload()
     for (const hash of [
       '',
-      '#/m/M2.6',
+      '#/m/M2.7',
       '#/m/M2.3',
       '#/m/M2.3/leccion/1',
       '#/m/M2.3/leccion/4',
@@ -349,7 +349,7 @@ try {
       '#/m/M1.1/practica/M1.1-02',
       '#/m/M1.5/practica/M1.5-04',
       '#/m/M1.7/practica/M1.7-02',
-      '#/m/M2.6/practica/M2.6-02',
+      '#/m/M2.7/practica/M2.7-02',
       '#/m/M0.1/notas',
       '#/repaso',
       '#/diagnostico/0',
@@ -384,9 +384,9 @@ try {
   await phone.waitForFunction(() => localStorage.getItem('data-path:aviso-guardado') === 'oculto')
   for (const [hash, name] of [
     ['', 'ruta'],
-    ['#/m/M2.6', 'leccion'],
+    ['#/m/M2.7', 'leccion'],
     ['#/m/M1.5/practica/M1.5-01', 'api'],
-    ['#/m/M2.6/practica/M2.6-02', 'python'],
+    ['#/m/M2.7/practica/M2.7-02', 'python'],
     ['#/m/M0.4/practica/M0.4-01', 'procesos'],
     ['#/m/M0.5/practica/M0.5-01', 'explorador'],
     ['#/laboratorio/terminal', 'terminal'],
@@ -426,6 +426,45 @@ try {
       }
     }
   }
+
+  // Quien tenía progreso antes de renumerar la etapa 2 lo encuentra en su módulo
+  const old = await open({ width: 1280, height: 860 })
+  await old.route('**/__vacio', (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html>' }))
+  await old.goto(`${base}__vacio`)
+  await old.evaluate(async () => {
+    localStorage.setItem('data-path:aviso-guardado', 'oculto')
+    localStorage.setItem('data-path:draft:M2.6-01', '# borrador de archivos')
+    // La base tal como la dejaba la versión 1, con los números antiguos
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('data-path', 1)
+      request.onupgradeneeded = () => {
+        request.result.createObjectStore('exercises', { keyPath: 'id' })
+        request.result.createObjectStore('notes', { keyPath: 'moduleId' })
+        request.result.createObjectStore('reports', { keyPath: 'id', autoIncrement: true })
+        request.result.createObjectStore('attempts', { keyPath: 'id', autoIncrement: true })
+      }
+      request.onsuccess = () => resolve(request.result)
+      request.onerror = () => reject(request.error)
+    })
+    const tx = db.transaction(['exercises', 'notes'], 'readwrite')
+    const solved = { solved: true, attempts: 1, fails: 0, lastCorrect: true, box: 1, due: 0, updatedAt: 0 }
+    tx.objectStore('exercises').put({ id: 'M2.5-01', ...solved })
+    tx.objectStore('notes').put({ moduleId: 'M2.6', text: 'nota sobre archivos', bookmarked: false })
+    await new Promise((resolve) => (tx.oncomplete = resolve))
+    db.close()
+  })
+  await old.goto(`${base}#/m/M2.7/notas`)
+  await old.waitForFunction(() => document.querySelector('textarea')?.value === 'nota sobre archivos')
+  await old.goto(`${base}#/m/M2.6/practica/M2.6-01`)
+  await old.getByText('Ya lo resolviste').waitFor()
+  assert.deepEqual(
+    await old.evaluate(() => [
+      localStorage.getItem('data-path:draft:M2.6-01'),
+      localStorage.getItem('data-path:draft:M2.7-01'),
+    ]),
+    [null, '# borrador de archivos'],
+    'el borrador no se movió con su módulo',
+  )
 
   // Sin conexión: la app instalada vuelve a abrir
   await go('')

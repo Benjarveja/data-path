@@ -1,69 +1,88 @@
 ## Qué vas a lograr
 
-- Entender qué es una **dependencia**.
-- Crear **entornos virtuales**.
-- Fijar versiones para que tu programa funcione igual en otra máquina.
+- Entender **clases** y **objetos**.
+- Usar `dataclass`.
+- Elegir entre composición y herencia.
 
-## El problema
+## Clase y objeto
 
-Tus programas usan librerías de terceros. Dos proyectos pueden necesitar versiones distintas de la misma. Si las instalas todas juntas, se pisan.
+Una **clase** es un molde; un **objeto** es un caso concreto. Juntan datos (**atributos**) y comportamiento (**métodos**).
 
-## Entorno virtual
+```python
+class Cuenta:
+    def __init__(self, titular, saldo=0):
+        self.titular = titular
+        self.saldo = saldo
 
-Es una carpeta con su propio Python y sus propias librerías, **una por proyecto**.
+    def depositar(self, monto):
+        if monto <= 0:
+            raise ValueError("Monto inválido")
+        self.saldo += monto
 
-```bash
-python -m venv .venv
-source .venv/bin/activate        # Linux y macOS
-.venv\Scripts\activate           # Windows
-pip install requests
+cuenta = Cuenta("Ana")
+cuenta.depositar(500)
 ```
 
-La carpeta `.venv` **no se sube a Git**: se puede reconstruir.
+`__init__` inicializa el objeto; `self` es el propio objeto.
 
-## Declarar dependencias
+## dataclass
 
-La forma clásica:
+Para clases que principalmente guardan datos:
 
-```bash
-pip freeze > requirements.txt
-pip install -r requirements.txt
+```python
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Venta:
+    id: int
+    sucursal: str
+    monto: int
+
+Venta(1, "talca", 500) == Venta(1, "talca", 500)   # True
 ```
 
-La forma actual es `pyproject.toml`, que describe el proyecto:
+Escribe por ti la inicialización, la comparación y la representación. `frozen=True` impide modificarla.
 
-```toml
-[project]
-name = "carga-ventas"
-version = "0.1.0"
-requires-python = ">=3.12"
-dependencies = ["requests>=2.32,<3"]
+## Sumar o buscar en una sola línea
+
+Cuando solo quieres un resultado (no una lista), puedes pasarle a la función una comprensión sin corchetes, llamada **expresión generadora**:
+
+```python
+ventas = [Venta(1, "talca", 500), Venta(2, "talca", 300)]
+total = sum(v.monto for v in ventas)         # 800
+hay_grandes = any(v.monto > 400 for v in ventas)   # True
 ```
 
-## uv
+Calcula los valores uno a uno, sin construir una lista intermedia en memoria.
 
-**uv** es una herramienta rápida que crea el entorno, instala y genera un archivo de bloqueo:
+## Herencia y composición
 
-```bash
-uv init carga-ventas
-uv add requests
-uv run python carga.py
+**Herencia**: "es un". `class CuentaVista(Cuenta)`. Reutiliza y puede redefinir métodos.
+
+**Composición**: "tiene un". Un `Pipeline` tiene un lector y un escritor:
+
+```python
+class Pipeline:
+    def __init__(self, lector, escritor):
+        self.lector = lector
+        self.escritor = escritor
+
+    def ejecutar(self):
+        self.escritor.guardar(self.lector.leer())
 ```
 
-El **archivo de bloqueo** (`uv.lock`) guarda las versiones exactas de todo, incluidas las dependencias de las dependencias. Sí se sube a Git.
+Prefiere composición: permite cambiar piezas (por ejemplo, un escritor falso para probar).
 
-## Versiones
+## Cuándo no usar clases
 
-`2.32.3` = **mayor.menor.parche**. Por convención (versionado semántico), un cambio de número mayor puede romper tu código.
+Si es una sola operación sin estado, una **función** es mejor. No conviertas todo en clases.
 
 ## Errores comunes
 
-- `pip install` sin activar el entorno.
-- No fijar versiones: "en mi computador funciona".
-- Instalar un paquete con nombre parecido al real. Revisa el nombre: existen paquetes maliciosos que imitan a los conocidos.
+- Olvidar `self`.
+- Atributos definidos en la clase (no en `__init__`) y compartidos entre objetos.
+- Jerarquías de herencia profundas que nadie entiende.
 
 ## Para profundizar
 
-- https://packaging.python.org/
-- https://docs.astral.sh/uv/
-- En la app no se instalan librerías reales. Lo harás en la misión en Codespaces cuando esté disponible.
+- https://docs.python.org/es/3/tutorial/classes.html

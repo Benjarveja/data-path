@@ -1,79 +1,106 @@
 - id: M2.7-01
   type: python
   prompt: |
-    Configura `logging` desde nivel `INFO` con formato `"%(levelname)s: %(message)s"`, y registra un `INFO` con el texto `inicio` y un `WARNING` con `faltan datos`.
+    Suma la columna `monto` de `ventas.csv` en la variable `total`.
+  files:
+    ventas.csv: |
+      sucursal,monto
+      talca,100
+      rancagua,500
+      talca,250
   starter: |
-    import logging
+    import csv
+    total = 0
   solution: |
-    import logging
+    import csv
 
-    logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
-    logging.info("inicio")
-    logging.warning("faltan datos")
+    total = 0
+    with open("ventas.csv", encoding="utf-8", newline="") as f:
+        for fila in csv.DictReader(f):
+            total += int(fila["monto"])
   tests: |
-    assert __salida__.splitlines() == ["INFO: inicio", "WARNING: faltan datos"], f"Salida: {__salida__!r}"
-  hints: ['logging.basicConfig(level=..., format=...)']
-  explanation: Sin configurar, el nivel por defecto es WARNING y el INFO no aparecería.
+    assert total == 850, f"Se obtuvo {total}"
+  hints: ['csv.DictReader entrega cada fila como diccionario.', 'Convierte con int() antes de sumar.']
+  explanation: Recorrer fila por fila funciona igual con 3 filas que con 30 millones.
 
 - id: M2.7-02
   type: python
   prompt: |
-    Escribe `leer_config(entorno)` que reciba un diccionario como `os.environ` y devuelva `{"servidor": ..., "limite": ...}`. `BD_SERVIDOR` es obligatorio (lanza `KeyError` si falta) y `LIMITE` es opcional, por defecto `1000`, como entero.
+    Lee `clientes.csv` y escribe `activos.csv` con **solo** los clientes activos (`si`), conservando el encabezado y las columnas. Ojo: un nombre tiene una coma.
+  files:
+    clientes.csv: |
+      id,nombre,activo
+      1,"Soto, Ana",si
+      2,Luis Pérez,no
+      3,Marta Díaz,si
   starter: |
-    def leer_config(entorno):
-        pass
+    import csv
   solution: |
-    def leer_config(entorno):
-        return {
-            "servidor": entorno["BD_SERVIDOR"],
-            "limite": int(entorno.get("LIMITE", "1000")),
-        }
+    import csv
+
+    with open("clientes.csv", encoding="utf-8", newline="") as origen:
+        lector = csv.DictReader(origen)
+        with open("activos.csv", "w", encoding="utf-8", newline="") as destino:
+            escritor = csv.DictWriter(destino, fieldnames=lector.fieldnames)
+            escritor.writeheader()
+            for fila in lector:
+                if fila["activo"] == "si":
+                    escritor.writerow(fila)
   tests: |
-    assert leer_config({"BD_SERVIDOR": "db1"}) == {"servidor": "db1", "limite": 1000}
-    assert leer_config({"BD_SERVIDOR": "db2", "LIMITE": "50"}) == {"servidor": "db2", "limite": 50}
-    try:
-        leer_config({})
-        falto = False
-    except KeyError:
-        falto = True
-    assert falto, "Sin BD_SERVIDOR debe fallar"
-  explanation: Recibir el entorno como parámetro permite probar la función sin tocar el sistema real.
+    import csv
+    filas = list(csv.DictReader(open("activos.csv", encoding="utf-8", newline="")))
+    assert [f["id"] for f in filas] == ["1", "3"], "Deben quedar los clientes 1 y 3"
+    assert filas[0]["nombre"] == "Soto, Ana", "El nombre con coma debe quedar completo"
+  hints: ['csv.DictWriter necesita fieldnames y writeheader().']
+  explanation: El módulo csv respeta las comillas; un split por comas habría roto el nombre.
 
 - id: M2.7-03
   type: python
   prompt: |
-    Escribe `ocultar(numero)` para registrar tarjetas con seguridad: deja visibles solo los **4 últimos** dígitos y reemplaza el resto con `*`.
+    Combina los dos JSON en una sola lista `todos`, ordenada por `id`.
+  files:
+    norte.json: '[{"id": 3, "n": "Ema"}, {"id": 1, "n": "Ian"}]'
+    sur.json: '[{"id": 2, "n": "Noa"}]'
   starter: |
-    def ocultar(numero: str) -> str:
-        return numero
+    import json
+    todos = []
   solution: |
-    def ocultar(numero: str) -> str:
-        return "*" * (len(numero) - 4) + numero[-4:]
+    import json
+    from pathlib import Path
+
+    todos = []
+    for nombre in ["norte.json", "sur.json"]:
+        todos += json.loads(Path(nombre).read_text(encoding="utf-8"))
+    todos.sort(key=lambda c: c["id"])
   tests: |
-    assert ocultar("4111111111111111") == "************1111"
-    assert ocultar("12345") == "*2345"
-    assert ocultar("1234") == "1234"
-  hints: ['numero[-4:] son los cuatro últimos. "*" * 3 repite el asterisco.']
-  explanation: Enmascarar es una medida básica cuando un dato sensible debe aparecer en un registro. El número usado es de prueba.
+    assert [c["id"] for c in todos] == [1, 2, 3], f"Se obtuvo {todos}"
+  hints: ['json.loads convierte texto en listas y diccionarios.', 'sort(key=...) indica por qué campo ordenar.']
+  explanation: Unir fuentes y ordenar es el comienzo de casi toda integración de datos.
 
 - id: M2.7-04
-  type: match
-  prompt: ¿Con qué nivel registrarías cada situación?
-  categories: [DEBUG, INFO, WARNING, ERROR]
-  items:
-    - { text: 'Carga terminada: 1.240 filas', category: INFO }
-    - { text: 'No se pudo conectar a la base de datos', category: ERROR }
-    - { text: 'Llegaron 3 filas sin fecha; se apartaron', category: WARNING }
-    - { text: 'Valor de cada variable dentro del ciclo', category: DEBUG }
-  explanation: El nivel indica a quién y cuándo le importa.
+  type: python
+  prompt: |
+    El archivo `viejo.txt` se creó en **Latin-1**. Léelo correctamente y guarda su contenido en `texto`.
+  starter: |
+    # Este bloque crea el archivo antiguo; no lo borres.
+    open("viejo.txt", "w", encoding="latin-1").write("Ñuñoa: año 2026")
+
+    texto = open("viejo.txt", encoding="utf-8").read()
+  solution: |
+    open("viejo.txt", "w", encoding="latin-1").write("Ñuñoa: año 2026")
+
+    texto = open("viejo.txt", encoding="latin-1").read()
+  tests: |
+    assert texto == "Ñuñoa: año 2026"
+  hints: ['Ejecútalo primero y lee el error.']
+  explanation: Hay que leer con la misma codificación con la que se escribió.
 
 - id: M2.7-05
-  type: multi
-  prompt: Subiste una clave a un repositorio por error. ¿Qué corresponde?
+  type: choice
+  prompt: ¿Por qué conviene recorrer un archivo línea a línea en vez de usar `read()`?
   options:
-    - Cambiar la clave de inmediato
-    - Avisar a quien corresponda
-    - Sacarla del código y usar una variable de entorno
-    - Borrar el archivo en un nuevo commit y dar el asunto por cerrado
-  answers: [0, 1, 2]
-  explanation: El historial conserva las versiones anteriores. La única solución real es invalidar la clave.
+    - Porque usa poca memoria sin importar el tamaño del archivo
+    - Porque read() no puede leer CSV
+    - Porque así se cambia la codificación
+  answer: 0
+  explanation: '`read()` carga todo en RAM.'

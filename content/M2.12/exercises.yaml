@@ -1,4 +1,4 @@
-- id: M2.18-01
+- id: M2.12-01
   type: python
   prompt: |
     La tabla `ventas` ya existe en `conexion`. Guarda en `total` la suma de los montos, usando una consulta SQL.
@@ -25,7 +25,7 @@
   hints: ['SELECT SUM(monto) FROM ventas', 'fetchone() entrega una tupla; toma la posición 0.']
   explanation: La base de datos suma; Python solo recibe el resultado.
 
-- id: M2.18-02
+- id: M2.12-02
   type: python
   prompt: |
     `buscar(conexion, nombre)` es vulnerable a inyección de SQL. Arréglala usando un parámetro.
@@ -51,7 +51,7 @@
   hints: ['Reemplaza el texto insertado por ? y pasa (nombre,) como segundo argumento.']
   explanation: Con parámetros, el valor nunca se interpreta como código.
 
-- id: M2.18-03
+- id: M2.12-03
   type: python
   prompt: |
     Completa `transferir`: descuenta de `origen` y abona a `destino` **en una sola transacción**. Si no alcanza el saldo, lanza `ValueError` y no debe cambiar nada.
@@ -94,7 +94,7 @@
   hints: ['Quita los commit() intermedios y envuelve todo en: with conexion:']
   explanation: Con la transacción, el error deshace el abono que ya se había hecho.
 
-- id: M2.18-04
+- id: M2.12-04
   type: choice
   prompt: Vas a insertar 500.000 filas. ¿Qué es más razonable?
   options:
@@ -104,7 +104,7 @@
   answer: 0
   explanation: Cada confirmación y cada conexión tienen un costo fijo que se multiplica por las filas.
 
-- id: M2.18-05
+- id: M2.12-05
   type: python
   prompt: |
     Escribe `cargar(conexion, filas)` que inserte todas las filas en `ventas(id, monto)` con `executemany`, **todo o nada**. Devuelve `True` si cargó y `False` si algo falló.

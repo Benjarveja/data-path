@@ -1,65 +1,138 @@
 ## Qué vas a lograr
 
-- Registrar lo que hace un programa con `logging`.
-- Separar la **configuración** del código.
-- Manejar **secretos** sin exponerlos.
+- Leer y escribir archivos de texto, CSV y JSON.
+- Manejar codificaciones.
+- Procesar archivos grandes por partes.
 
-Un proceso que corre de madrugada no tiene a nadie mirando. Los registros son la única forma de saber qué pasó.
-
-## logging en vez de print
+## Abrir archivos
 
 ```python
-import logging
-
-logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-log = logging.getLogger(__name__)
-
-log.info("Inicio de la carga")
-log.warning("Llegaron %s filas sin sucursal", 12)
-log.error("No se pudo conectar")
+with open("ventas.txt", encoding="utf-8") as archivo:
+    contenido = archivo.read()
 ```
 
-| Nivel | Para |
+`with` cierra el archivo **aunque haya un error**. Indica siempre `encoding`.
+
+| Modo | Efecto |
 | --- | --- |
-| `DEBUG` | detalle para investigar |
-| `INFO` | hitos normales |
-| `WARNING` | algo raro, se continúa |
-| `ERROR` | una operación falló |
-| `CRITICAL` | no se puede seguir |
+| `"r"` | leer (por defecto) |
+| `"w"` | escribir, **borrando** lo anterior |
+| `"a"` | agregar al final |
 
-El nivel configurado filtra: con `INFO` no se muestran los `DEBUG`. Dentro de un `except`, `log.exception("...")` incluye el traceback.
-
-Un buen registro dice **qué**, **cuánto** y **con qué**: "cargadas 1.240 filas de ventas_2026-03-05.csv en 8 s".
-
-## Nunca en los registros
-
-Contraseñas, tokens, números de tarjeta ni datos personales. Los registros se copian y se guardan mucho tiempo.
-
-## Configuración
-
-Lo que cambia entre ambientes (rutas, servidores, límites) no va escrito en el código:
+## pathlib
 
 ```python
-import os
+from pathlib import Path
 
-limite = int(os.environ.get("LIMITE_FILAS", "1000"))
-servidor = os.environ["BD_SERVIDOR"]     # si falta, falla de inmediato
+carpeta = Path("datos")
+for ruta in carpeta.glob("*.csv"):
+    print(ruta.name, ruta.stat().st_size)
+(carpeta / "resumen.txt").write_text("listo", encoding="utf-8")
 ```
 
-Fallar al comienzo es mejor que fallar a mitad del proceso.
+## CSV
 
-## Secretos
+No uses `split(",")`: un campo puede contener comas entre comillas. Usa el módulo `csv`:
 
-- Variables de entorno o un gestor de secretos.
-- Un archivo `.env` local **agregado a `.gitignore`**.
-- Si un secreto se subió a Git, **cámbialo**: borrar el archivo no lo quita del historial.
+```python
+import csv
+
+with open("ventas.csv", encoding="utf-8", newline="") as f:
+    for fila in csv.DictReader(f):
+        print(fila["sucursal"], int(fila["monto"]))
+```
+
+Todo llega como **texto**: convierte los tipos tú. Para escribir, `csv.DictWriter` con `writeheader()`.
+
+Este ejemplo escribe un CSV. `DictWriter` recibe filas como diccionarios; `writer` las recibe como listas:
+
+```python
+import csv
+
+with open("resumen.csv", "w", encoding="utf-8", newline="") as f:
+    escritor = csv.DictWriter(f, fieldnames=["sucursal", "total"])
+    escritor.writeheader()                                  # la fila de títulos
+    escritor.writerow({"sucursal": "talca", "total": 350})  # una fila
+
+with open("detalle.csv", "w", encoding="utf-8", newline="") as f:
+    escritor = csv.writer(f)
+    escritor.writerow(["sucursal", "total"])                 # una fila
+    escritor.writerows([["talca", 350], ["rancagua", 550]])  # varias de una vez
+```
+
+`fieldnames` dice qué columnas hay y en qué orden.
+
+## JSON
+
+```python
+import json
+
+with open("config.json", encoding="utf-8") as f:
+    datos = json.load(f)
+
+texto = json.dumps(datos, ensure_ascii=False, indent=2)
+```
+
+`ensure_ascii=False` conserva las tildes legibles.
+
+`json.load` lee desde un archivo abierto y `json.loads` (con **s**, de *string*) convierte un texto que ya tienes:
+
+```python
+import json
+from pathlib import Path
+
+texto = Path("config.json").read_text(encoding="utf-8")  # todo el archivo como texto
+datos = json.loads(texto)
+
+with open("copia.json", "w", encoding="utf-8") as f:
+    f.write(texto)                                       # escribe un texto tal cual
+```
+
+Para crear una carpeta antes de escribir en ella:
+
+```python
+from pathlib import Path
+
+Path("salida/reportes").mkdir(parents=True, exist_ok=True)
+```
+
+`parents=True` crea también las carpetas intermedias y `exist_ok=True` evita el error si ya existe. Así el programa se puede ejecutar dos veces.
+
+## Ordenar con un criterio propio
+
+`sorted` sabe ordenar números y textos, pero no sabe qué mirar en un diccionario. Se lo dices con `key`:
+
+```python
+ventas = [{"sucursal": "talca", "monto": 350}, {"sucursal": "rancagua", "monto": 550}]
+ordenadas = sorted(ventas, key=lambda v: v["monto"], reverse=True)
+print(ordenadas[0]["sucursal"])    # rancagua
+```
+
+`lambda v: v["monto"]` es una función corta y sin nombre: recibe `v` y entrega su monto. `sorted` la llama con cada elemento y ordena según lo que devuelve. Para ordenar por dos cosas, la función entrega una tupla: `key=lambda v: (v["sucursal"], v["monto"])`.
+
+## Archivos grandes
+
+Recorrer el archivo línea a línea usa poca memoria:
+
+```python
+total = 0
+with open("enorme.csv", encoding="utf-8", newline="") as f:
+    for fila in csv.DictReader(f):
+        total += int(fila["monto"])
+```
+
+`read()` o `list(f)` cargan todo en memoria.
+
+## Codificaciones
+
+Si aparece `UnicodeDecodeError`, el archivo no está en UTF-8: prueba `latin-1` o `cp1252` y **guárdalo** en UTF-8. `utf-8-sig` quita la marca invisible (BOM) que agregan algunas planillas al comienzo.
 
 ## Errores comunes
 
-- Usar `print` en procesos desatendidos.
-- Registrar todo como `ERROR`: se deja de mirar.
-- Valores por defecto para credenciales.
+- Abrir en modo `"w"` un archivo que querías conservar.
+- Olvidar `newline=""` con `csv` (aparecen líneas en blanco en Windows).
+- Comparar montos como texto: `"900" > "1000"`.
 
 ## Para profundizar
 
-- https://docs.python.org/es/3/howto/logging.html
+- https://docs.python.org/es/3/library/csv.html

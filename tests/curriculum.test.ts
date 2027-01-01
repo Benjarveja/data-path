@@ -19,6 +19,10 @@ describe('currículo', () => {
     expect(new Set(modules.map((m) => m.id)).size).toBe(modules.length)
     expect(modules.filter((m) => !m.topics).map((m) => m.id)).toEqual([])
   })
+  it('la etapa 2 está numerada en el orden de la ruta', () => {
+    const ids = stages[2].modules.map((m) => m.id)
+    expect(ids).toEqual(ids.map((_, i) => `M2.${i + 1}`))
+  })
   it('lee los proyectos y los ubica al final de su etapa', () => {
     const projects = parseProjects(markdown, 11)
     expect(projects.map((p) => p.id)).toEqual([1, 2, 3, 4, 5, 6, 7].map((n) => `PF-${n}`))

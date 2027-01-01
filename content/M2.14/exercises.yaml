@@ -1,4 +1,4 @@
-- id: M2.20-01
+- id: M2.14-01
   type: numeric
   prompt: |
     En un notebook ejecutas: la celda A una vez, la celda B **dos veces** y la celda C una vez. ¿Qué muestra C?
@@ -11,7 +11,7 @@
   answer: 20
   explanation: La memoria se comparte y B se aplicó dos veces. Leyendo el notebook pensarías que es 15.
 
-- id: M2.20-02
+- id: M2.14-02
   type: python
   prompt: |
     Haz un **perfil** rápido de `datos`: guarda en `filas` la cantidad de filas, en `faltantes` cuántas no tienen ciudad y en `ciudades` el conjunto de ciudades escritas en minúsculas y sin espacios sobrantes.
@@ -43,7 +43,7 @@
   hints: ['"not valor" es verdadero para "" y para None.']
   explanation: Las variantes de escritura y los faltantes son lo primero que aparece al explorar datos reales.
 
-- id: M2.20-03
+- id: M2.14-03
   type: choice
   prompt: ¿Qué haces antes de compartir un notebook?
   options:
@@ -53,7 +53,7 @@
   answer: 0
   explanation: Así compruebas que se puede reproducir.
 
-- id: M2.20-04
+- id: M2.14-04
   type: match
   prompt: ¿Notebook o programa?
   categories: [Notebook, Programa]
@@ -64,7 +64,7 @@
     - { text: Librería de validaciones que usan varios equipos, category: Programa }
   explanation: Explorar es interactivo; repetir de forma confiable pide código probado.
 
-- id: M2.20-05
+- id: M2.14-05
   type: choice
   prompt: |
     Exploras un archivo con las columnas `cliente_id, fecha, monto` y el mismo `cliente_id` aparece muchas veces. ¿Qué representa probablemente **una fila**?

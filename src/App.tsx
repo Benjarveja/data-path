@@ -14,7 +14,7 @@ import { SaveNotice } from './ui/SaveNotice'
 export function App() {
   const route = useRoute()
   const [page = '', a, b, c] = route
-  const { states } = useStore()
+  const { states, blocked } = useStore()
   const [theme, setTheme] = useState(() => readPref('theme', 'dark'))
   const due = [...states.values()].filter((s) => isDue(s, Date.now())).length
 
@@ -64,6 +64,11 @@ export function App() {
         </button>
       </header>
       <main>
+        {blocked && (
+          <p className="notice" role="alert">
+            Cierra las otras pestañas de data-path para terminar de actualizar tu progreso.
+          </p>
+        )}
         {page === 'm' ? (
           <ModulePage id={a} tab={b} detail={c} />
         ) : page === 'repaso' ? (

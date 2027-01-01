@@ -1,106 +1,112 @@
 - id: M2.6-01
   type: python
   prompt: |
-    Suma la columna `monto` de `ventas.csv` en la variable `total`.
-  files:
-    ventas.csv: |
-      sucursal,monto
-      talca,100
-      rancagua,500
-      talca,250
+    Escribe `a_entero(texto)`: devuelve el número, o `None` si el texto no es un entero.
   starter: |
-    import csv
-    total = 0
+    def a_entero(texto):
+        return int(texto)
   solution: |
-    import csv
-
-    total = 0
-    with open("ventas.csv", encoding="utf-8", newline="") as f:
-        for fila in csv.DictReader(f):
-            total += int(fila["monto"])
+    def a_entero(texto):
+        try:
+            return int(texto)
+        except ValueError:
+            return None
   tests: |
-    assert total == 850, f"Se obtuvo {total}"
-  hints: ['csv.DictReader entrega cada fila como diccionario.', 'Convierte con int() antes de sumar.']
-  explanation: Recorrer fila por fila funciona igual con 3 filas que con 30 millones.
+    assert a_entero("42") == 42
+    assert a_entero(" 7 ") == 7
+    assert a_entero("abc") is None
+    assert a_entero("") is None
+  hints: ['El error que lanza int("abc") es ValueError.']
+  explanation: Se atrapa exactamente el error esperado y nada más.
 
 - id: M2.6-02
   type: python
   prompt: |
-    Lee `clientes.csv` y escribe `activos.csv` con **solo** los clientes activos (`si`), conservando el encabezado y las columnas. Ojo: un nombre tiene una coma.
-  files:
-    clientes.csv: |
-      id,nombre,activo
-      1,"Soto, Ana",si
-      2,Luis Pérez,no
-      3,Marta Díaz,si
+    **Programa roto.** `promedio` falla con la lista vacía y calcula mal. Arréglalo: la lista vacía devuelve `0`.
   starter: |
-    import csv
+    def promedio(montos):
+        total = 0
+        for m in montos:
+            total = m
+        return total / len(montos)
   solution: |
-    import csv
-
-    with open("clientes.csv", encoding="utf-8", newline="") as origen:
-        lector = csv.DictReader(origen)
-        with open("activos.csv", "w", encoding="utf-8", newline="") as destino:
-            escritor = csv.DictWriter(destino, fieldnames=lector.fieldnames)
-            escritor.writeheader()
-            for fila in lector:
-                if fila["activo"] == "si":
-                    escritor.writerow(fila)
+    def promedio(montos):
+        if not montos:
+            return 0
+        total = 0
+        for m in montos:
+            total += m
+        return total / len(montos)
   tests: |
-    import csv
-    filas = list(csv.DictReader(open("activos.csv", encoding="utf-8", newline="")))
-    assert [f["id"] for f in filas] == ["1", "3"], "Deben quedar los clientes 1 y 3"
-    assert filas[0]["nombre"] == "Soto, Ana", "El nombre con coma debe quedar completo"
-  hints: ['csv.DictWriter necesita fieldnames y writeheader().']
-  explanation: El módulo csv respeta las comillas; un split por comas habría roto el nombre.
+    assert promedio([10, 20, 30]) == 20
+    assert promedio([5]) == 5
+    assert promedio([]) == 0
+  hints: ['Haz la traza: ¿cuánto vale total después del ciclo?']
+  explanation: Había dos errores distintos. Las pruebas con varios casos los separan.
 
 - id: M2.6-03
   type: python
   prompt: |
-    Combina los dos JSON en una sola lista `todos`, ordenada por `id`.
-  files:
-    norte.json: '[{"id": 3, "n": "Ema"}, {"id": 1, "n": "Ian"}]'
-    sur.json: '[{"id": 2, "n": "Noa"}]'
+    Carga las filas válidas y **registra** las inválidas sin detener el proceso. `procesar(filas)` devuelve `(buenas, malas)`: `buenas` es la lista de montos como enteros y `malas` la lista de los textos que no se pudieron convertir.
   starter: |
-    import json
-    todos = []
+    def procesar(filas):
+        buenas, malas = [], []
+        return buenas, malas
   solution: |
-    import json
-    from pathlib import Path
-
-    todos = []
-    for nombre in ["norte.json", "sur.json"]:
-        todos += json.loads(Path(nombre).read_text(encoding="utf-8"))
-    todos.sort(key=lambda c: c["id"])
+    def procesar(filas):
+        buenas, malas = [], []
+        for texto in filas:
+            try:
+                buenas.append(int(texto))
+            except ValueError:
+                malas.append(texto)
+        return buenas, malas
   tests: |
-    assert [c["id"] for c in todos] == [1, 2, 3], f"Se obtuvo {todos}"
-  hints: ['json.loads convierte texto en listas y diccionarios.', 'sort(key=...) indica por qué campo ordenar.']
-  explanation: Unir fuentes y ordenar es el comienzo de casi toda integración de datos.
+    assert procesar(["10", "x", "30", ""]) == ([10, 30], ["x", ""])
+    assert procesar([]) == ([], [])
+  hints: ['El try va dentro del ciclo, para seguir con la siguiente fila.']
+  explanation: Las filas rechazadas se apartan para revisarlas. Nunca se descartan en silencio.
 
 - id: M2.6-04
   type: python
   prompt: |
-    El archivo `viejo.txt` se creó en **Latin-1**. Léelo correctamente y guarda su contenido en `texto`.
+    Crea la excepción `SaldoInsuficiente` y la función `girar(saldo, monto)`, que devuelve el nuevo saldo, lanza `SaldoInsuficiente` si no alcanza y `ValueError` si el monto no es positivo.
   starter: |
-    # Este bloque crea el archivo antiguo; no lo borres.
-    open("viejo.txt", "w", encoding="latin-1").write("Ñuñoa: año 2026")
+    class SaldoInsuficiente(Exception):
+        pass
 
-    texto = open("viejo.txt", encoding="utf-8").read()
+    def girar(saldo, monto):
+        return saldo - monto
   solution: |
-    open("viejo.txt", "w", encoding="latin-1").write("Ñuñoa: año 2026")
+    class SaldoInsuficiente(Exception):
+        pass
 
-    texto = open("viejo.txt", encoding="latin-1").read()
+    def girar(saldo, monto):
+        if monto <= 0:
+            raise ValueError("El monto debe ser positivo")
+        if monto > saldo:
+            raise SaldoInsuficiente(f"Saldo {saldo}, giro {monto}")
+        return saldo - monto
   tests: |
-    assert texto == "Ñuñoa: año 2026"
-  hints: ['Ejecútalo primero y lee el error.']
-  explanation: Hay que leer con la misma codificación con la que se escribió.
+    assert girar(1000, 300) == 700
+    assert girar(1000, 1000) == 0
+    def lanza(tipo, *args):
+        try:
+            girar(*args)
+        except tipo:
+            return True
+        return False
+    assert lanza(SaldoInsuficiente, 100, 200)
+    assert lanza(ValueError, 100, 0)
+    assert lanza(ValueError, 100, -5)
+  explanation: Un tipo propio permite que quien llama reaccione distinto ante una regla de negocio y ante un dato mal formado.
 
 - id: M2.6-05
   type: choice
-  prompt: ¿Por qué conviene recorrer un archivo línea a línea en vez de usar `read()`?
+  prompt: ¿Cuál es el problema de `except Exception` seguido de `pass`?
   options:
-    - Porque usa poca memoria sin importar el tamaño del archivo
-    - Porque read() no puede leer CSV
-    - Porque así se cambia la codificación
+    - Oculta cualquier fallo y el proceso sigue como si todo estuviera bien
+    - Python no lo permite
+    - Hace el programa más lento
   answer: 0
-  explanation: '`read()` carga todo en RAM.'
+  explanation: Un fallo silencioso es peor que uno ruidoso, porque se descubre tarde y con datos ya dañados.

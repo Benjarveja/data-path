@@ -665,4 +665,4 @@ Con casos cuyo resultado calculé antes: uno normal, los bordes y el vacío. Los
 
 - Toma una tarea tuya, como calcular tu sueldo del mes o cuadrar una caja, y escríbela en pseudocódigo. Las reglas que no sepas cómo escribir son las preguntas que faltaban.
 - Intercambia algoritmos con alguien: que siga tus pasos al pie de la letra, sin completar lo que falte.
-- Lo que este módulo **no** cubre: cómo escribir esto en un lenguaje (M2.2), funciones (M2.4), ni cómo comparar qué tan rápido es un algoritmo (M2.12).
+- Lo que este módulo **no** cubre: cómo escribir esto en un lenguaje (M2.2), funciones (M2.4), ni cómo comparar qué tan rápido es un algoritmo (M2.17).

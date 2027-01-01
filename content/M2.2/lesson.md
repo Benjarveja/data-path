@@ -1409,4 +1409,4 @@ Es un error de lógica. Se prueba con un caso pequeño calculado a mano, se mues
 - Tutorial oficial en español, números y texto: https://docs.python.org/es/3/tutorial/introduction.html
 - Tutorial oficial, control de flujo: https://docs.python.org/es/3/tutorial/controlflow.html
 - Guía de estilo PEP 8 (en inglés): https://peps.python.org/pep-0008/
-- Lo que este módulo **no** cubre: listas y diccionarios (M2.3), funciones propias (M2.4), capturar errores con `try` (M2.5), leer archivos (M2.6) y `match` (M2.24).
+- Lo que este módulo **no** cubre: listas y diccionarios (M2.3), funciones propias (M2.4), capturar errores con `try` (M2.6), leer archivos (M2.7) y `match` (M2.5).
