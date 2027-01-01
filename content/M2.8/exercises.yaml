@@ -1,7 +1,23 @@
+# El orden es el de la lección: cada uno aparece justo después de lo que practica.
+# Los IDs no se renumeran, porque el progreso guardado depende de ellos.
+
+# ── 1. De print a logging ──
+- id: M2.8-04
+  type: match
+  prompt: ¿Con qué nivel registrarías cada situación?
+  categories: [DEBUG, INFO, WARNING, ERROR]
+  items:
+    - { text: 'Carga terminada: 1.240 filas', category: INFO }
+    - { text: 'No se pudo conectar a la base de datos', category: ERROR }
+    - { text: 'Llegaron 3 filas sin fecha; se apartaron', category: WARNING }
+    - { text: 'Valor de cada variable dentro del ciclo', category: DEBUG }
+  explanation: El nivel indica a quién le importa el mensaje y con qué urgencia.
+
+# ── 2. basicConfig ──
 - id: M2.8-01
   type: python
   prompt: |
-    Configura `logging` desde nivel `INFO` con formato `"%(levelname)s: %(message)s"`, y registra un `INFO` con el texto `inicio` y un `WARNING` con `faltan datos`.
+    Configura `logging` desde el nivel `INFO`, con el formato `"%(levelname)s: %(message)s"`. Después registra un `INFO` con el texto `inicio` y un `WARNING` con `faltan datos`.
   starter: |
     import logging
   solution: |
@@ -12,13 +28,231 @@
     logging.warning("faltan datos")
   tests: |
     assert __salida__.splitlines() == ["INFO: inicio", "WARNING: faltan datos"], f"Salida: {__salida__!r}"
-  hints: ['logging.basicConfig(level=..., format=...)']
-  explanation: Sin configurar, el nivel por defecto es WARNING y el INFO no aparecería.
+  hints: ['`logging.basicConfig(level=..., format=...)` va antes del primer registro.']
+  explanation: Sin configurar, el umbral es `WARNING` y el `INFO` no aparecería.
 
+# ── 3. Mensajes que sirven ──
+- id: M2.8-06
+  type: python
+  prompt: |
+    Completa `cargar(textos)`: suma los textos que son números enteros y devuelve el total. Además registra:
+
+    - un `WARNING` por cada texto que no sirve, que **incluya ese texto**
+    - al final, un `INFO` que incluya el total
+  starter: |
+    import logging
+
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+
+    def cargar(textos):
+        total = 0
+        for texto in textos:
+            total += int(texto)
+        return total
+  solution: |
+    import logging
+
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+
+    def cargar(textos):
+        total = 0
+        for texto in textos:
+            try:
+                total += int(texto)
+            except ValueError:
+                logging.warning("Texto rechazado: %r", texto)
+        logging.info("Total: %s", total)
+        return total
+  tests: |
+    import logging as _logging
+    class _Captura(_logging.Handler):
+        def __init__(self):
+            super().__init__()
+            self.lista = []
+        def emit(self, registro):
+            self.lista.append((registro.levelname, registro.getMessage()))
+    _captura = _Captura()
+    _logging.getLogger().addHandler(_captura)
+    _logging.getLogger().setLevel(_logging.DEBUG)
+    _total = cargar(["10", "x9", "20", "1.5"])
+    assert _total == 30, f"El total fue {_total}"
+    _avisos = [m for n, m in _captura.lista if n == "WARNING"]
+    assert len(_avisos) == 2, f"Se esperaban 2 avisos y se registró: {_captura.lista}"
+    assert "x9" in _avisos[0] and "1.5" in _avisos[1], "Cada aviso debe incluir el texto rechazado"
+    assert _captura.lista[-1][0] == "INFO" and "30" in _captura.lista[-1][1], "Al final va un INFO con el total"
+  hints: ['La conversión va dentro de un `try`, dentro del ciclo (M2.6).', 'El aviso se registra en el `except`, y el `INFO` después del ciclo.']
+  explanation: Las filas malas quedan registradas con su contenido y el resumen final permite revisar el resultado sin abrir los datos.
+
+# ── 4. Excepciones ──
+- id: M2.8-07
+  type: python
+  prompt: |
+    Completa `ejecutar(tarea, nombre)`, el último resguardo de un proceso. `tarea` es una función sin parámetros.
+
+    - Si termina bien, registra un `INFO` que incluya `nombre` y devuelve `True`.
+    - Si lanza cualquier error, lo registra **con su traceback**, incluyendo `nombre`, y devuelve `False`.
+  starter: |
+    import logging
+
+    def ejecutar(tarea, nombre):
+        tarea()
+        return True
+  solution: |
+    import logging
+
+    def ejecutar(tarea, nombre):
+        try:
+            tarea()
+        except Exception:
+            logging.exception("Falló la tarea %s", nombre)
+            return False
+        logging.info("Tarea %s terminada", nombre)
+        return True
+  tests: |
+    import logging as _logging
+    class _Captura(_logging.Handler):
+        def __init__(self):
+            super().__init__()
+            self.lista = []
+        def emit(self, registro):
+            self.lista.append((registro.levelname, registro.getMessage(), registro.exc_info))
+    _captura = _Captura()
+    _logging.getLogger().addHandler(_captura)
+    _logging.getLogger().setLevel(_logging.DEBUG)
+    assert ejecutar(lambda: None, "cierre") is True
+    assert _captura.lista[-1][0] == "INFO" and "cierre" in _captura.lista[-1][1], f"Se registró: {_captura.lista}"
+    def _falla():
+        raise KeyError("cuenta")
+    _r = ejecutar(_falla, "abonos")
+    assert _r is False, "Si la tarea falla se devuelve False"
+    assert _captura.lista[-1][0] == "ERROR" and "abonos" in _captura.lista[-1][1], "El error debe registrarse en nivel ERROR, con el nombre"
+    assert _captura.lista[-1][2] and _captura.lista[-1][2][0] is KeyError, "Falta el traceback: usa logging.exception"
+  hints: ['Aquí sí corresponde `except Exception`, porque el error queda registrado completo.', '`logging.exception` solo se usa dentro del `except`.']
+  explanation: Es el único lugar donde se atrapa todo, y solo porque deja el rastro completo antes de continuar.
+
+# ── 5. Destinos ──
+- id: M2.8-08
+  type: python
+  prompt: |
+    Configura `logging` para que escriba en el archivo `carga.log` (en UTF-8) desde el nivel `INFO`, con el formato `"%(levelname)s|%(message)s"`.
+
+    Registra, en este orden: un `DEBUG` con `detalle`, un `INFO` con `inicio` y un `ERROR` con `sin conexión`.
+  starter: |
+    import logging
+  solution: |
+    import logging
+
+    logging.basicConfig(
+        filename="carga.log",
+        encoding="utf-8",
+        level=logging.INFO,
+        format="%(levelname)s|%(message)s",
+    )
+    logging.debug("detalle")
+    logging.info("inicio")
+    logging.error("sin conexión")
+  tests: |
+    from pathlib import Path as _Path
+    import logging as _logging
+    assert _Path("carga.log").exists(), "No se creó carga.log"
+    _lineas = _Path("carga.log").read_text(encoding="utf-8").splitlines()
+    assert _lineas == ["INFO|inicio", "ERROR|sin conexión"], f"El archivo tiene: {_lineas}"
+    assert any(isinstance(h, _logging.FileHandler) for h in _logging.getLogger().handlers), "El archivo debe escribirlo logging, no open"
+  hints: ['`basicConfig` acepta `filename` y `encoding`.', 'Registra los tres mensajes: el umbral se encarga de descartar el `DEBUG`.']
+  explanation: El mismo programa registra todo y la configuración decide qué se guarda y dónde.
+
+# ── 6. Lo que nunca se registra ──
+- id: M2.8-03
+  type: python
+  prompt: |
+    Escribe `ocultar(numero)` para registrar tarjetas sin exponerlas: deja visibles solo los **4 últimos** dígitos y reemplaza cada uno de los demás por `*`.
+  starter: |
+    def ocultar(numero):
+        return numero
+  solution: |
+    def ocultar(numero):
+        return "*" * (len(numero) - 4) + numero[-4:]
+  tests: |
+    assert ocultar("4111111111111111") == "************1111", f"Se obtuvo {ocultar('4111111111111111')}"
+    assert ocultar("12345") == "*2345"
+    assert ocultar("1234") == "1234"
+  hints: ['`numero[-4:]` son los cuatro últimos y `"*" * 3` repite el asterisco.']
+  explanation: Enmascarar es la medida mínima cuando un dato sensible debe aparecer en un registro. El número usado es de prueba.
+
+- id: M2.8-09
+  type: choice
+  prompt: ¿Cuál de estos registros es aceptable?
+  options:
+    - text: 'Pago rechazado: operación 8841, saldo insuficiente'
+    - text: 'Pago rechazado: tarjeta 4111111111111111, sin saldo'
+      feedback: 'Deja un número de tarjeta completo en un archivo.'
+    - text: 'Ingreso fallido: usuario ana, clave usada gato123'
+      feedback: 'Una clave nunca se registra, ni siquiera cuando es incorrecta.'
+  answer: 0
+  explanation: Identifica la operación y el motivo sin exponer a la persona ni nada que dé acceso.
+
+# ── 7. Variables de entorno ──
+- id: M2.8-10
+  type: choice
+  prompt: |
+    La variable `MODO_PRUEBA` llega con el texto `False`. ¿Qué muestra este código?
+
+    ```python
+    import os
+
+    os.environ["MODO_PRUEBA"] = "False"
+    print(bool(os.environ["MODO_PRUEBA"]))
+    ```
+  options:
+    - text: 'True'
+    - text: 'False'
+      feedback: 'bool solo mira si el texto está vacío. "False" tiene cinco letras.'
+    - text: 'Un KeyError'
+      feedback: 'La variable se definió en la línea anterior.'
+  answer: 0
+  explanation: Cualquier texto no vacío es verdadero. Hay que comparar el contenido.
+
+- id: M2.8-11
+  type: python
+  prompt: |
+    Escribe `es_verdadero(texto)` para leer variables de entorno de sí o no. Ignora mayúsculas y espacios de los extremos.
+
+    - `"1"`, `"true"`, `"si"` y `"sí"` dan `True`.
+    - `"0"`, `"false"`, `"no"` y `""` dan `False`.
+    - Cualquier otro texto lanza `ValueError`.
+  starter: |
+    def es_verdadero(texto):
+        return bool(texto)
+  solution: |
+    def es_verdadero(texto):
+        valor = texto.strip().lower()
+        if valor in ["1", "true", "si", "sí"]:
+            return True
+        if valor in ["0", "false", "no", ""]:
+            return False
+        raise ValueError(f"valor no reconocido: {texto!r}")
+  tests: |
+    for _t in ["1", "TRUE", " si ", "Sí"]:
+        assert es_verdadero(_t) is True, f"{_t!r} debe dar True"
+    for _t in ["0", "False", " NO", ""]:
+        assert es_verdadero(_t) is False, f"{_t!r} debe dar False"
+    try:
+        es_verdadero("quizás")
+        _lanzo = False
+    except ValueError:
+        _lanzo = True
+    assert _lanzo, "Un texto desconocido debe lanzar ValueError"
+  hints: ['Primero limpia el texto con `strip` y `lower`.', 'Con `in` y una lista revisas varios valores a la vez.']
+  explanation: Rechazar lo desconocido evita que un error de tipeo se interprete como un sí o un no.
+
+# ── 8. Validar al comenzar ──
 - id: M2.8-02
   type: python
   prompt: |
-    Escribe `leer_config(entorno)` que reciba un diccionario como `os.environ` y devuelva `{"servidor": ..., "limite": ...}`. `BD_SERVIDOR` es obligatorio (lanza `KeyError` si falta) y `LIMITE` es opcional, por defecto `1000`, como entero.
+    Escribe `leer_config(entorno)`, que recibe un diccionario como `os.environ` y devuelve `{"servidor": ..., "limite": ...}`.
+
+    - `BD_SERVIDOR` es obligatoria: si falta, lanza `KeyError`.
+    - `LIMITE` es opcional, vale `1000` y se entrega como entero.
   starter: |
     def leer_config(entorno):
         pass
@@ -33,47 +267,196 @@
     assert leer_config({"BD_SERVIDOR": "db2", "LIMITE": "50"}) == {"servidor": "db2", "limite": 50}
     try:
         leer_config({})
-        falto = False
+        _falto = False
     except KeyError:
-        falto = True
-    assert falto, "Sin BD_SERVIDOR debe fallar"
+        _falto = True
+    assert _falto, "Sin BD_SERVIDOR debe lanzar KeyError"
+  hints: ['Con corchetes se exige la clave y con `get` se permite que falte.']
   explanation: Recibir el entorno como parámetro permite probar la función sin tocar el sistema real.
 
-- id: M2.8-03
+- id: M2.8-12
   type: python
   prompt: |
-    Escribe `ocultar(numero)` para registrar tarjetas con seguridad: deja visibles solo los **4 últimos** dígitos y reemplaza el resto con `*`.
+    Escribe `exigir(entorno, nombres)`: devuelve un diccionario solo con las variables de la lista `nombres`.
+
+    Si falta una o más, o están vacías, lanza `ValueError` con un mensaje que nombre **todas** las que faltan, no solo la primera.
   starter: |
-    def ocultar(numero: str) -> str:
-        return numero
+    def exigir(entorno, nombres):
+        pass
   solution: |
-    def ocultar(numero: str) -> str:
-        return "*" * (len(numero) - 4) + numero[-4:]
+    def exigir(entorno, nombres):
+        faltan = [nombre for nombre in nombres if not entorno.get(nombre)]
+        if faltan:
+            raise ValueError("faltan variables: " + ", ".join(faltan))
+        return {nombre: entorno[nombre] for nombre in nombres}
   tests: |
-    assert ocultar("4111111111111111") == "************1111"
-    assert ocultar("12345") == "*2345"
-    assert ocultar("1234") == "1234"
-  hints: ['numero[-4:] son los cuatro últimos. "*" * 3 repite el asterisco.']
-  explanation: Enmascarar es una medida básica cuando un dato sensible debe aparecer en un registro. El número usado es de prueba.
+    assert exigir({"CARPETA": "a", "SERVIDOR": "b", "OTRA": "c"}, ["CARPETA", "SERVIDOR"]) == {"CARPETA": "a", "SERVIDOR": "b"}
+    try:
+        exigir({"CARPETA": "a", "CLAVE": ""}, ["CARPETA", "SERVIDOR", "CLAVE"])
+        _mensaje = None
+    except ValueError as _e:
+        _mensaje = str(_e)
+    assert _mensaje is not None, "Debe lanzar ValueError"
+    assert "SERVIDOR" in _mensaje and "CLAVE" in _mensaje, f"El mensaje debe nombrar todas las que faltan: {_mensaje}"
+  hints: ['Primero junta en una lista las que faltan y después decide.', '`not entorno.get(nombre)` es verdadero si falta o está vacía.']
+  explanation: Informar todo de una vez ahorra ejecutar, corregir una, volver a ejecutar y corregir la siguiente.
 
-- id: M2.8-04
-  type: match
-  prompt: ¿Con qué nivel registrarías cada situación?
-  categories: [DEBUG, INFO, WARNING, ERROR]
-  items:
-    - { text: 'Carga terminada: 1.240 filas', category: INFO }
-    - { text: 'No se pudo conectar a la base de datos', category: ERROR }
-    - { text: 'Llegaron 3 filas sin fecha; se apartaron', category: WARNING }
-    - { text: 'Valor de cada variable dentro del ciclo', category: DEBUG }
-  explanation: El nivel indica a quién y cuándo le importa.
+# ── 9. Archivos de configuración ──
+- id: M2.8-13
+  type: python
+  prompt: |
+    Escribe `cargar_config(ruta, entorno)`, que combine tres fuentes en este orden, cada una pisando a la anterior:
 
+    1. Por defecto: `limite` igual a `1000` y `nivel` igual a `"INFO"`.
+    2. El archivo JSON `ruta`, **si existe**.
+    3. Las variables `LIMITE` (entero) y `NIVEL` de `entorno`, si están.
+  files:
+    config.json: '{"limite": 500}'
+  starter: |
+    import json
+    from pathlib import Path
+
+    def cargar_config(ruta, entorno):
+        pass
+  solution: |
+    import json
+    from pathlib import Path
+
+    def cargar_config(ruta, entorno):
+        config = {"limite": 1000, "nivel": "INFO"}
+        if Path(ruta).exists():
+            config.update(json.loads(Path(ruta).read_text(encoding="utf-8")))
+        if "LIMITE" in entorno:
+            config["limite"] = int(entorno["LIMITE"])
+        if "NIVEL" in entorno:
+            config["nivel"] = entorno["NIVEL"]
+        return config
+  tests: |
+    assert cargar_config("config.json", {}) == {"limite": 500, "nivel": "INFO"}, f"Se obtuvo {cargar_config('config.json', {})}"
+    assert cargar_config("config.json", {"LIMITE": "20", "NIVEL": "DEBUG"}) == {"limite": 20, "nivel": "DEBUG"}, "El entorno manda sobre el archivo"
+    assert cargar_config("no_existe.json", {}) == {"limite": 1000, "nivel": "INFO"}, "Sin archivo quedan los valores por defecto"
+    assert cargar_config("no_existe.json", {"NIVEL": "ERROR"}) == {"limite": 1000, "nivel": "ERROR"}
+  hints: ['Empieza con el diccionario de valores por defecto.', '`Path(ruta).exists()` dice si hay archivo, y `update` copia encima.']
+  explanation: El orden de las tres fuentes permite tener valores sensatos, ajustarlos por archivo y forzar uno puntual al lanzar.
+
+# ── 10. Secretos ──
 - id: M2.8-05
   type: multi
-  prompt: Subiste una clave a un repositorio por error. ¿Qué corresponde?
+  prompt: Subiste una clave a un repositorio por error. ¿Qué corresponde hacer?
   options:
     - Cambiar la clave de inmediato
     - Avisar a quien corresponda
-    - Sacarla del código y usar una variable de entorno
-    - Borrar el archivo en un nuevo commit y dar el asunto por cerrado
+    - Sacarla del código y leerla desde una variable de entorno
+    - Borrar el archivo en un commit nuevo y dar el asunto por cerrado
   answers: [0, 1, 2]
-  explanation: El historial conserva las versiones anteriores. La única solución real es invalidar la clave.
+  explanation: El historial conserva las versiones anteriores. La única solución real es que la clave filtrada deje de servir.
+
+- id: M2.8-14
+  type: python
+  prompt: |
+    Escribe `leer_env(ruta)`: lee un archivo con líneas `NOMBRE=valor` y devuelve un diccionario.
+
+    - Ignora las líneas vacías y las que empiezan con `#`.
+    - Quita los espacios alrededor del nombre y del valor.
+    - El valor puede contener `=`.
+  files:
+    local.env: |
+      # Solo para pruebas
+      BD_SERVIDOR=localhost
+
+      BD_CLAVE = clave=de=prueba
+  starter: |
+    def leer_env(ruta):
+        pass
+  solution: |
+    def leer_env(ruta):
+        variables = {}
+        with open(ruta, encoding="utf-8") as archivo:
+            for linea in archivo:
+                linea = linea.strip()
+                if not linea or linea.startswith("#"):
+                    continue
+                nombre, valor = linea.split("=", 1)
+                variables[nombre.strip()] = valor.strip()
+        return variables
+  tests: |
+    _r = leer_env("local.env")
+    assert _r == {"BD_SERVIDOR": "localhost", "BD_CLAVE": "clave=de=prueba"}, f"Se obtuvo {_r}"
+    open("otro.env", "w", encoding="utf-8").write("  # comentario\n   \nA=\n")
+    assert leer_env("otro.env") == {"A": ""}, "Un valor vacío es válido"
+  hints: ['`split("=", 1)` corta solo en el primer `=`.', 'Limpia la línea antes de preguntar si está vacía o empieza con `#`.']
+  explanation: Es lo que hacen por dentro las librerías que cargan archivos `.env`, en su versión más simple.
+
+# ── 11. Caso guiado ──
+- id: M2.8-15
+  type: python
+  prompt: |
+    Escribe `procesar(entorno)`:
+
+    - `entorno["RUTA"]` es un CSV (obligatoria). `MINIMO` es opcional y vale `0`.
+    - Un monto ilegible o menor que el mínimo se rechaza, con un `WARNING` que nombre su `id`.
+    - Al terminar, registra un `INFO` y devuelve `{"cargadas": n, "rechazadas": n, "total": n}`.
+    - Si el archivo no existe, registra un `ERROR` y devuelve `None`.
+
+    Ningún registro puede incluir el nombre del titular.
+  files:
+    pagos.csv: |
+      id,titular,monto
+      P1,Ana Soto,15000
+      P2,Luis Pérez,abc
+      P3,Marta Díaz,50
+      P4,Juan Rojas,8990
+  starter: |
+    import csv
+    import logging
+
+    def procesar(entorno):
+        pass
+  solution: |
+    import csv
+    import logging
+
+    def procesar(entorno):
+        ruta = entorno["RUTA"]
+        minimo = int(entorno.get("MINIMO", "0"))
+        resumen = {"cargadas": 0, "rechazadas": 0, "total": 0}
+        try:
+            with open(ruta, encoding="utf-8", newline="") as archivo:
+                for fila in csv.DictReader(archivo):
+                    try:
+                        monto = int(fila["monto"])
+                    except ValueError:
+                        monto = None
+                    if monto is None or monto < minimo:
+                        resumen["rechazadas"] += 1
+                        logging.warning("Pago %s rechazado", fila["id"])
+                    else:
+                        resumen["cargadas"] += 1
+                        resumen["total"] += monto
+        except FileNotFoundError:
+            logging.error("No existe el archivo %s", ruta)
+            return None
+        logging.info("Fin: %s", resumen)
+        return resumen
+  tests: |
+    import logging as _logging
+    class _Captura(_logging.Handler):
+        def __init__(self):
+            super().__init__()
+            self.lista = []
+        def emit(self, registro):
+            self.lista.append((registro.levelname, registro.getMessage()))
+    _captura = _Captura()
+    _logging.getLogger().addHandler(_captura)
+    _logging.getLogger().setLevel(_logging.DEBUG)
+    _r = procesar({"RUTA": "pagos.csv", "MINIMO": "100"})
+    assert _r == {"cargadas": 2, "rechazadas": 2, "total": 23990}, f"Devolvió {_r}"
+    _avisos = [m for n, m in _captura.lista if n == "WARNING"]
+    assert len(_avisos) == 2 and "P2" in _avisos[0] and "P3" in _avisos[1], f"Avisos registrados: {_avisos}"
+    assert _captura.lista[-1][0] == "INFO", "Al terminar va un INFO"
+    assert procesar({"RUTA": "pagos.csv"}) == {"cargadas": 3, "rechazadas": 1, "total": 24040}, "Sin MINIMO vale 0"
+    assert procesar({"RUTA": "no.csv"}) is None, "Sin archivo se devuelve None"
+    assert _captura.lista[-1][0] == "ERROR", "La falta del archivo es un ERROR"
+    assert not [m for _, m in _captura.lista if "Soto" in m or "Pérez" in m or "Díaz" in m or "Rojas" in m], "Ningún registro puede incluir nombres"
+  hints: ['Convierte primero y decide después si el pago sirve.', 'El `try` de `FileNotFoundError` encierra la apertura del archivo.', 'Registra `fila["id"]`, nunca la fila completa.']
+  explanation: Reúne el módulo entero. Configuración desde fuera, un nivel para cada situación, un resumen que cuadra y ningún dato personal en los registros.
