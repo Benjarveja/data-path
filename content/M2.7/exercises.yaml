@@ -1,7 +1,151 @@
+# El orden es el de la lección: cada uno aparece justo después de lo que practica.
+# Los IDs no se renumeran, porque el progreso guardado depende de ellos.
+
+# ── 1. Escribir y leer un archivo ──
+- id: M2.7-06
+  type: python
+  prompt: |
+    Escribe `guardar_reporte(ruta, lineas)`: crea el archivo `ruta` (o lo reemplaza si ya existe) con cada texto de la lista `lineas` en su propia línea.
+  starter: |
+    def guardar_reporte(ruta, lineas):
+        pass
+  solution: |
+    def guardar_reporte(ruta, lineas):
+        with open(ruta, "w", encoding="utf-8") as archivo:
+            for linea in lineas:
+                archivo.write(linea + "\n")
+  tests: |
+    guardar_reporte("r.txt", ["Total: 10", "Año: 2027"])
+    _texto = open("r.txt", encoding="utf-8").read()
+    assert _texto.splitlines() == ["Total: 10", "Año: 2027"], f"El archivo quedó así: {_texto!r}"
+    assert _texto.endswith("\n"), "La última línea también termina en salto de línea"
+    guardar_reporte("r.txt", ["uno"])
+    assert open("r.txt", encoding="utf-8").read() == "uno\n", "Al llamar de nuevo se reemplaza, no se agrega"
+    guardar_reporte("vacio.txt", [])
+    assert open("vacio.txt", encoding="utf-8").read() == "", "Sin líneas, el archivo queda vacío"
+  hints: ['El modo que reemplaza es `"w"`.', '`write` no agrega el salto de línea: súmale `"\n"` a cada texto.']
+  explanation: Con `with` el archivo se cierra solo, y el `"\n"` de cada vuelta es el que separa las líneas.
+
+- id: M2.7-07
+  type: choice
+  prompt: |
+    Cada noche un proceso anota la carga con este código. ¿Qué tiene `historial.txt` después de tres noches?
+
+    ```python
+    with open("historial.txt", "w", encoding="utf-8") as archivo:
+        archivo.write("carga correcta\n")
+    ```
+  options:
+    - text: 'Una sola línea, la de la última noche'
+    - text: 'Tres líneas iguales, una por cada noche'
+      feedback: 'El modo "w" vacía el archivo al abrirlo. Para agregar se usa "a".'
+    - text: 'Nada, porque el código nunca cierra el archivo'
+      feedback: '`with` cierra el archivo solo al terminar el bloque.'
+  answer: 0
+  explanation: Cada ejecución borra lo anterior antes de escribir. Un historial se abre en modo `"a"`.
+
+# ── 2. Leer línea por línea ──
+- id: M2.7-08
+  type: python
+  prompt: |
+    Escribe `contar_errores(ruta)`: devuelve cuántas líneas del archivo contienen la palabra `ERROR`, en mayúsculas. El archivo puede ser enorme, así que recórrelo línea por línea.
+  files:
+    servidor.log: |
+      08:00 INFO inicio
+      08:01 ERROR sin conexion
+      08:02 INFO reintento
+      08:03 ERROR tiempo agotado
+  starter: |
+    def contar_errores(ruta):
+        pass
+  solution: |
+    def contar_errores(ruta):
+        total = 0
+        with open(ruta, encoding="utf-8") as archivo:
+            for linea in archivo:
+                if "ERROR" in linea:
+                    total += 1
+        return total
+  tests: |
+    assert contar_errores("servidor.log") == 2, f"Se obtuvo {contar_errores('servidor.log')}"
+    open("otro.log", "w", encoding="utf-8").write("ERROR a\nERROR b\nERROR c\nerrores: ninguno\n")
+    assert contar_errores("otro.log") == 3, "Solo cuenta ERROR en mayúsculas"
+    open("vacio.log", "w", encoding="utf-8").write("")
+    assert contar_errores("vacio.log") == 0
+  hints: ['`for linea in archivo:` entrega una línea por vuelta.', 'Con `in` puedes preguntar si un texto contiene a otro.']
+  explanation: En memoria hay una sola línea a la vez, así que el mismo código sirve para cuatro líneas o cuarenta millones.
+
+- id: M2.7-05
+  type: choice
+  prompt: ¿Por qué conviene recorrer un archivo grande línea por línea en vez de usar `read`?
+  options:
+    - text: 'Porque usa poca memoria aunque el archivo sea enorme'
+    - text: 'Porque read no sirve para leer archivos separados por comas'
+      feedback: 'read lee cualquier archivo de texto. El problema es que lo trae completo.'
+    - text: 'Porque así las tildes y la ñ se leen sin errores'
+      feedback: 'Eso lo decide la codificación, no la forma de recorrer.'
+  answer: 0
+  explanation: '`read` carga todo el archivo en memoria; el recorrido con `for` solo una línea a la vez.'
+
+# ── 3. Rutas y carpetas ──
+- id: M2.7-09
+  type: python
+  prompt: |
+    Escribe `listar_csv(carpeta)`: devuelve una lista con los nombres (sin la carpeta) de los archivos `.csv` que hay en `carpeta`, en orden alfabético.
+  files:
+    entradas/b.csv: "x"
+    entradas/a.csv: "x"
+    entradas/notas.txt: "x"
+  starter: |
+    from pathlib import Path
+
+    def listar_csv(carpeta):
+        pass
+  solution: |
+    from pathlib import Path
+
+    def listar_csv(carpeta):
+        nombres = [ruta.name for ruta in Path(carpeta).glob("*.csv")]
+        return sorted(nombres)
+  tests: |
+    assert listar_csv("entradas") == ["a.csv", "b.csv"], f"Se obtuvo {listar_csv('entradas')}"
+    from pathlib import Path as _Path
+    _Path("otra").mkdir()
+    assert listar_csv("otra") == [], "Una carpeta sin CSV da una lista vacía"
+    _Path("otra/z.csv").write_text("x", encoding="utf-8")
+    _Path("otra/m.csv").write_text("x", encoding="utf-8")
+    assert listar_csv("otra") == ["m.csv", "z.csv"]
+  hints: ['`Path(carpeta).glob("*.csv")` entrega las rutas que terminan en `.csv`.', 'De cada ruta, `.name` es el nombre; `sorted` ordena.']
+  explanation: '`glob` filtra por patrón y `sorted` fija el orden, que de otro modo no está garantizado.'
+
+- id: M2.7-10
+  type: python
+  prompt: |
+    Escribe `ruta_salida(ruta)`: recibe la ruta de un archivo, como `"entradas/talca.csv"`, y devuelve un `Path` dentro de la carpeta `salida`, con `_limpio` antes de la extensión: `salida/talca_limpio.csv`.
+  starter: |
+    from pathlib import Path
+
+    def ruta_salida(ruta):
+        pass
+  solution: |
+    from pathlib import Path
+
+    def ruta_salida(ruta):
+        origen = Path(ruta)
+        return Path("salida") / f"{origen.stem}_limpio{origen.suffix}"
+  tests: |
+    from pathlib import Path as _Path
+    assert ruta_salida("entradas/talca.csv") == _Path("salida/talca_limpio.csv"), f"Se obtuvo {ruta_salida('entradas/talca.csv')!r}"
+    assert ruta_salida("a/b/pagos.2027.json") == _Path("salida/pagos.2027_limpio.json"), "Solo se separa la última extensión"
+    assert ruta_salida(_Path("rancagua.txt")) == _Path("salida/rancagua_limpio.txt")
+  hints: ['`Path(ruta).stem` es el nombre sin extensión y `.suffix` la extensión, con su punto.', 'Arma el nombre nuevo con una f-string y únelo con `/`.']
+  explanation: '`stem` y `suffix` evitan cortar el texto a mano, que falla con nombres que tienen varios puntos.'
+
+# ── 4. Leer CSV ──
 - id: M2.7-01
   type: python
   prompt: |
-    Suma la columna `monto` de `ventas.csv` en la variable `total`.
+    Escribe `sumar_montos(ruta)`: devuelve la suma de la columna `monto` de un CSV separado por comas, como número entero.
   files:
     ventas.csv: |
       sucursal,monto
@@ -10,23 +154,84 @@
       talca,250
   starter: |
     import csv
-    total = 0
+
+    def sumar_montos(ruta):
+        pass
   solution: |
     import csv
 
-    total = 0
-    with open("ventas.csv", encoding="utf-8", newline="") as f:
-        for fila in csv.DictReader(f):
-            total += int(fila["monto"])
+    def sumar_montos(ruta):
+        total = 0
+        with open(ruta, encoding="utf-8", newline="") as archivo:
+            for fila in csv.DictReader(archivo):
+                total += int(fila["monto"])
+        return total
   tests: |
-    assert total == 850, f"Se obtuvo {total}"
-  hints: ['csv.DictReader entrega cada fila como diccionario.', 'Convierte con int() antes de sumar.']
-  explanation: Recorrer fila por fila funciona igual con 3 filas que con 30 millones.
+    assert sumar_montos("ventas.csv") == 850, f"Se obtuvo {sumar_montos('ventas.csv')}"
+    open("otro.csv", "w", encoding="utf-8").write('monto,detalle\n5,"a, b"\n7,c\n')
+    assert sumar_montos("otro.csv") == 12, "La columna monto puede estar en cualquier posición"
+    open("vacio.csv", "w", encoding="utf-8").write("sucursal,monto\n")
+    assert sumar_montos("vacio.csv") == 0, "Con solo el encabezado la suma es cero"
+  hints: ['`csv.DictReader` entrega cada fila como diccionario.', 'Los valores llegan como texto: conviértelos con `int`.']
+  explanation: Recorrer fila por fila funciona igual con tres filas que con treinta millones.
 
+- id: M2.7-19
+  type: choice
+  prompt: |
+    Estos montos se leyeron de un CSV y nadie los convirtió. ¿Qué se muestra?
+
+    ```python
+    montos = ["900", "1000"]
+    print(sorted(montos))
+    ```
+  options:
+    - text: "['1000', '900']"
+    - text: "['900', '1000']"
+      feedback: 'Así quedarían como números. Como textos se comparan letra por letra.'
+    - text: 'Un TypeError, porque no son números'
+      feedback: 'Los textos sí se pueden ordenar, por eso el error pasa inadvertido.'
+  answer: 0
+  explanation: '`"1"` va antes que `"9"`, sin mirar cuántas cifras vienen después. Convierte antes de comparar.'
+
+- id: M2.7-11
+  type: python
+  prompt: |
+    Escribe `total_por_cuenta(ruta)`. El CSV usa `;` como separador y el punto separa miles. Devuelve un diccionario con el total de cada cuenta.
+  files:
+    banco.csv: |
+      cuenta;monto
+      CTA-1;15.000
+      CTA-2;8.990
+      CTA-1;1.200.000
+      CTA-2;500
+  starter: |
+    import csv
+
+    def total_por_cuenta(ruta):
+        pass
+  solution: |
+    import csv
+
+    def total_por_cuenta(ruta):
+        totales = {}
+        with open(ruta, encoding="utf-8", newline="") as archivo:
+            for fila in csv.DictReader(archivo, delimiter=";"):
+                monto = int(fila["monto"].replace(".", ""))
+                cuenta = fila["cuenta"]
+                totales[cuenta] = totales.get(cuenta, 0) + monto
+        return totales
+  tests: |
+    assert total_por_cuenta("banco.csv") == {"CTA-1": 1215000, "CTA-2": 9490}, f"Se obtuvo {total_por_cuenta('banco.csv')}"
+    open("b.csv", "w", encoding="utf-8").write("monto;cuenta\n7;X\n")
+    assert total_por_cuenta("b.csv") == {"X": 7}, "Usa los nombres de las columnas, no su posición"
+  hints: ['El separador se indica con `delimiter=";"`.', 'Quita los puntos antes de convertir y acumula por clave, como en M2.3.']
+  explanation: Limpiar el texto, convertir y recién entonces acumular es el orden que evita sumar mal.
+
+# ── 5. Escribir CSV ──
 - id: M2.7-02
   type: python
   prompt: |
-    Lee `clientes.csv` y escribe `activos.csv` con **solo** los clientes activos (`si`), conservando el encabezado y las columnas. Ojo: un nombre tiene una coma.
+    Escribe `filtrar_activos(origen, destino)`: copia a `destino` solo los clientes cuyo campo `activo` es `si`, con el mismo encabezado y las mismas columnas. Ojo: un nombre tiene una coma.
   files:
     clientes.csv: |
       id,nombre,activo
@@ -35,72 +240,368 @@
       3,Marta Díaz,si
   starter: |
     import csv
+
+    def filtrar_activos(origen, destino):
+        pass
   solution: |
     import csv
 
-    with open("clientes.csv", encoding="utf-8", newline="") as origen:
-        lector = csv.DictReader(origen)
-        with open("activos.csv", "w", encoding="utf-8", newline="") as destino:
-            escritor = csv.DictWriter(destino, fieldnames=lector.fieldnames)
-            escritor.writeheader()
-            for fila in lector:
-                if fila["activo"] == "si":
-                    escritor.writerow(fila)
+    def filtrar_activos(origen, destino):
+        with open(origen, encoding="utf-8", newline="") as entrada:
+            with open(destino, "w", encoding="utf-8", newline="") as salida:
+                lector = csv.DictReader(entrada)
+                escritor = csv.DictWriter(salida, fieldnames=lector.fieldnames)
+                escritor.writeheader()
+                for fila in lector:
+                    if fila["activo"] == "si":
+                        escritor.writerow(fila)
   tests: |
-    import csv
-    filas = list(csv.DictReader(open("activos.csv", encoding="utf-8", newline="")))
-    assert [f["id"] for f in filas] == ["1", "3"], "Deben quedar los clientes 1 y 3"
-    assert filas[0]["nombre"] == "Soto, Ana", "El nombre con coma debe quedar completo"
-  hints: ['csv.DictWriter necesita fieldnames y writeheader().']
-  explanation: El módulo csv respeta las comillas; un split por comas habría roto el nombre.
+    import csv as _csv
+    filtrar_activos("clientes.csv", "activos.csv")
+    _filas = list(_csv.reader(open("activos.csv", encoding="utf-8", newline="")))
+    assert _filas == [["id", "nombre", "activo"], ["1", "Soto, Ana", "si"], ["3", "Marta Díaz", "si"]], f"El archivo quedó así: {_filas}"
+    open("o.csv", "w", encoding="utf-8").write('activo,nombre\nsi,"Rojas, Juan"\nno,"Paz, si"\n')
+    filtrar_activos("o.csv", "p.csv")
+    assert list(_csv.reader(open("p.csv", encoding="utf-8", newline=""))) == [["activo", "nombre"], ["si", "Rojas, Juan"]], "La columna activo puede estar en cualquier posición"
+    open("q.csv", "w", encoding="utf-8").write("id,activo\n7,no\n")
+    filtrar_activos("q.csv", "s.csv")
+    assert list(_csv.reader(open("s.csv", encoding="utf-8", newline=""))) == [["id", "activo"]], "Sin activos queda solo el encabezado"
+  hints: ['`lector.fieldnames` trae las columnas del archivo de origen.', 'No olvides `writeheader()` antes de las filas.']
+  explanation: El módulo `csv` respeta las comillas al leer y las vuelve a poner al escribir.
 
+- id: M2.7-12
+  type: python
+  prompt: |
+    Escribe `escribir_ranking(totales, ruta)`. Recibe un diccionario `{sucursal: total}` y escribe un CSV con las columnas `sucursal,total`, de **mayor a menor** total.
+  starter: |
+    import csv
+
+    def escribir_ranking(totales, ruta):
+        pass
+  solution: |
+    import csv
+
+    def escribir_ranking(totales, ruta):
+        ranking = sorted(totales.items(), key=lambda par: par[1], reverse=True)
+        with open(ruta, "w", encoding="utf-8", newline="") as archivo:
+            escritor = csv.writer(archivo)
+            escritor.writerow(["sucursal", "total"])
+            escritor.writerows(ranking)
+  tests: |
+    import csv as _csv
+    escribir_ranking({"talca": 350, "rancagua": 550, "curico, centro": 100}, "r.csv")
+    _filas = list(_csv.reader(open("r.csv", encoding="utf-8", newline="")))
+    assert _filas == [["sucursal", "total"], ["rancagua", "550"], ["talca", "350"], ["curico, centro", "100"]], f"El archivo quedó así: {_filas}"
+    escribir_ranking({}, "v.csv")
+    assert list(_csv.reader(open("v.csv", encoding="utf-8", newline=""))) == [["sucursal", "total"]], "Sin datos queda solo el encabezado"
+  hints: ['Ordena `totales.items()` con `sorted`, `key` y `reverse=True` (M2.5).', '`csv.writer` acepta cada pareja como una fila.']
+  explanation: Se ordena en memoria el resumen, que es pequeño, y no los datos originales.
+
+# ── 6. JSON ──
 - id: M2.7-03
   type: python
   prompt: |
-    Combina los dos JSON en una sola lista `todos`, ordenada por `id`.
+    Escribe `combinar(rutas)`: recibe una lista de rutas de archivos JSON, cada uno con una lista de clientes, y devuelve **una sola lista** ordenada por `id`.
   files:
     norte.json: '[{"id": 3, "n": "Ema"}, {"id": 1, "n": "Ian"}]'
     sur.json: '[{"id": 2, "n": "Noa"}]'
   starter: |
     import json
-    todos = []
+
+    def combinar(rutas):
+        pass
   solution: |
     import json
-    from pathlib import Path
 
-    todos = []
-    for nombre in ["norte.json", "sur.json"]:
-        todos += json.loads(Path(nombre).read_text(encoding="utf-8"))
-    todos.sort(key=lambda c: c["id"])
+    def combinar(rutas):
+        clientes = []
+        for ruta in rutas:
+            with open(ruta, encoding="utf-8") as archivo:
+                clientes += json.load(archivo)
+        return sorted(clientes, key=lambda c: c["id"])
   tests: |
-    assert [c["id"] for c in todos] == [1, 2, 3], f"Se obtuvo {todos}"
-  hints: ['json.loads convierte texto en listas y diccionarios.', 'sort(key=...) indica por qué campo ordenar.']
-  explanation: Unir fuentes y ordenar es el comienzo de casi toda integración de datos.
+    _todos = combinar(["norte.json", "sur.json"])
+    assert [c["id"] for c in _todos] == [1, 2, 3], f"Se obtuvo {_todos}"
+    assert _todos[0] == {"id": 1, "n": "Ian"}, "Cada cliente se conserva completo"
+    assert [c["id"] for c in combinar(["sur.json"])] == [2]
+    assert combinar([]) == []
+  hints: ['`json.load` convierte el archivo en listas y diccionarios.', 'Junta las listas y ordena al final con `key`.']
+  explanation: Unir varias fuentes y ordenar es el comienzo de casi toda integración de datos.
 
+- id: M2.7-13
+  type: python
+  prompt: |
+    Escribe `guardar_resumen(ventas, ruta)`. `ventas` es una lista de diccionarios con `sucursal` y `monto`. Guarda en `ruta` un JSON con:
+
+    - `filas`: cuántas ventas hay
+    - `total`: la suma de los montos
+    - `sucursales`: los nombres sin repetir, en orden alfabético
+
+    Las tildes y la ñ deben verse tal cual en el archivo.
+  starter: |
+    import json
+
+    def guardar_resumen(ventas, ruta):
+        pass
+  solution: |
+    import json
+
+    def guardar_resumen(ventas, ruta):
+        resumen = {
+            "filas": len(ventas),
+            "total": sum(v["monto"] for v in ventas),
+            "sucursales": sorted({v["sucursal"] for v in ventas}),
+        }
+        with open(ruta, "w", encoding="utf-8") as archivo:
+            json.dump(resumen, archivo, ensure_ascii=False)
+  tests: |
+    import json as _json
+    guardar_resumen([{"sucursal": "Ñuñoa", "monto": 5}, {"sucursal": "Curicó", "monto": 7}, {"sucursal": "Ñuñoa", "monto": 1}], "r.json")
+    _texto = open("r.json", encoding="utf-8").read()
+    assert _json.loads(_texto) == {"filas": 3, "total": 13, "sucursales": ["Curicó", "Ñuñoa"]}, f"El archivo quedó así: {_texto}"
+    assert "Ñuñoa" in _texto, "La ñ debe verse tal cual en el archivo"
+    guardar_resumen([], "v.json")
+    assert _json.loads(open("v.json", encoding="utf-8").read()) == {"filas": 0, "total": 0, "sucursales": []}
+  hints: ['Un conjunto quita repetidos, pero JSON no lo acepta: pásalo a lista con `sorted`.', 'Para las tildes, `ensure_ascii=False`.']
+  explanation: '`sorted` resuelve dos cosas: convierte el conjunto en lista y deja un orden fijo.'
+
+# ── 7. Texto y bytes ──
+- id: M2.7-14
+  type: choice
+  prompt: |
+    ¿Qué números muestra este código?
+
+    ```python
+    nombre = "Peña"
+    print(len(nombre), len(nombre.encode("utf-8")))
+    ```
+  options:
+    - text: '4 5'
+    - text: '4 4'
+      feedback: 'La ñ ocupa dos bytes en UTF-8.'
+    - text: '5 5'
+      feedback: 'En un texto, len cuenta caracteres, y son cuatro.'
+  answer: 0
+  explanation: Son cuatro caracteres, pero cinco bytes, porque la ñ usa dos.
+
+# ── 8. Codificaciones ──
 - id: M2.7-04
   type: python
   prompt: |
-    El archivo `viejo.txt` se creó en **Latin-1**. Léelo correctamente y guarda su contenido en `texto`.
+    Un sistema antiguo guarda sus archivos en **Latin-1**. Ejecuta el código, lee el error y arregla `leer_antiguo(ruta)`.
   starter: |
-    # Este bloque crea el archivo antiguo; no lo borres.
-    open("viejo.txt", "w", encoding="latin-1").write("Ñuñoa: año 2026")
+    def leer_antiguo(ruta):
+        with open(ruta, encoding="utf-8") as archivo:
+            return archivo.read()
 
-    texto = open("viejo.txt", encoding="utf-8").read()
+    # Crea un archivo como los del sistema antiguo, para probar.
+    with open("viejo.txt", "w", encoding="latin-1") as archivo:
+        archivo.write("Ñuñoa: año 2026")
+
+    print(leer_antiguo("viejo.txt"))
   solution: |
-    open("viejo.txt", "w", encoding="latin-1").write("Ñuñoa: año 2026")
+    def leer_antiguo(ruta):
+        with open(ruta, encoding="latin-1") as archivo:
+            return archivo.read()
 
-    texto = open("viejo.txt", encoding="latin-1").read()
+    # Crea un archivo como los del sistema antiguo, para probar.
+    with open("viejo.txt", "w", encoding="latin-1") as archivo:
+        archivo.write("Ñuñoa: año 2026")
+
+    print(leer_antiguo("viejo.txt"))
   tests: |
-    assert texto == "Ñuñoa: año 2026"
-  hints: ['Ejecútalo primero y lee el error.']
+    assert leer_antiguo("viejo.txt") == "Ñuñoa: año 2026", f"Se obtuvo {leer_antiguo('viejo.txt')!r}"
+    open("otro.txt", "wb").write("Peña;señal".encode("latin-1"))
+    assert leer_antiguo("otro.txt") == "Peña;señal"
+  hints: ['El error es de decodificación: ¿con qué codificación se escribió el archivo?']
   explanation: Hay que leer con la misma codificación con la que se escribió.
 
-- id: M2.7-05
-  type: choice
-  prompt: ¿Por qué conviene recorrer un archivo línea a línea en vez de usar `read()`?
-  options:
-    - Porque usa poca memoria sin importar el tamaño del archivo
-    - Porque read() no puede leer CSV
-    - Porque así se cambia la codificación
-  answer: 0
-  explanation: '`read()` carga todo en RAM.'
+- id: M2.7-15
+  type: python
+  prompt: |
+    Los archivos llegan en UTF-8 (a veces con marca BOM) o en `cp1252`. Escribe `leer_texto(ruta)`, que devuelva el texto correcto **sin saber de antemano** cuál es.
+  starter: |
+    def leer_texto(ruta):
+        with open(ruta, encoding="utf-8") as archivo:
+            return archivo.read()
+  solution: |
+    def leer_texto(ruta):
+        try:
+            with open(ruta, encoding="utf-8-sig") as archivo:
+                return archivo.read()
+        except UnicodeDecodeError:
+            with open(ruta, encoding="cp1252") as archivo:
+                return archivo.read()
+  tests: |
+    open("a.txt", "wb").write("Año".encode("utf-8"))
+    open("b.txt", "wb").write("Año".encode("utf-8-sig"))
+    open("c.txt", "wb").write("Año: 5 €".encode("cp1252"))
+    assert leer_texto("a.txt") == "Año", f"Archivo UTF-8: se obtuvo {leer_texto('a.txt')!r}"
+    assert leer_texto("b.txt") == "Año", f"La marca BOM no debe quedar en el texto: {leer_texto('b.txt')!r}"
+    assert leer_texto("c.txt") == "Año: 5 €", "Archivo cp1252"
+  hints: ['Intenta primero con la codificación estricta y atrapa `UnicodeDecodeError`.', '`utf-8-sig` sirve para UTF-8 con marca y sin ella.']
+  explanation: Primero la que falla cuando no corresponde (UTF-8) y después la que acepta casi todo (cp1252).
+
+# ── 9. Archivos grandes ──
+- id: M2.7-16
+  type: python
+  prompt: |
+    Escribe `separar(origen, grandes, resto, limite)`. Las filas con `monto` mayor que `limite` van al archivo `grandes` y las demás al archivo `resto`, los dos con encabezado. Devuelve una tupla `(cantidad_grandes, cantidad_resto)`.
+
+    El origen puede ser enorme: escribe cada fila apenas la leas.
+  files:
+    movimientos.csv: |
+      id,monto
+      M1,500
+      M2,2500
+      M3,800
+      M4,1200
+      M5,1000
+  starter: |
+    import csv
+
+    def separar(origen, grandes, resto, limite):
+        pass
+  solution: |
+    import csv
+
+    def separar(origen, grandes, resto, limite):
+        cantidad_grandes = 0
+        cantidad_resto = 0
+        with open(origen, encoding="utf-8", newline="") as entrada:
+            with open(grandes, "w", encoding="utf-8", newline="") as arriba:
+                with open(resto, "w", encoding="utf-8", newline="") as abajo:
+                    lector = csv.DictReader(entrada)
+                    columnas = lector.fieldnames
+                    altos = csv.DictWriter(arriba, fieldnames=columnas)
+                    bajos = csv.DictWriter(abajo, fieldnames=columnas)
+                    altos.writeheader()
+                    bajos.writeheader()
+                    for fila in lector:
+                        if int(fila["monto"]) > limite:
+                            altos.writerow(fila)
+                            cantidad_grandes += 1
+                        else:
+                            bajos.writerow(fila)
+                            cantidad_resto += 1
+        return cantidad_grandes, cantidad_resto
+  tests: |
+    import csv as _csv
+    _r = separar("movimientos.csv", "g.csv", "r.csv", 1000)
+    assert _r == (2, 3), f"Devolvió {_r}"
+    _g = list(_csv.reader(open("g.csv", encoding="utf-8", newline="")))
+    assert _g == [["id", "monto"], ["M2", "2500"], ["M4", "1200"]], f"grandes quedó así: {_g}"
+    _p = list(_csv.reader(open("r.csv", encoding="utf-8", newline="")))
+    assert _p == [["id", "monto"], ["M1", "500"], ["M3", "800"], ["M5", "1000"]], f"resto quedó así: {_p}"
+    assert separar("movimientos.csv", "g2.csv", "r2.csv", 9999) == (0, 5)
+  hints: ['Abre los tres archivos y crea un `DictWriter` para cada destino.', '"Mayor que" deja el monto igual al límite en `resto`.']
+  explanation: Con un archivo de entrada y dos de salida abiertos, cada fila se lee, se decide y se escribe sin acumular nada.
+
+- id: M2.7-17
+  type: python
+  prompt: |
+    Escribe `partir(ruta, tamano)`: corta un archivo de texto en partes de a lo más `tamano` líneas, llamadas `parte_1.txt`, `parte_2.txt`, etc. Devuelve cuántas partes creó.
+
+    Trabaja por lotes, sin leer el archivo completo.
+  starter: |
+    def escribir_lote(lote, numero):
+        with open(f"parte_{numero}.txt", "w", encoding="utf-8") as destino:
+            destino.write("".join(lote))
+
+    def partir(ruta, tamano):
+        pass
+  solution: |
+    def escribir_lote(lote, numero):
+        with open(f"parte_{numero}.txt", "w", encoding="utf-8") as destino:
+            destino.write("".join(lote))
+
+    def partir(ruta, tamano):
+        partes = 0
+        lote = []
+        with open(ruta, encoding="utf-8") as origen:
+            for linea in origen:
+                lote.append(linea)
+                if len(lote) == tamano:
+                    partes += 1
+                    escribir_lote(lote, partes)
+                    lote = []
+        if lote:
+            partes += 1
+            escribir_lote(lote, partes)
+        return partes
+  tests: |
+    from pathlib import Path as _Path
+    _Path("siete.txt").write_text("".join(f"fila {i}\n" for i in range(1, 8)), encoding="utf-8")
+    assert partir("siete.txt", 3) == 3, "7 líneas de a 3 dan 3 partes"
+    assert _Path("parte_1.txt").read_text(encoding="utf-8") == "fila 1\nfila 2\nfila 3\n", "Revisa el contenido de parte_1.txt"
+    assert _Path("parte_3.txt").read_text(encoding="utf-8") == "fila 7\n", "La última parte, incompleta, también se guarda"
+    _Path("seis.txt").write_text("a\nb\nc\nd\n", encoding="utf-8")
+    assert partir("seis.txt", 2) == 2, "Si la división es exacta no queda una parte vacía"
+    _Path("v.txt").write_text("", encoding="utf-8")
+    assert partir("v.txt", 2) == 0, "Un archivo vacío no crea partes"
+  hints: ['`escribir_lote` ya está hecha: falta juntar las líneas y llamarla cuando el lote esté lleno.', 'Después del ciclo puede quedar un lote incompleto.']
+  explanation: El `if lote:` final es el que rescata las últimas líneas.
+
+# ── 10. Caso guiado ──
+- id: M2.7-18
+  type: python
+  prompt: |
+    Escribe `consolidar(carpeta, salida)`. Junta todos los CSV de `carpeta`, recorridos en orden alfabético. Traen las columnas `id;monto`, con punto de miles.
+
+    - Escribe en `salida` un CSV separado por comas con las columnas `sucursal,id,monto`. La sucursal es el nombre del archivo sin extensión.
+    - Un monto ilegible se rechaza.
+    - Un `id` que ya se cargó no se vuelve a cargar. Una fila rechazada no cuenta como cargada.
+    - Devuelve `{"cargadas": n, "duplicadas": n, "rechazadas": n}`.
+  files:
+    entradas/curico.csv: |
+      id;monto
+      P1;15.000
+      P2;abc
+    entradas/talca.csv: |
+      id;monto
+      P3;8.990
+      P1;15.000
+      P4;500
+  starter: |
+    import csv
+    from pathlib import Path
+
+    def consolidar(carpeta, salida):
+        pass
+  solution: |
+    import csv
+    from pathlib import Path
+
+    def consolidar(carpeta, salida):
+        vistos = set()
+        resumen = {"cargadas": 0, "duplicadas": 0, "rechazadas": 0}
+        with open(salida, "w", encoding="utf-8", newline="") as destino:
+            escritor = csv.writer(destino)
+            escritor.writerow(["sucursal", "id", "monto"])
+            for ruta in sorted(Path(carpeta).glob("*.csv")):
+                with open(ruta, encoding="utf-8", newline="") as origen:
+                    for fila in csv.DictReader(origen, delimiter=";"):
+                        try:
+                            monto = int(fila["monto"].replace(".", ""))
+                        except ValueError:
+                            resumen["rechazadas"] += 1
+                            continue
+                        if fila["id"] in vistos:
+                            resumen["duplicadas"] += 1
+                            continue
+                        vistos.add(fila["id"])
+                        escritor.writerow([ruta.stem, fila["id"], monto])
+                        resumen["cargadas"] += 1
+        return resumen
+  tests: |
+    import csv as _csv
+    _r = consolidar("entradas", "todo.csv")
+    assert _r == {"cargadas": 3, "duplicadas": 1, "rechazadas": 1}, f"El resumen fue {_r}"
+    _filas = list(_csv.reader(open("todo.csv", encoding="utf-8", newline="")))
+    assert _filas == [["sucursal", "id", "monto"], ["curico", "P1", "15000"], ["talca", "P3", "8990"], ["talca", "P4", "500"]], f"El archivo quedó así: {_filas}"
+    from pathlib import Path as _Path
+    _Path("otra").mkdir()
+    _Path("otra/a.csv").write_text("id;monto\nX;x\nX;7\n", encoding="utf-8")
+    assert consolidar("otra", "o.csv") == {"cargadas": 1, "duplicadas": 0, "rechazadas": 1}, "Una fila rechazada no reserva su id"
+  hints: ['Un conjunto `vistos` permite preguntar si un `id` ya se cargó.', 'Agrega el `id` al conjunto solo cuando la fila se escribe.', 'Los dos puntos de control (monto ilegible y `id` repetido) terminan con `continue`.']
+  explanation: Es la integración típica. Varias fuentes con el mismo formato, limpieza, control de duplicados y un resumen que cuadra con las filas leídas.

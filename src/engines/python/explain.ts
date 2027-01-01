@@ -18,6 +18,11 @@ const HELP: Record<string, string> = {
   AttributeError: 'Ese objeto no tiene ese atributo o método. Revisa de qué tipo es con type().',
   ZeroDivisionError: 'Estás dividiendo por cero. Revisa el divisor antes de dividir.',
   FileNotFoundError: 'El archivo no existe en esa ruta. Revisa el nombre y la carpeta.',
+  FileExistsError: 'Ya existe algo con ese nombre. El modo "x" solo crea archivos nuevos.',
+  UnicodeDecodeError:
+    'El archivo no está en la codificación con la que intentas leerlo. Prueba indicando encoding, por ejemplo "cp1252" o "latin-1".',
+  JSONDecodeError:
+    'El texto no es JSON válido. Revisa la línea y la columna del mensaje: comillas dobles, sin coma al final.',
   ModuleNotFoundError:
     'No existe un módulo con ese nombre. Revisa cómo está escrito: dentro de la app están la biblioteca estándar y los archivos que trae el ejemplo o el ejercicio.',
   ImportError: 'El módulo existe, pero no tiene ese nombre adentro. Revisa cómo está escrito.',
